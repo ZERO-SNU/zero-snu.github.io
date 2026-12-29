@@ -20,9 +20,9 @@ FMTC 특성화고 자율주행 동계캠프는 S1을 직접 달리게 해 보는
 
 | 단계 | 배우는 것 | 자세한 설명 |
 | --- | --- | --- |
-| 1 | 여러 명령 중 하나를 고르는 판단 Node | [정지선, 신호등, 판단]({{< relref "/fmtc/highschool-camp/decision" >}}) |
-| 2 | 정지선과 신호를 합쳐 멈추고 출발하기 | [정지선, 신호등, 판단]({{< relref "/fmtc/highschool-camp/decision" >}}) |
-| 3 | 장애물을 감지해 차로 바꾸기 | [장애물 회피]({{< relref "/fmtc/highschool-camp/obstacle-avoidance" >}}) |
+| 1 | 여러 명령 중 하나를 고르는 판단 Node | [정지선, 신호등, 판단]({{< relref "/projects/fmtc-camp/decision" >}}) |
+| 2 | 정지선과 신호를 합쳐 멈추고 출발하기 | [정지선, 신호등, 판단]({{< relref "/projects/fmtc-camp/decision" >}}) |
+| 3 | 장애물을 감지해 차로 바꾸기 | [장애물 회피]({{< relref "/projects/fmtc-camp/obstacle-avoidance" >}}) |
 
 처음에는 모든 기능을 한꺼번에 켜고 싶어지지만, 그러면 문제가 생겼을 때 원인을 찾을 수 없다. 차로 유지만 되는 차를 먼저 만들고 기능을 하나씩 더한다.
 
@@ -61,7 +61,7 @@ print(f'{x - x_ref:+d} px, {y - y_ref:+d} px 어긋남')
 
 ## 4. 조향 센서는 여러 번 재기
 
-조향의 정면은 핸들을 양쪽 끝까지 돌려 [두 값의 가운데]({{< relref "/fmtc/highschool-camp/actuation" >}})로 정한다. 이 과정을 세 번 반복해 값이 비슷한지 본다.
+조향의 정면은 핸들을 양쪽 끝까지 돌려 [두 값의 가운데]({{< relref "/projects/fmtc-camp/actuation" >}})로 정한다. 이 과정을 세 번 반복해 값이 비슷한지 본다.
 
 한 번 재면 값 하나를 얻지만, 그 값이 믿을 만한지는 알 수 없다. 세 번이 모두 비슷하면 믿을 수 있고, 크게 다르면 숫자를 고칠 때가 아니라 배선과 나사를 볼 때다.
 

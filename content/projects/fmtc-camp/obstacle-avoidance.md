@@ -33,7 +33,7 @@ LiDAR는 레이저를 한 바퀴 돌리며 주변까지의 거리를 잰다. 물
 
 {{< fig src="/assets/img/posts/s1-obstacle-avoidance/av-gate.png" alt="내 차로 안의 물체만 피한다" width="600" >}}{{< /fig >}}
 
-곧은 길에서는 네모 구역으로 충분하지만, 커브에서는 차의 정면과 차로가 어긋난다. 그래서 카메라로 찾은 [차선]({{< relref "/fmtc/highschool-camp/lane-detection" >}})을 함께 써서, 구역도 차로를 따라 휘게 만든다.
+곧은 길에서는 네모 구역으로 충분하지만, 커브에서는 차의 정면과 차로가 어긋난다. 그래서 카메라로 찾은 [차선]({{< relref "/projects/fmtc-camp/lane-detection" >}})을 함께 써서, 구역도 차로를 따라 휘게 만든다.
 
 ```python {filename="lane_region.py"}
 def in_my_lane(ahead, right, dash, solid, margin=0.1):
@@ -44,7 +44,7 @@ def in_my_lane(ahead, right, dash, solid, margin=0.1):
 
 ## 3. 네 가지 상태
 
-[정지선]({{< relref "/fmtc/highschool-camp/decision" >}})에서처럼 여기서도 차가 지금 상황을 기억한다. 원래 차로, 넘어가는 중, 옆 차로, 돌아오는 중의 네 가지다.
+[정지선]({{< relref "/projects/fmtc-camp/decision" >}})에서처럼 여기서도 차가 지금 상황을 기억한다. 원래 차로, 넘어가는 중, 옆 차로, 돌아오는 중의 네 가지다.
 
 {{< fig src="/assets/img/posts/s1-obstacle-avoidance/av-state.png" alt="차로 변경의 네 가지 상태" >}}캠프에서 다룬 기본 구조다.{{< /fig >}}
 

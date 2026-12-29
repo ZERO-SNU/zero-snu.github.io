@@ -2,6 +2,7 @@
 title: "[29th RoboRacer] 대회 알고리즘"
 linkTitle: 29th RoboRacer
 description: Map과 Raceline으로 달리는 1/10 레이싱
+cover: /assets/img/posts/rr29-raceline/rl-speed-map.png
 weight: 1
 ---
 

@@ -15,7 +15,7 @@ weight: 3
 
 카메라 영상은 색을 가진 점이 가로 640개, 세로 480개 늘어선 숫자표다. 여기에는 "차선"이라는 정보가 없다. 어떤 점들이 선인지, 그 선이 몇 m 앞에 있는지는 계산해야 한다.
 
-본 포스트에서는 **픽셀에서 출발해 차가 차로 안 어디에, 어떤 각도로 있는지** 알아내는 과정을 다룬다. 이 결과는 [Neural Network 조향]({{< relref "/fmtc/highschool-camp/steer-net" >}})을 차로 가운데로 당기고, [장애물 회피]({{< relref "/fmtc/highschool-camp/obstacle-avoidance" >}})에서 옆 차로로 다 넘어갔는지 확인하는 데 쓴다.
+본 포스트에서는 **픽셀에서 출발해 차가 차로 안 어디에, 어떤 각도로 있는지** 알아내는 과정을 다룬다. 이 결과는 [Neural Network 조향]({{< relref "/projects/fmtc-camp/steer-net" >}})을 차로 가운데로 당기고, [장애물 회피]({{< relref "/projects/fmtc-camp/obstacle-avoidance" >}})에서 옆 차로로 다 넘어갔는지 확인하는 데 쓴다.
 
 {{< fig src="/assets/img/posts/s1-lane-detection/la-steps.png" alt="차선을 찾는 네 단계" >}}주행 영상에 실제 코드를 적용한 모습. 주황은 점선, 파랑은 실선으로 구분한 결과다.{{< /fig >}}
 

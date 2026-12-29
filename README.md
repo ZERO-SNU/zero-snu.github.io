@@ -8,11 +8,9 @@
 | 메뉴 | 폴더 | 내용 |
 |---|---|---|
 | Projects | `content/projects/<프로젝트>/` | 프로젝트별 알고리즘과 코드. 글 제목은 `[프로젝트 이름]`으로 시작 |
-| FMTC | `content/fmtc/` | 부원들의 FMTC 인턴 활동. 제목은 `[FMTC 활동 이름]`으로 시작 |
 | Build | `content/build/` | 차량 조립, 센서 설정, 설치 |
 | Lab | `content/lab/` | 부원별 공부와 실험 |
-| Race | `content/race/` | 대회와 동아리 소식 |
-| Team | `content/team/` | 동아리 소개 |
+| News | `data/news.yaml` | 대회, 활동, 기사 카드. 긴 글은 `content/news/`에 쓰고 카드에서 연결 |
 
 ## 글 올리는 법
 

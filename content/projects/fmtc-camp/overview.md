@@ -85,12 +85,12 @@ flowchart LR
 글의 코드는 핵심만 남겨 짧게 정리한 것이다. 전체 코드는 [GitHub 저장소](https://github.com/GangHeeJo/FMTC_intern)에 있다.
 
 1. 차선을 보고 달리는 자율주행차의 큰 그림 (이 글)
-2. [Neural Network로 핸들 돌리기]({{< relref "/fmtc/highschool-camp/steer-net" >}})
-3. [카메라로 차선 찾기]({{< relref "/fmtc/highschool-camp/lane-detection" >}})
-4. [정지선과 신호등, 그리고 판단]({{< relref "/fmtc/highschool-camp/decision" >}})
-5. [장애물을 피해 차로 바꾸기]({{< relref "/fmtc/highschool-camp/obstacle-avoidance" >}})
-6. [명령을 바퀴까지 전달하기]({{< relref "/fmtc/highschool-camp/actuation" >}})
-7. [자율주행차를 내 차에 맞추기]({{< relref "/fmtc/highschool-camp/tuning" >}})
+2. [Neural Network로 핸들 돌리기]({{< relref "/projects/fmtc-camp/steer-net" >}})
+3. [카메라로 차선 찾기]({{< relref "/projects/fmtc-camp/lane-detection" >}})
+4. [정지선과 신호등, 그리고 판단]({{< relref "/projects/fmtc-camp/decision" >}})
+5. [장애물을 피해 차로 바꾸기]({{< relref "/projects/fmtc-camp/obstacle-avoidance" >}})
+6. [명령을 바퀴까지 전달하기]({{< relref "/projects/fmtc-camp/actuation" >}})
+7. [자율주행차를 내 차에 맞추기]({{< relref "/projects/fmtc-camp/tuning" >}})
 
 ## 5. 한계와 문제점
 

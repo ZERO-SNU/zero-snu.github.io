@@ -5,42 +5,21 @@
     <div>
       <h1>SNU ZERO</h1>
       <p class="zh-lead">서울대학교 기계공학부 소속<br>자율주행 동아리 ZERO</p>
-      <p><a class="zh-btn" href="{{ (site.GetPage "/projects").RelPermalink }}">글 보기</a><a class="zh-btn zh-ghost" href="{{ "team/" | relURL }}">동아리 소개</a></p>
+      <p><a class="zh-btn" href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a class="zh-btn zh-ghost" href="https://github.com/ZERO-SNU" target="_blank" rel="noopener">GitHub</a></p>
     </div>
-    <img src="{{ "assets/img/posts/rr29-raceline/rl-speed-map.png" | relURL }}" alt="트랙 위에 목표 속도를 색으로 나타낸 Raceline">
+    <img src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
   </section>
   <section>
-    <h2>둘러보기</h2>
-    <div class="zh-grid4">
-      {{ range slice "/projects" "/build" "/lab" "/news" }}{{ with site.GetPage . }}
-      <a class="zh-card" href="{{ .RelPermalink }}"><b>{{ .LinkTitle }}</b><span>{{ .Description }}</span></a>
-      {{ end }}{{ end }}
+    <h2><a href="{{ (site.GetPage "/projects").RelPermalink }}">Projects</a></h2>
+    <div class="zh-grid2">
+      {{ range (site.GetPage "/projects").Sections.ByWeight }}
+      <a class="zh-post" href="{{ .RelPermalink }}"><img src="{{ strings.TrimPrefix "/" .Params.cover | relURL }}" alt="" loading="lazy"><b>{{ .LinkTitle }}</b><span>{{ .Description }} · 글 {{ len .RegularPages }}개</span></a>
+      {{ end }}
     </div>
   </section>
   <section>
     <h2><a href="{{ (site.GetPage "/news").RelPermalink }}">News</a></h2>
     <div class="zh-grid3">{{ range first 3 (sort hugo.Data.news "date" "desc") }}{{ partial "zh-news.html" . }}{{ end }}</div>
   </section>
-  {{ range (site.GetPage "/projects").Sections.ByWeight }}
-  <section>
-    <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-    <p class="zh-sub">{{ .Description }}</p>
-    <div class="zh-grid3">
-      {{ range .RegularPages.ByWeight }}
-      <a class="zh-post" href="{{ .RelPermalink }}"><img src="{{ strings.TrimPrefix "/" .Params.cover | relURL }}" alt="" loading="lazy"><b>{{ .Params.short }}</b><span>{{ .Description }}</span></a>
-      {{ end }}
-    </div>
-  </section>
-  {{ end }}
-  {{ with site.GetPage "/fmtc" }}
-  <section>
-    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-    <div class="zh-grid3">
-      {{ range .Pages.ByWeight }}
-      <a class="zh-card" href="{{ .RelPermalink }}"><b>{{ .LinkTitle }}</b><span>{{ .Description }}</span></a>
-      {{ end }}
-    </div>
-  </section>
-  {{ end }}
 </main>
 {{ end }}
