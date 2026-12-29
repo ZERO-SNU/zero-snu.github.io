@@ -1,5 +1,5 @@
 ---
-title: SNU ZERO 블로그를 시작합니다
+title: SNU ZERO 블로그를 시작한다
 date: 2026-11-28 12:00:00 +0900
 description: 자율주행 레이싱 작업 기록
 cover: /assets/img/posts/rr29-lattice-planner/pl-graph.png
@@ -7,7 +7,7 @@ tags: [f1tenth, roboracer]
 url: /posts/welcome/
 ---
 
-서울대학교 ZERO 동아리의 F1TENTH(RoboRacer) 자율주행 레이싱 작업을 이곳에 정리합니다.
+서울대학교 ZERO 동아리의 F1TENTH(RoboRacer) 자율주행 레이싱 작업을 이곳에 정리한다.
 
 ## 주행 스택
 
@@ -19,7 +19,7 @@ flowchart LR
   C --> M[모터]
 ```
 
-각 단계는 [29th RoboRacer 연재]({{< relref "/projects/rr29" >}})에서 하나씩 설명합니다.
+각 단계는 [29th RoboRacer 연재]({{< relref "/projects/rr29" >}})에서 하나씩 설명한다.
 
 ## 앞으로 올릴 글
 
