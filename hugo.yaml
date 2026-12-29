@@ -1,0 +1,45 @@
+baseURL: "https://gangheejo.github.io/SNU-ZERO/"
+title: SNU ZERO
+theme: hextra
+defaultContentLanguage: ko
+languages:
+  ko: {label: 한국어, locale: ko-KR, weight: 1}
+hasCJKLanguage: true
+timeZone: Asia/Seoul
+enableRobotsTXT: true
+enableGitInfo: false
+outputs: {home: [html, rss], section: [html, rss], page: [html]}
+outputFormats: {RSS: {baseName: feed}}
+markup:
+  highlight: {noClasses: false}
+  goldmark:
+    renderer: {unsafe: true}
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block: [['\[', '\]'], ['$$', '$$']]
+          inline: [['\(', '\)']]
+menu:
+  main:
+    - {name: Projects, pageRef: /projects, weight: 1}
+    - {name: FMTC, pageRef: /fmtc, weight: 5}
+    - {name: Build, pageRef: /build, weight: 2}
+    - {name: Lab, pageRef: /lab, weight: 3}
+    - {name: Race, pageRef: /race, weight: 4}
+    - {name: Team, pageRef: /team, weight: 6}
+    - {name: Search, weight: 7, params: {type: search}}
+    - {name: GitHub, weight: 8, url: "https://github.com/GangHeeJo/SNU-ZERO", params: {icon: github}}
+params:
+  description: 서울대학교 기계공학부 소속 자율주행 동아리 ZERO
+  navbar:
+    displayTitle: true
+    displayLogo: true
+    logo: {path: images/logo.svg, dark: images/logo-dark.svg, width: 34, height: 34}
+  theme: {default: light, displayToggle: true}
+  footer: {displayCopyright: true, displayPoweredBy: true}
+  displayUpdatedDate: false
+  dateFormat: "2006.01.02"
+  blog: {list: {displayTags: true}}
+  toc: {displayTags: false}
+  images: [/assets/img/posts/rr29-overview/ov-hero.png]

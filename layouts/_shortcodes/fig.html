@@ -1,0 +1,4 @@
+<figure class="zero-fig">
+  <img src="{{ strings.TrimPrefix "/" (.Get "src") | relURL }}" alt="{{ .Get "alt" }}" loading="lazy"{{ with .Get "width" }} style="max-width:min(100%,{{ . }}px)"{{ end }}>
+  {{ with trim .Inner "\n " }}<figcaption>{{ $.Page.RenderString . }}</figcaption>{{ end }}
+</figure>

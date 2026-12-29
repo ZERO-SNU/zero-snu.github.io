@@ -1,0 +1,15 @@
+{{/* 폴더형 목록. 하위 섹션은 접히는 상자, 글은 한 줄 */}}
+{{ define "zh-row" }}
+<a class="zt-row" href="{{ .RelPermalink }}"><span class="zt-ico">{{ with findRE `^\d+` .LinkTitle }}{{ index . 0 }}{{ else }}{{ partial "utils/icon.html" (dict "name" "document-text" "attributes" "height=20") }}{{ end }}</span><span><b>{{ replaceRE `^\[[^\]]*\]\s*` "" .Title }}</b><small>{{ .Description }}</small></span></a>
+{{ end }}
+{{ define "zh-box" }}
+<details class="zt" open>
+  <summary><span class="zt-ico">{{ partial "utils/icon.html" (dict "name" "folder" "attributes" "height=22") }}</span><b>{{ .LinkTitle }}</b><small>글 {{ len .RegularPages }}개</small><span class="zt-arrow">{{ partial "utils/icon.html" (dict "name" "chevron-right" "attributes" "height=20") }}</span></summary>
+  {{ range .RegularPages.ByWeight }}{{ template "zh-row" . }}{{ end }}
+</details>
+{{ end }}
+<div class="zh-tree not-prose">
+{{ if .Sections }}
+  {{ range .Pages.ByWeight }}{{ if .IsSection }}{{ template "zh-box" . }}{{ else }}<div class="zt">{{ template "zh-row" . }}</div>{{ end }}{{ end }}
+{{ else }}{{ template "zh-box" . }}{{ end }}
+</div>

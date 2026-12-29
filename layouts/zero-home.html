@@ -1,0 +1,42 @@
+{{ define "main" }}
+{{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
+<main id="content" class="zh">
+  <section class="zh-hero">
+    <div>
+      <h1>SNU ZERO</h1>
+      <p class="zh-lead">서울대학교 기계공학부 소속<br>자율주행 동아리 ZERO</p>
+      <p><a class="zh-btn" href="{{ (site.GetPage "/projects").RelPermalink }}">글 보기</a><a class="zh-btn zh-ghost" href="{{ "team/" | relURL }}">동아리 소개</a></p>
+    </div>
+    <img src="{{ "assets/img/posts/rr29-raceline/rl-speed-map.png" | relURL }}" alt="트랙 위에 목표 속도를 색으로 나타낸 Raceline">
+  </section>
+  <section>
+    <h2>둘러보기</h2>
+    <div class="zh-grid4">
+      {{ range slice "/projects" "/build" "/lab" "/race" }}{{ with site.GetPage . }}
+      <a class="zh-card" href="{{ .RelPermalink }}"><b>{{ .LinkTitle }}</b><span>{{ .Description }}</span></a>
+      {{ end }}{{ end }}
+    </div>
+  </section>
+  {{ range (site.GetPage "/projects").Sections.ByWeight }}
+  <section>
+    <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+    <p class="zh-sub">{{ .Description }}</p>
+    <div class="zh-grid3">
+      {{ range .RegularPages.ByWeight }}
+      <a class="zh-post" href="{{ .RelPermalink }}"><img src="{{ strings.TrimPrefix "/" .Params.cover | relURL }}" alt="" loading="lazy"><b>{{ .Params.short }}</b><span>{{ .Description }}</span></a>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+  {{ with site.GetPage "/fmtc" }}
+  <section>
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    <div class="zh-grid3">
+      {{ range .Pages.ByWeight }}
+      <a class="zh-card" href="{{ .RelPermalink }}"><b>{{ .LinkTitle }}</b><span>{{ .Description }}</span></a>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+</main>
+{{ end }}
