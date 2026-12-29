@@ -8,72 +8,123 @@ math: true
 mermaid: true
 image:
   path: /assets/img/posts/rr29-pure-pursuit/pp-geometry.png
-  alt: 경로 위 앞쪽 목표점을 향해 원호를 그리는 차의 기하
+  alt: 경로 위 앞쪽 Goal Point를 향해 원호를 그리는 차의 기하
 ---
 
-경로가 정해졌다고 차가 저절로 따라가지는 않습니다. 바퀴는 미끄러지고, 위치는 조금씩 틀리고, 명령은 늦게 도착합니다. 제어기는 매 순간 **지금 상태에서 경로로 돌아가려면 핸들을 얼마나 꺾고 속도를 얼마로 할지**를 정합니다.
+경로가 정해졌다고 차가 저절로 따라가지는 않습니다. 바퀴는 미끄러지고, 위치는 조금씩 틀리고, 명령은 늦게 도착합니다. Controller는 매 순간 **지금 상태에서 경로로 돌아가려면 핸들을 얼마나 꺾고 속도를 얼마로 할지**를 정합니다.
 
-본 포스트에서는 경로 추종에 널리 쓰이는 Pure Pursuit의 원리와, 빠르게 달릴 때 필요한 보완을 다룹니다. 플래너와 제어기를 나누는 이유는 [큰 그림]({% post_url 2026-08-28-rr29-overview %}) 글에 있습니다.
+본 포스트에서는 경로 추종에 널리 쓰이는 Pure Pursuit의 원리와, 빠르게 달릴 때 필요한 보완을 다룹니다. Planner와 Controller를 나누는 이유는 [큰 그림]({% post_url 2026-08-28-rr29-overview %}) 글에 있습니다.
 
 ## 1. 기본 아이디어
 
 운전할 때 바로 앞 바닥을 보지 않고 조금 먼 곳을 보고 그쪽으로 핸들을 돌립니다. Pure Pursuit도 같습니다. 경로 위에서 **일정 거리 앞의 점**을 목표로 잡고, 그 점을 지나는 원호를 그리도록 핸들을 꺾습니다.
 
 ![Pure Pursuit의 기하](/assets/img/posts/rr29-pure-pursuit/pp-geometry.png)
-_뒷바퀴 축에서 목표점까지의 거리가 $L_d$, 차의 앞 방향과 이루는 각이 α입니다._
+_뒷바퀴 축에서 Goal Point까지의 거리가 $L_d$, 차의 앞 방향과 이루는 각이 α입니다._
 
-앞의 목표점을 쫓아가면 목표점도 계속 앞으로 달아나므로, 영원히 쫓아가는 추격(pursuit)이 됩니다.
+앞의 Goal Point를 쫓아가면 Goal Point도 계속 앞으로 달아나므로, 영원히 쫓아가는 추격(pursuit)이 됩니다.
 
-## 2. 조향각 공식
+## 2. Steering Angle 공식
 
-뒷바퀴 축에서 출발해 목표점을 지나는 원은 하나뿐이고, 그 곡률은 다음과 같습니다.
+뒷바퀴 축에서 출발해 Goal Point를 지나는 원은 하나뿐이고, 그 Curvature는 다음과 같습니다.
 
 $$
 \kappa = \frac{2\sin\alpha}{L_d}
 $$
 
-앞바퀴를 $\delta$만큼 꺾은 차는 앞뒤 바퀴 사이의 거리 $L$에 대해 $\kappa = \tan\delta / L$인 원을 그립니다. 두 식을 합치면 조향각이 나옵니다.
+유도는 삼각형 하나로 끝납니다. 원의 중심은 뒷바퀴 축의 옆쪽에 있고, 중심에서 차와 Goal Point까지의 거리는 둘 다 반지름 $R$입니다. 이 이등변삼각형에서 두 변 $R$이 이루는 각은 $2\alpha$이므로
+
+$$
+\frac{L_d}{\sin 2\alpha} = \frac{R}{\sin(90^\circ-\alpha)}
+\quad\Rightarrow\quad
+R = \frac{L_d}{2\sin\alpha},\qquad \kappa = \frac{1}{R}
+$$
+
+입니다.
+
+앞바퀴를 $\delta$만큼 꺾은 차는 앞뒤 바퀴 사이의 거리 $L$에 대해 $\kappa = \tan\delta / L$인 원을 그립니다. 두 식을 합치면 Steering Angle이 나옵니다.
 
 $$
 \delta = \arctan\!\left(\frac{2L\sin\alpha}{L_d}\right)
 $$
 
-목표점이 정면에 있으면($\alpha=0$) 핸들을 꺾지 않고, 옆으로 벗어날수록 많이 꺾습니다. 필요한 값이 거의 없고 계산이 가벼워 자주 실행하기 좋습니다.
+Goal Point가 정면에 있으면($\alpha=0$) 핸들을 꺾지 않고, 옆으로 벗어날수록 많이 꺾습니다. 필요한 값이 거의 없고 계산이 가벼워 자주 실행하기 좋습니다.
 
-## 3. 앞을 보는 거리
+```python
+def pure_pursuit(x, y, yaw, goal, wheelbase):
+    """(x, y)는 뒷바퀴 축의 위치. 왼쪽으로 꺾는 방향이 양수다."""
+    dx, dy = goal[0] - x, goal[1] - y
+    Ld = math.hypot(dx, dy)
+    alpha = math.atan2(dy, dx) - yaw          # 차 앞 방향에서 본 Goal Point의 각도
+    return math.atan(2 * wheelbase * math.sin(alpha) / Ld)
+```
+{: file="pure_pursuit.py" }
+
+## 3. Lookahead Distance
 
 이 공식에서 사람이 정하는 값은 $L_d$ 하나이고, 주행의 성격이 여기서 갈립니다.
 
-![앞을 보는 거리의 영향](/assets/img/posts/rr29-pure-pursuit/pp-lookahead.png)
-_같은 속도에서 앞을 보는 거리만 바꾼 시뮬레이션입니다._
+![Lookahead Distance의 영향](/assets/img/posts/rr29-pure-pursuit/pp-lookahead.png)
+_같은 속도에서 Lookahead Distance만 바꾼 Simulation입니다._
 
 - **너무 가까우면** 작은 오차에도 크게 꺾습니다. 핸들이 늦게 반응하는 사이 반대편으로 넘어가고, 이것이 반복되면 지그재그가 됩니다.
 - **너무 멀면** 부드럽지만 코너 너머의 점을 바로 겨냥해 안쪽을 가로지릅니다.
 
+이 차이는 식에서도 보입니다. Goal Point가 차의 앞 방향에서 옆으로 벗어난 거리를 $e = L_d\sin\alpha$라고 하면 Curvature는
+
+$$
+\kappa = \frac{2}{L_d^2}\,e
+$$
+
+가 됩니다. 옆으로 벗어난 만큼에 비례해 꺾는 **P Control**이고, Gain이 $2/L_d^2$입니다. $L_d$를 절반으로 줄이면 같은 오차에 네 배로 꺾습니다. Lookahead Distance를 조금만 바꿔도 주행이 크게 달라지는 이유입니다.
+
 빠를수록 더 멀리 보아야 하므로 $L_d$를 속도에 비례하게 두고, 위아래로 한계를 둡니다.
 
-![속도에 따른 앞을 보는 거리](/assets/img/posts/rr29-pure-pursuit/pp-lookahead-speed.png)
+```python
+def find_goal(path, x, y, speed, gain=0.5, Ld_min=0.9, Ld_max=1.5):
+    """path: (N, 2) 배열. 한 바퀴가 이어진 경로."""
+    Ld = min(max(gain * speed, Ld_min), Ld_max)
+    dist = np.hypot(path[:, 0] - x, path[:, 1] - y)
+    i = int(np.argmin(dist))                  # 가장 가까운 점에서 시작해
+    for _ in range(len(path)):                # 앞으로 가며 Ld 이상 떨어진 첫 점을 찾는다
+        if dist[i] >= Ld:
+            break
+        i = (i + 1) % len(path)
+    return path[i]
+```
+{: file="pure_pursuit.py" }
+
+![속도에 따른 Lookahead Distance](/assets/img/posts/rr29-pure-pursuit/pp-lookahead-speed.png)
 
 ## 4. 속도 정하기
 
-Pure Pursuit는 원래 조향만 정합니다. 속도는 따로 정해야 합니다. 기본은 [레이스라인]({% post_url 2026-08-31-rr29-raceline %}) 글에서 본 코너 한계 속도입니다.
+Pure Pursuit는 원래 Steering만 정합니다. 속도는 따로 정해야 합니다. 기본은 [Raceline]({% post_url 2026-08-31-rr29-raceline %}) 글에서 본 코너 한계 속도입니다.
 
 $$
 v = \sqrt{\frac{a_{\text{lat}}}{\lvert\kappa\rvert}}
 $$
 
-다만 지금 위치의 곡률만 보면 늦습니다. 코너에 들어선 뒤 브레이크를 밟으면 이미 한계 속도를 넘은 상태입니다. 그래서 앞쪽 수 m의 곡률 중 가장 큰 값을 미리 보고 속도를 낮춥니다.
+다만 지금 위치의 Curvature만 보면 늦습니다. 코너에 들어선 뒤 브레이크를 밟으면 이미 한계 속도를 넘은 상태입니다. 그래서 앞쪽 수 m의 Curvature 중 가장 큰 값을 미리 보고 속도를 낮춥니다.
 
 ![미리 감속하는 효과](/assets/img/posts/rr29-pure-pursuit/pp-brake-preview.png)
 _늦게 줄이면(주황) 코너 안에서도 한계 속도를 넘습니다._
 
-속도를 올리는 쪽과 내리는 쪽은 다르게 다룹니다. 급하게 가속하면 바퀴가 헛돌아 위치 추정까지 흔들리므로 가속은 조금씩만 허용하고, 감속은 안전을 위해 바로 반영합니다.
+속도를 올리는 쪽과 내리는 쪽은 다르게 다룹니다. 급하게 가속하면 바퀴가 헛돌아 Localization까지 흔들리므로 가속은 조금씩만 허용하고, 감속은 안전을 위해 바로 반영합니다.
 
-## 5. 언더스티어 보정
+```python
+def target_speed(kappa_ahead, v_prev, dt, a_lat, v_min, v_max, a_up):
+    """kappa_ahead: 앞쪽 수 m 구간의 Curvature 배열."""
+    k = max(np.abs(kappa_ahead).max(), 1e-6)         # 가장 급한 곳을 기준으로
+    v = min(max(math.sqrt(a_lat / k), v_min), v_max)
+    return min(v, v_prev + a_up * dt)                # 올릴 때만 천천히
+```
+{: file="pure_pursuit.py" }
 
-공식은 바퀴가 미끄러지지 않는다고 가정합니다. 빠르게 코너를 돌면 앞바퀴가 바깥으로 밀려, 꺾은 만큼 돌지 못합니다. 이것을 언더스티어(understeer)라고 합니다.
+## 5. Understeer Compensation
 
-![언더스티어](/assets/img/posts/rr29-pure-pursuit/pp-understeer.png){: width="520" }
+공식은 바퀴가 미끄러지지 않는다고 가정합니다. 빠르게 코너를 돌면 앞바퀴가 바깥으로 밀려, 꺾은 만큼 돌지 못합니다. 이것을 Understeer(언더스티어)라고 합니다.
+
+![Understeer](/assets/img/posts/rr29-pure-pursuit/pp-understeer.png){: width="520" }
 
 명령한 만큼 도는 비율을 $r$이라고 하면, 처음부터 그만큼 더 꺾어서 상쇄할 수 있습니다.
 
@@ -83,33 +134,51 @@ $$
 
 $r$은 실제로 달리면서 명령한 회전과 측정한 회전을 비교해 구합니다. 보통 빠를수록 작아집니다.
 
-## 6. 지연 보상
+## 6. Latency Compensation
 
 위치를 재고, 계산하고, 핸들이 움직이는 동안에도 차는 계속 갑니다.
 
-![지연 동안 움직인 거리](/assets/img/posts/rr29-pure-pursuit/pp-delay.png)
+![Latency 동안 움직인 거리](/assets/img/posts/rr29-pure-pursuit/pp-delay.png)
 
-초속 5 m에서 지연이 0.1초면 50 cm입니다. 차 한 대 길이만큼 뒤의 위치를 보고 핸들을 돌리는 셈입니다. 그래서 제어기는 받은 위치를 그대로 쓰지 않고, 현재 속도와 조향으로 **지연 시간만큼 앞으로 옮긴 위치**에서 조향각을 계산합니다.
+초속 5 m에서 Latency가 0.1초면 50 cm입니다. 차 한 대 길이만큼 뒤의 위치를 보고 핸들을 돌리는 셈입니다. 그래서 Controller는 받은 위치를 그대로 쓰지 않고, 현재 속도와 Steering으로 **Latency 시간만큼 앞으로 옮긴 위치**에서 Steering Angle을 계산합니다.
+
+앞으로 옮길 때는 차를 앞바퀴 하나, 뒷바퀴 하나로 단순화한 **Kinematic Bicycle Model**을 씁니다.
+
+$$
+\dot{x} = v\cos\theta,\qquad \dot{y} = v\sin\theta,\qquad \dot{\theta} = \frac{v}{L}\tan\delta
+$$
+
+```python
+def predict_pose(x, y, yaw, speed, steer, wheelbase, latency):
+    yaw_rate = speed * math.tan(steer) / wheelbase
+    yaw_mid = yaw + 0.5 * yaw_rate * latency         # 이동하는 동안의 평균 방향
+    return (x + speed * math.cos(yaw_mid) * latency,
+            y + speed * math.sin(yaw_mid) * latency,
+            yaw + yaw_rate * latency)
+```
+{: file="pure_pursuit.py" }
+
+Latency가 짧으면 이 단순한 모델로도 충분합니다. 다만 실제보다 길게 잡으면 아직 가지 않은 곳을 기준으로 핸들을 돌리게 되므로, 측정한 값을 써야 합니다.
 
 ```mermaid
 flowchart LR
-  A[받은 위치] --> B[지연만큼<br/>앞으로 이동]
-  B --> C[목표점<br/>선택]
-  C --> D[조향각<br/>계산]
-  D --> E[언더스티어<br/>보정]
-  C --> F[앞쪽 곡률로<br/>속도 결정]
+  A[받은 위치] --> B[Latency만큼<br/>앞으로 이동]
+  B --> C[Goal Point<br/>선택]
+  C --> D[Steering Angle<br/>계산]
+  D --> E[Understeer<br/>Compensation]
+  C --> F[앞쪽 Curvature로<br/>속도 결정]
   E --> G[명령]
   F --> G
 ```
 
 ## 7. 한계와 문제점
 
-- **코너를 조금씩 안쪽으로 자릅니다.** 앞의 점을 겨냥하는 방식이라, $L_d$가 0이 아닌 이상 구조적으로 생깁니다. 레이스라인의 벽 여유가 이만큼은 확보되어 있어야 합니다.
-- **차의 물리를 모릅니다.** 타이어 한계나 하중 이동은 공식에 없습니다. 언더스티어 보정은 모자란 부분을 덧댄 것이지 모델이 아닙니다. 차량 모델로 앞을 예측하는 MPC가 이 한계를 다루는 방법입니다.
-- **핸들에는 끝이 있습니다.** 보정으로 더 꺾으라고 명령해도 서보가 이미 끝까지 돌아가 있으면 소용이 없습니다. 이때는 더 꺾는 것이 아니라 속도를 줄여야 합니다.
+- **코너를 조금씩 안쪽으로 자릅니다.** 앞의 점을 겨냥하는 방식이라, $L_d$가 0이 아닌 이상 구조적으로 생깁니다. Raceline의 벽 여유가 이만큼은 확보되어 있어야 합니다.
+- **차의 물리를 모릅니다.** 타이어 한계나 하중 이동은 공식에 없습니다. Understeer Compensation은 모자란 부분을 덧댄 것이지 모델이 아닙니다. 차량 모델로 앞을 예측하는 MPC가 이 한계를 다루는 방법입니다.
+- **핸들에는 끝이 있습니다.** 보정으로 더 꺾으라고 명령해도 Servo가 이미 끝까지 돌아가 있으면 소용이 없습니다. 이때는 더 꺾는 것이 아니라 속도를 줄여야 합니다.
 - **보정을 겹치면 과해집니다.** 이 공식은 이미 옆으로 벗어난 오차를 없애도록 만들어져 있습니다. 같은 오차에 PID를 또 얹으면 두 번 고치게 되어 지그재그가 생깁니다.
 - **앞 단계의 오차는 고치지 못합니다.** 위치나 경로가 틀리면 틀린 경로를 정확하게 따라갑니다.
 
 ## 8. 연재를 마치며
 
-지도를 만들고, 위치를 찾고, 빠른 길을 정하고, 장애물을 피하고, 핸들을 돌리는 과정을 차례로 살펴보았습니다. 각 단계의 알고리즘은 따로 보면 단순하지만, 앞 단계의 오차와 지연이 뒤 단계에 그대로 전달됩니다. 그래서 문제가 보이는 단계와 원인이 있는 단계가 다를 때가 많고, 단계마다 결과를 따로 확인하는 습관이 필요합니다.
+Map을 만들고, 위치를 찾고, 빠른 길을 정하고, 장애물을 피하고, 핸들을 돌리는 과정을 차례로 살펴보았습니다. 각 단계의 알고리즘은 따로 보면 단순하지만, 앞 단계의 오차와 Latency가 뒤 단계에 그대로 전달됩니다. 그래서 문제가 보이는 단계와 원인이 있는 단계가 다를 때가 많고, 단계마다 결과를 따로 확인하는 습관이 필요합니다.
