@@ -6,12 +6,6 @@
   desc: 캠프용 자율주행차 S1
   img: /assets/img/posts/s1-obstacle-avoidance/av-road.png
   link: /fmtc/highschool-camp/
-- date: 2026-11
-  kind: 소식
-  title: SNU ZERO 블로그 시작
-  desc: 자율주행 레이싱 작업 기록
-  img: /assets/img/posts/rr29-lattice-planner/pl-graph.png
-  link: /posts/welcome/
 - date: 2026-10
   kind: 기사
   title: 서울대총동창신문 동아리탐방
@@ -19,8 +13,8 @@
   quote: 자율주행 대회 땐 숙소 호텔 로비에 트랙 만들어 시험
   link: https://www.snua.or.kr/magazine?md=v&seqidx=13456
 - date: 2026-08
-  kind: 대회
+  kind: 활동
   title: 29th RoboRacer 참가
-  desc: IFAC 2026, 부산
+  desc: IFAC 2026, 부산 BEXCO
   img: /assets/img/posts/rr29-overview/lobby-card.jpg
-  link: /projects/rr29/
+  link: /posts/rr29-competition/
