@@ -3,8 +3,8 @@ title: "[FMTC S1] 차선을 보고 달리는 자율주행차의 큰 그림"
 date: 2026-12-29 09:00:00 +0900
 tags: [fmtc-s1, autonomous-driving, ros2, overview]
 url: /posts/s1-overview/
-cover: /assets/img/posts/s1-overview/ov-hero.png
-images: [/assets/img/posts/s1-overview/ov-hero.png]
+cover: /assets/img/posts/s1-overview/ov-flow.png
+images: [/assets/img/posts/s1-overview/ov-flow.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "1. Overview"
@@ -17,7 +17,9 @@ S1은 FMTC 특성화고 자율주행 캠프를 위한 차로, 어린이용 전�
 
 본 포스트에서는 S1이 **무엇을 보고, 어떤 순서로 판단해서, 어떻게 움직이는지**를 다룹니다. 이어지는 글에서 각 부분을 하나씩 설명하고, 마지막 글에서 차를 튜닝하는 순서를 정리합니다.
 
-{{< fig src="/assets/img/posts/s1-overview/ov-hero.png" alt="같은 순간의 카메라 영상, 차선, LiDAR" >}}장애물 옆을 지나는 같은 순간. 왼쪽은 카메라가 본 영상, 가운데는 영상에서 계산한 차선, 오른쪽은 LiDAR가 잰 장애물입니다.{{< /fig >}}
+{{< fig src="/assets/img/posts/s1-overview/ov-flow.png" alt="인지, 판단, 제어" >}}{{< /fig >}}
+
+사람이 눈으로 보고, 머리로 정하고, 손발로 운전하는 것과 같습니다. 달리는 내내 이 세 과정을 반복합니다.
 
 ## 1. 두 가지 레이스
 
@@ -55,6 +57,8 @@ S1은 같은 트랙에서 두 종류의 레이스를 합니다. 무엇을 겨루
 
 카메라와 LiDAR는 잘하는 일이 다릅니다. 카메라는 색과 모양을 보므로 차선과 신호등을 읽지만 거리를 직접 재지 못합니다. LiDAR는 거리를 정확히 재지만 바닥에 칠한 선은 보지 못합니다. 그래서 차선은 카메라로, 장애물은 LiDAR로 봅니다.
 
+{{< fig src="/assets/img/posts/s1-overview/ov-hero.png" alt="같은 순간의 카메라 영상, 차선, LiDAR" >}}같은 순간을 카메라와 LiDAR로 본 모습. 장애물 옆을 지나고 있습니다.{{< /fig >}}
+
 ## 3. 명령이 바퀴까지 가는 길
 
 각 기능은 독립된 ROS 2 Node입니다. 저마다 "이렇게 움직이자"라는 의견을 내고, 판단 Node가 그중 하나를 고릅니다.
@@ -74,32 +78,9 @@ flowchart LR
   MX --> AR[Arduino<br/>모터, 조향]
 ```
 
-실제 시험 주행의 조향 명령을 시간 순서로 그리면 이 구조가 그대로 보입니다.
+판단 Node는 교통정리관과 같습니다. 여러 명령을 섞지 않고 **하나만 통과**시킵니다. 왼쪽으로 피하라는 명령과 차로를 지키라는 명령을 섞으면 장애물로 갈 수 있기 때문입니다.
 
-{{< fig src="/assets/img/posts/s1-overview/ov-timeline.png" alt="차선 주행 명령과 회피 명령이 하나로 합쳐지는 과정" >}}회피 명령이 나오는 동안에는 차선 주행 명령이 있어도 무시됩니다. 회피 명령이 없으면 다시 차선 주행 명령을 따릅니다.{{< /fig >}}
-
-두 명령을 평균 내지 않는다는 점이 중요합니다. 왼쪽으로 피하라는 명령과 차로를 지키라는 명령을 섞으면 장애물로 가는 조향이 나올 수 있습니다. 섞지 않고 **하나만 고르는** 구조라야 지금 누가 운전하는지 분명해집니다.
-
-## 4. 명령의 약속
-
-Node끼리는 같은 형식으로 말해야 합니다. S1에서 주행 명령은 숫자 두 개입니다.
-
-| 값 | 범위 | 뜻 |
-| --- | --- | --- |
-| `linear.x` | 0에서 1 | 속도. 설정한 최고 속도에 대한 비율 |
-| `angular.z` | -1000에서 1000 | 조향. 왼쪽이 +, 오른쪽이 - |
-
-차로를 지키는 Node도, 장애물을 피하는 Node도 이 형식으로만 명령을 냅니다. 약속이 같으면 한 Node를 다른 방식으로 바꿔도 나머지는 고칠 필요가 없습니다. 실제로 차로 유지는 색과 모양으로 선을 찾는 방식과 Neural Network 방식을 모두 만들었는데, 둘은 같은 Topic으로 같은 형식의 명령을 냅니다.
-
-```python {filename="lane_node.py"}
-def publish(self, steer, speed):
-    msg = Twist()
-    msg.linear.x = speed        # 0..1
-    msg.angular.z = steer       # -1000..1000, 왼쪽이 +
-    self.pub.publish(msg)       # 어떤 방식으로 계산했든 '/cmd_lane'으로
-```
-
-## 5. 읽는 순서
+## 4. 읽는 순서
 
 글의 코드는 핵심만 남겨 짧게 정리한 것입니다. 전체 코드는 [GitHub 저장소](https://github.com/GangHeeJo/FMTC_intern)에 있습니다.
 
@@ -111,7 +92,7 @@ def publish(self, steer, speed):
 6. [명령을 바퀴까지 전달하기]({{< relref "/fmtc/highschool-camp/actuation" >}})
 7. [자율주행차를 내 차에 맞추기]({{< relref "/fmtc/highschool-camp/tuning" >}})
 
-## 6. 한계와 문제점
+## 5. 한계와 문제점
 
 - **보이지 않으면 판단할 수 없습니다.** 선이 가려지거나 화면 밖으로 나가면 기준이 사라집니다. 잠깐은 마지막 값으로 버티지만 길어지면 멈춰야 합니다.
 - **지도가 없어 커브 너머를 모릅니다.** 화면에 들어온 만큼만 보고 속도와 조향을 정합니다.

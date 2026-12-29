@@ -1,0 +1,4 @@
+<figure class="zero-fig">
+  <video src="{{ strings.TrimPrefix "/" (.Get "src") | relURL }}" aria-label="{{ .Get "alt" }}" controls muted loop playsinline preload="metadata" style="width:100%;border-radius:8px"></video>
+  {{ with trim .Inner "\n " }}<figcaption>{{ $.Page.RenderString . }}</figcaption>{{ end }}
+</figure>
