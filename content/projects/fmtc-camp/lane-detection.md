@@ -93,7 +93,61 @@ steer = b * (near - NEAR_REF) + a * (far - FAR_REF)   # +는 오른쪽
 
 차는 순간이동하지 않으므로 선의 위치도 조금씩만 변한다. 그래서 **직전에 고른 선과 가까운 것**을 고른다. 한동안 놓쳤을 때만 넓게 다시 찾는다. 이런 방식을 Tracking이라고 한다.
 
-## 7. 한계와 문제점
+## 7. 실제로 차선 확인하기
+
+**1단계. 카메라 영상부터 본다.** 카메라가 켜진 상태에서 영상을 띄운다. 차선이 보이지 않거나 보닛이 화면을 많이 가리면 각도부터 고친다.
+
+```bash
+ros2 run rqt_image_view rqt_image_view /cam_lane/image_raw
+```
+
+**2단계. 차선 Node를 켠다.**
+
+```bash
+ros2 run lane_trace lane_trace --ros-args \
+    -r /cmd_lane:=/lane_ref \
+    --params-file ~/s1_ws/src/S1/s1_stack/config/front_final.yaml
+```
+
+`-r 원래이름:=새이름`은 Topic의 이름을 바꾸는 옵션이다. S1은 모델이 `/cmd_lane`으로 운전하므로, 차선으로 계산한 조향은 `/lane_ref`라는 다른 이름으로 내보내 참고값으로만 쓴다. 이름을 바꾸지 않으면 두 Node가 같은 핸들을 두고 다툰다.
+
+**3단계. 결과를 확인한다.**
+
+```bash
+ros2 topic echo /lane_detected     # 차선을 찾았는지
+ros2 topic echo /lane_ref          # angular.z가 차선으로 계산한 조향
+```
+
+차를 차로 가운데에 놓으면 조향이 0에 가까워야 한다. 왼쪽 선에 붙여 놓으면 오른쪽으로, 오른쪽 선에 붙이면 왼쪽으로 꺾는 값이 나온다. 부호가 반대거나 가운데에서도 값이 크면 기준 위치가 틀린 것이다.
+
+2절의 "덩어리에서 선으로"는 실제로 다음과 같이 처리한다.
+
+```python {filename="lane_trace.py"}
+n, lab, st, _ = cv2.connectedComponentsWithStats(mask)   # 붙어 있는 점끼리 번호 매기기
+out = []
+for i in range(1, n):
+    if st[i, cv2.CC_STAT_AREA] < min_area:               # 너무 작은 덩어리는 버린다
+        continue
+    ys, xs = np.nonzero(lab == i)
+    if np.ptp(ys) < 10:                                  # 세로로 너무 짧다
+        continue
+    k, b = np.polyfit(ys, xs, 1)                         # 직선 맞추기: x = k*y + b
+    if abs(k) > 3.0:                                     # 거의 가로로 누운 선이다
+        continue
+    out += [float(k * y_eval + b), float(k), float(np.ptp(ys) * np.sqrt(1.0 + k * k))]
+```
+
+마지막 줄은 정해 둔 높이에서의 위치, 기울기, 길이를 저장한다.
+
+**4단계. 조명에 맞춘다.** 선을 놓치거나 바닥을 선으로 보면 밝기 기준을 바꾼다.
+
+```yaml {filename="front_final.yaml"}
+l_rel_v3: 0.6            # 바닥과 가장 밝은 곳 사이의 기준. 선을 놓치면 낮춘다
+s_max: 30                # 색이 이보다 진하면 흰색이 아니다
+lane_width_v3: 459.0     # 화면에서 잰 차로의 폭(px)
+```
+
+## 8. 한계와 문제점
 
 - **흰색이면 다 후보다.** 색과 모양으로 거르지만 정지선이 실선과 붙거나 반사된 빛이 길게 비치면 헷갈린다. 규칙을 늘릴수록 새로운 예외도 생긴다.
 - **바닥이 평평하다고 가정한다.** 차가 앞으로 숙거나 바닥이 울면 거리가 틀린다. 먼 곳일수록 같은 각도 오차가 더 큰 거리 오차가 된다.

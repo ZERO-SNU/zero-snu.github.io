@@ -95,7 +95,58 @@ def next_phase(phase, heading, crossed):
 
 그래서 원래 차로 쪽의 옆을 계속 본다. **옆에서 한 번 본 뒤에 사라져야** 지나친 것으로 보고, 차의 뒷부분이 빠져나올 만큼 조금 더 간 다음 돌아온다.
 
-## 7. 한계와 문제점
+## 7. 실제로 장애물 피하기
+
+**1단계. LiDAR부터 확인한다.** 주행 프로그램을 `mission`으로 켜고 LiDAR 값이 들어오는지 본다.
+
+```bash
+~/s1_ws/src/S1/scripts/start_s1.sh mission
+ros2 topic hz /scan
+```
+
+RViz를 켜서 `/scan`을 추가하면 점이 보인다. 차 앞에 상자를 놓았을 때 **화면에서도 앞에** 점이 생겨야 한다. 옆이나 뒤에 생기면 LiDAR가 돌아가게 달린 것이다.
+
+**2단계. 멈춰 둔 채 감지되는지 본다.** `obs_evade`는 평소에 아무 명령도 내지 않고, 피할 때만 `/cmd_obs`를 보낸다.
+
+```bash
+ros2 topic echo /cmd_obs
+```
+
+감지는 자동 주행 중에만 하므로 바퀴를 띄운 채 출발시켜 시험한다. 앞에 상자를 두면 값이 나오기 시작하고, 옆 차로에 두면 나오지 않아야 한다.
+
+**3단계. 느리게 달리며 피하게 한다.** 상자 하나로 시작해서 차로 변경, 지나가기, 복귀를 따로 확인한다. 어디에서 잘못됐는지는 기록에 남는다.
+
+```bash
+tail -f ~/s1_logs/obs_evade.log
+```
+
+단계를 넘기는 부분의 실제 코드는 다음과 같다. 차선이 보이면 각도와 위치로, 보이지 않으면 시간으로 넘긴다.
+
+```python {filename="lane_pose.py"}
+if seen:                                     # 차선이 보인다
+    h, p = self.side * pose.heading, self.side * pose.offset
+    # crossed: 되꺾는 동안 더 갈 거리까지 더해 점선을 충분히 넘었는가
+    done = (h >= self.turn or crossed, crossed, h <= self.end)[self.phase]
+elif el >= self.fallback[self.phase]:        # 안 보이면 정해 둔 시간으로
+    done = True
+
+if not done and el >= self.max_s[self.phase]:  # 그래도 너무 길면 넘긴다
+    done = True
+```
+
+`done = (...)[self.phase]`는 꺾기, 곧게, 되꺾기의 조건을 나란히 적고 지금 단계의 것만 꺼내는 표현이다.
+
+**4단계. 값을 맞춘다.**
+
+```yaml {filename="front_final.yaml"}
+path_far: 2.0            # 앞 장애물을 찾는 거리(m). 늦게 피하면 키운다
+pose_turn_deg: 27.0      # 이만큼 기울 때까지 꺾는다
+pose_cross_m: 0.425      # 점선을 이만큼 넘으면 옆 차로 가운데
+pass_extra_s: 3.0        # 옆이 빈 뒤 더 가는 시간. 돌아오다 부딪히면 키운다
+change_speed: 0.7        # 차로를 바꿀 때의 속도 비율
+```
+
+## 8. 한계와 문제점
 
 - **옆 차로가 비어 있다고 믿는다.** 두 차로가 모두 막히면 멈출 수 있을 뿐, 다른 길을 찾지 못한다.
 - **움직이는 장애물은 고려하지 않는다.** 서 있는 물체를 기준으로 한 순서라, 옆 차로로 다가오는 차가 있으면 위험하다.

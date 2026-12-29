@@ -107,7 +107,56 @@ def step(self, now, line_y, light_ok, green_since):
 
 출발 조건은 "빨간불이 아니면"이 아니라 **"초록불이 확실히 보이면"** 이다. 신호를 놓쳤을 때도 빨간불은 보이지 않기 때문이다. 모를 때는 멈춰 있는 쪽이 안전하다.
 
-## 6. 한계와 문제점
+## 6. 실제로 신호등에서 멈추기
+
+**1단계. 미션 모드로 켠다.** 신호등과 정지선 판단은 `mission`에서만 켜진다.
+
+```bash
+~/s1_ws/src/S1/scripts/start_s1.sh mission
+```
+
+신호등을 찾는 `sign_detect`, 정지선을 찾는 `lane_trace`, 하나를 고르는 `decision_auto`가 함께 켜진다.
+
+**2단계. 차를 세워 둔 채 인식부터 확인한다.** 정지선 앞에 차를 놓고 신호등을 바꿔 본다.
+
+```bash
+ros2 topic echo /light_stop      # 빨간불이나 노란불이면 true
+ros2 topic echo /light_green     # 초록불이면 true
+ros2 topic echo /stop_line_y     # 화면에서 정지선의 높이. 안 보이면 음수
+```
+
+차를 정지선 쪽으로 밀면 `/stop_line_y`가 커진다. 설정한 `stop_line_y`에 닿는 자리가 실제로 멈출 자리다. 너무 일찍 멈추면 값을 키우고, 선을 넘으면 줄인다.
+
+```yaml {filename="front_1019.yaml"}
+stop_line_mode: true     # 신호등의 크기가 아니라 정지선 위치로 멈춘다
+stop_line_y: 285.0       # 정지선이 이 높이까지 내려오면 멈춘다
+```
+
+**3단계. 판단 결과를 본다.** 출발시킨 뒤 `/cmd_auto`를 보면 지금 고른 명령이 나온다. 빨간불에서는 `linear.x`가 0이어야 한다.
+
+```bash
+ros2 topic echo /cmd_auto
+```
+
+1절의 순서표는 실제 코드에서 `if`와 `elif`의 순서로 나타난다. 주차와 입력 확인 부분은 뺐다.
+
+```python {filename="decision_auto.py"}
+cw_stop = self.stop_line_mode and self.update_crosswalk(current_time, fresh)
+
+if cw_stop:                                            # 1. 정지선과 신호
+    msg.angular.z = self.current_lane_cmd.angular.z    #    핸들은 유지하고
+    msg.linear.x = 0.0                                 #    속도만 0으로
+elif (current_time - self.last_obs_time) < 0.2:        # 2. 장애물 회피
+    msg = self.current_obs_cmd
+else:                                                  # 3. 차로 유지
+    msg = self.current_lane_cmd
+
+self.pub_auto.publish(msg)
+```
+
+속도만 0으로 만들고 핸들은 차로 유지 명령을 그대로 따른다.
+
+## 7. 한계와 문제점
 
 - **초록불을 계속 못 보면 출발하지 못한다.** 안전한 쪽으로 정한 대가다. 신호등이 카메라에서 벗어나는 자리에 멈추면 사람이 도와줘야 한다.
 - **통과 시간을 시계로 정한다.** 정해진 시간 안에 횡단보도를 벗어나지 못하면 같은 정지선에 다시 반응할 수 있다. 이동한 거리로 판단하는 편이 낫다.

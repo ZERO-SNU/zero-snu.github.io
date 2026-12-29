@@ -163,7 +163,70 @@ flowchart LR
   F --> G
 ```
 
-## 7. 한계와 문제점
+## 7. 실제로 달리기
+
+**1단계. 앞 단계를 모두 켠다.** 하드웨어, 위치 추정, Planner를 차례로 켠 상태에서 시작한다. 경로가 나오는지 먼저 확인한다.
+
+```bash
+ros2 topic hz /global_path
+```
+
+**2단계. 느린 속도로 켠다.**
+
+```bash
+ros2 run pure_pursuit pure_pursuit --ros-args -p speed_max:=1.5
+```
+
+`-p 이름:=값`은 코드를 고치지 않고 값만 바꿔 켜는 방법이다. 켜지면 읽은 경로와 안내가 나온다.
+
+```text
+Loaded ... way-points from .../maps/my_track_auto/raceline.csv
+[PurePursuit] Press ENTER to start…
+```
+
+트랙 이름이 지금 달리는 곳과 다르면 끄고 `active_track.yaml`을 고친다. 다른 트랙의 선을 따라가면 곧바로 벽으로 간다.
+
+**3단계. Enter를 누르기 전에 확인한다.** RViz에서 차의 방향이 진행 방향과 같은지, 앞이 비었는지, 멈출 사람이 준비됐는지 본다. Enter를 누르면 출발한다.
+
+**4단계. 명령을 본다.** 핸들이 떨리거나 속도가 이상하면 실제로 내보내는 값을 확인한다.
+
+```bash
+ros2 topic echo /drive       # steering_angle(rad)과 speed(m/s)
+```
+
+실제 코드의 핵심은 몇 줄이다. Lookahead Distance를 정하고, Goal Point까지의 각도로 Steering Angle을 구해, `/drive`로 보낸다.
+
+```python {filename="pure_pursuit_node.py"}
+# 빠를수록 멀리 본다
+real_lookahead = min(max(self.lookahead_min,
+                         self.lookahead_gain * abs(self.curr_speed)),
+                     self.lookahead)
+
+# (xg, yg): 경로에서 real_lookahead만큼 떨어진 점
+Ld = max(self._dist(xg, yg, x, y), 1e-4)
+alpha = math.atan2(yg - y, xg - x) - yaw
+alpha = (alpha + PI) % (2*PI) - PI                          # -180도 ~ 180도로 맞춘다
+delta = math.atan2(2*self.wheelbase*math.sin(alpha)/Ld, 1)  # 2절의 공식
+```
+
+```python {filename="pure_pursuit_node.py"}
+# steer: delta에 5절의 보정을 더한 값, speed: 4절에서 정한 속도
+cmd = AckermannDriveStamped()
+cmd.drive.steering_angle = steer
+cmd.drive.speed = speed
+self.pub_drive.publish(cmd)
+```
+
+**5단계. 하나씩 바꾼다.** 한 바퀴를 안정적으로 돌면 `speed_max`를 조금씩 올린다.
+
+| 증상 | 먼저 볼 값 |
+| --- | --- |
+| 직선에서 좌우로 흔들린다 | `lookahead_min`, `lookahead_gain`을 키운다 |
+| 코너에서 안쪽 벽에 붙는다 | `lookahead_distance`를 줄인다 |
+| 코너에 너무 빨리 들어간다 | `lat_accel_max`를 줄이거나 `curvature_preview_dist`를 늘린다 |
+| 출발할 때 바퀴가 헛돈다 | `accel_limit`을 줄인다 |
+
+## 8. 한계와 문제점
 
 - **코너를 조금씩 안쪽으로 자른다.** 앞의 점을 겨냥하는 방식이라, \(L_d\)가 0이 아닌 이상 구조적으로 생긴다. Raceline의 벽 여유가 이만큼은 확보되어 있어야 한다.
 - **차의 물리를 모른다.** 타이어 한계나 하중 이동은 공식에 없다. Understeer Compensation은 모자란 부분을 덧댄 것이지 모델이 아니다. 차량 모델로 앞을 예측하는 MPC가 이 한계를 다루는 방법이다.
@@ -171,6 +234,6 @@ flowchart LR
 - **보정을 겹치면 과해진다.** 이 공식은 이미 옆으로 벗어난 오차를 없애도록 만들어져 있다. 같은 오차에 PID를 또 얹으면 두 번 고치게 되어 지그재그가 생긴다.
 - **앞 단계의 오차는 고치지 못한다.** 위치나 경로가 틀리면 틀린 경로를 정확하게 따라간다.
 
-## 8. 연재를 마치며
+## 9. 연재를 마치며
 
 Map을 만들고, 위치를 찾고, 빠른 길을 정하고, 장애물을 피하고, 핸들을 돌리는 과정을 차례로 살펴보았다. 각 단계의 알고리즘은 따로 보면 단순하지만, 앞 단계의 오차와 Latency가 뒤 단계에 그대로 전달된다. 그래서 문제가 보이는 단계와 원인이 있는 단계가 다를 때가 많고, 단계마다 결과를 따로 확인하는 습관이 필요하다.

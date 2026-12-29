@@ -178,7 +178,63 @@ flowchart TB
 
 마지막 대안에서는 Raceline을 그대로 쓰되, 장애물이 가까우면 여유가 있는 쪽으로 조금 밀어 준다.
 
-## 8. 한계와 문제점
+## 8. 실제로 Planner 켜기
+
+**1단계. 위치 추정까지 켠다.** Planner는 내 위치와 LiDAR가 있어야 동작한다. 순서는 [Particle Filter]({{< relref "/projects/rr29/particle-filter" >}}) 글과 같다.
+
+**2단계. Planner를 켠다.**
+
+```bash
+ros2 launch lattice_planner lattice.launch.py debug:=true
+```
+
+시작하면서 [Raceline]({{< relref "/projects/rr29/raceline" >}}) 글에서 만든 `raceline_rich.csv`, `nodes.csv`, `edges.csv`를 읽는다. 다음 두 줄이 나오고 경로의 트랙 이름이 지금 트랙과 같아야 한다.
+
+```text
+Loaded CSV: .../maps/my_track_auto/raceline_rich.csv  (N=..., Smax=...)
+Graph loaded: nodes=... edges=... stations=...
+```
+
+**3단계. RViz에서 눈으로 본다.** `debug:=true`를 주면 Planner가 생각하는 내용이 Topic으로 나온다. RViz의 `Add`에서 추가한다.
+
+| Topic | 보이는 것 |
+| --- | --- |
+| `/lattice/debug/graph` | Node와 Edge |
+| `/lattice/debug/obstacles` | 장애물로 판단한 칸 |
+| `/global_path` | 고른 경로 |
+
+**4단계. 차를 세워 둔 채 상자를 놓는다.** 경로가 상자 옆으로 휘고, 치우면 돌아와야 한다. 달리기 전에 이것부터 확인한다. 상자가 없는데도 다음 줄이 계속 나오면 멀쩡한 길을 막혔다고 보는 것이다.
+
+```text
+A*: Goal blocked! Using partial path to station ...
+```
+
+이때는 `/lattice/debug/obstacles`를 본다. 벽이 옆으로 밀려 찍혀 있으면 Planner가 아니라 위치가 틀린 것이다.
+
+5절의 Cost는 실제로 C++ 함수 하나에 들어 있다. 이름 끝에 `_`가 붙은 것이 설정 파일에서 읽은 Weight다.
+
+```cpp {filename="lattice.cpp"}
+double J = 0.0;
+// 옆으로 벗어난 거리
+const double dlat = std::abs(nto.l - track_ref_lat_);
+// 길이에 비례해 쌓이는 Cost: 굽은 정도, 굽은 정도의 변화, Raceline에서 벗어남
+J += cs.s_len * ( w_len_ + w_k_avg_*k_avg_abs_sq
+                + w_k_range_*k_range_sq + w_center_*dlat );
+// 옆 칸으로 옮기는 Edge에 붙는 벌점
+if (e.kind == GraphEdge::Kind::Lateral) J += w_lanechange_;
+// 장애물에 가까울수록 커지는 벌점
+J += edgeClearanceCost(e, nfrom);
+```
+
+```yaml {filename="rrt_params.yaml"}
+w_center: 6.0             # 키우면 Raceline에 붙는다
+w_k_avg: 5.0              # 키우면 완만한 길을 고른다
+w_lanechange: 3.0         # 키우면 옆으로 덜 옮긴다
+w_clear_edge: 7.5         # 키우면 장애물에서 멀리 돌아간다
+obstacle_confirm_hits: 2  # 점이 이만큼 거듭 보여야 장애물로 확정
+```
+
+## 9. 한계와 문제점
 
 - **그물에 없는 길은 못 간다.** Node 간격이 넓으면 좁은 틈을 두고도 막혔다고 판단하고, 촘촘하면 계산이 늘어난다.
 - **움직임을 예측하지 않는다.** 움직이는 차도 지금 보이는 자리에 멈춰 있는 물체로 다룬다. 상대차를 구분하고 추월하는 방법은 [동적 장애물 인식과 추월]({{< relref "/lab/dynamic-obstacle-overtake" >}}) 글에서 다룬다.

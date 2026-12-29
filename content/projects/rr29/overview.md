@@ -114,7 +114,7 @@ class Controller(Node):
 
 ## 6. 연재 순서
 
-각 글의 코드는 알고리즘의 핵심만 남겨 짧게 정리한 예시다. 실제 주행 코드에는 예외 처리와 안전장치가 더 들어간다.
+설명 중간의 코드는 알고리즘의 핵심만 남겨 짧게 정리한 예시다. 글 뒤쪽의 "실제로" 절에는 직접 치는 명령어와 대회 코드에서 옮긴 부분을 싣는다. 읽기 쉽도록 주석을 고치고 예외 처리는 뺐다.
 
 1. 자율주행 레이싱의 큰 그림 (이 글)
 2. [LiDAR와 SLAM: Map은 어떻게 만들어지는가]({{< relref "/projects/rr29/lidar-slam" >}})
@@ -123,7 +123,61 @@ class Controller(Node):
 5. [Lattice Planner: 장애물을 피하는 길 고르기]({{< relref "/projects/rr29/lattice-planner" >}})
 6. [Pure Pursuit: 경로를 따라 핸들 돌리기]({{< relref "/projects/rr29/pure-pursuit" >}})
 
-## 7. 한계와 문제점
+## 7. 실제로 차를 달리게 하는 순서
+
+프로그램을 한꺼번에 켜지 않고 **앞 단계가 되는지 확인한 뒤 다음 단계**를 켠다. 터미널을 네 개 열고, 터미널마다 먼저 ROS 2와 빌드한 코드를 불러온다.
+
+```bash
+source /opt/ros/humble/setup.bash          # ROS 2 (Foxy를 쓰는 차는 foxy)
+source ~/f1tenth_ws/install/setup.bash     # 빌드한 우리 코드
+```
+
+**1단계. 차의 하드웨어를 켠다.**
+
+```bash {filename="터미널 1"}
+ros2 launch f1tenth_stack bringup_launch.py
+```
+
+LiDAR, 모터 제어기(VESC), 조이스틱 Node가 함께 켜진다. 다른 터미널에서 Sensor 값이 들어오는지 본다. 숫자가 나오지 않으면 연결 문제이므로 다음으로 넘어가지 않는다.
+
+```bash
+ros2 topic hz /scan      # LiDAR가 1초에 몇 번 들어오는지
+ros2 topic hz /odom      # 바퀴로 계산한 이동량
+```
+
+**2단계. 위치를 찾는다.**
+
+```bash {filename="터미널 2"}
+ros2 launch f1tenth_stack localize_launch.py
+```
+
+저장해 둔 Map과 Particle Filter, 화면 프로그램 RViz가 켜진다. RViz에서 `2D Pose Estimate`를 누르고 차가 있는 곳을 찍으면 `/pf/pose`에 위치가 나온다. LiDAR 점이 Map의 벽과 겹치면 성공이다.
+
+**3단계. 경로를 만든다.**
+
+```bash {filename="터미널 3"}
+ros2 launch lattice_planner lattice.launch.py
+```
+
+위치와 LiDAR를 받아 앞으로 갈 길을 `/global_path`로 계속 내보낸다.
+
+**4단계. 달린다.**
+
+```bash {filename="터미널 4"}
+ros2 run pure_pursuit pure_pursuit --ros-args -p speed_max:=1.5
+```
+
+바로 출발하지 않고 `Press ENTER to start…`에서 기다린다. 주변을 비우고 멈출 사람을 정한 뒤 Enter를 누른다. 처음에는 `speed_max`를 낮게 두고, 한 바퀴를 문제없이 돌면 올린다. 끌 때는 4번 터미널부터 거꾸로 `Ctrl+C`를 누른다.
+
+Node끼리 주고받는 Topic은 다음과 같다. 차가 이상하게 움직이면 이 표의 위에서부터 `ros2 topic echo`로 값을 확인한다.
+
+| Node | 받는 것 | 내보내는 것 |
+| --- | --- | --- |
+| `particle_filter` | `/scan`, `/odom` | `/pf/pose` |
+| `lattice_planner` | `/scan`, 위치 | `/global_path` |
+| `pure_pursuit` | `/global_path`, 위치, `/odom` | `/drive` |
+
+## 8. 한계와 문제점
 
 - **오차가 아래로 흐른다.** Localization이 틀리면 Planner와 Controller는 틀린 위치를 믿고 정상적으로 동작한다. 겉으로는 Steering 문제처럼 보여도 원인은 앞 단계에 있을 수 있다.
 - **Latency가 쌓인다.** 단계마다 조금씩 걸리는 시간이 더해져, 마지막 명령은 이미 지나간 순간의 정보를 바탕으로 나간다.

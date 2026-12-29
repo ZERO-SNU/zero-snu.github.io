@@ -96,7 +96,55 @@ def choose_side(opponent, room_left, room_right, gap):
 
 해결은 한 번에 하나만 쓰는 것이다. 추월하는 동안에는 추월 Planner만 따르고, 끝나면 다시 Lattice Planner를 따른다.
 
-## 8. 한계와 문제점
+## 8. 실제로 실행하기
+
+**1단계. Simulation에 차 두 대를 띄운다.** 시뮬레이터 설정에서 차의 수를 2로 바꾸고, 상대차가 출발할 위치를 적는다.
+
+```yaml {filename="f1tenth_gym_ros/config/sim.yaml"}
+num_agent: 2
+```
+
+상대차에도 속도 명령(`/opp_drive`)을 보내야 한다. 이 시뮬레이터는 두 차의 명령을 모두 받아야 시간이 흐르므로, 상대차를 세워 두고 싶을 때도 속도 0을 계속 보낸다.
+
+**2단계. 추월 Planner를 켠다.**
+
+```bash
+python3 overtake_planner.py --ros-args \
+    -p raceline_csv:=my_track/raceline_rich.csv \
+    -p map_yaml:=my_track/map.yaml \
+    -p opp_state_topic:=/opp_racecar/odom
+```
+
+Raceline과 Map을 함께 읽어, 지점마다 양쪽 벽까지 남는 자리를 미리 계산한다. `opp_state_topic`은 상대차의 위치를 받을 Topic이다. Simulation에서는 정확한 위치를 주고, 실제 차에서는 LiDAR로 찾은 `/opponent/state`를 쓴다.
+
+**3단계. 상태가 바뀌는지 본다.**
+
+```bash
+ros2 topic echo /overtake_state          # CLEAR, FOLLOW, PASSING
+ros2 topic echo /overtake_offset         # 옆으로 비킬 거리(m). 왼쪽이 +
+ros2 topic echo /speed_limit_dynamic     # FOLLOW일 때의 속도 제한
+```
+
+앞차에 다가가면 `CLEAR`에서 `PASSING`으로 바뀌고 offset이 조금씩 커진다. 지나간 뒤에는 `CLEAR`로 돌아오고 offset도 0이 된다. 계속 `FOLLOW`이면 속도 차이가 작거나 양쪽이 모두 좁은 것이다.
+
+판단은 `decide` 함수가 한다. 처음 상대를 만났을 때의 부분은 다음과 같다.
+
+```python {filename="overtake_planner.py"}
+if gap > cfg.detect_range:                              # 아직 멀다
+    return 'CLEAR', None, 0.0, None
+
+if v_ego_max < v_opp + cfg.min_speed_advantage:         # 더 빠르지 않다
+    return 'FOLLOW', None, 0.0, max(v_opp - cfg.follow_margin, cfg.speed_floor)
+
+off, new_side = choose_side(l_opp, room_left, room_right, cfg, gap=eff_gap)
+if off is None:                                         # 양쪽 다 좁다
+    return 'FOLLOW', None, 0.0, max(v_opp - cfg.follow_margin, cfg.speed_floor)
+return 'PASSING', new_side, off, None
+```
+
+돌려주는 값은 차례로 상태, 비킬 쪽, 옆으로 비킬 거리, 속도 제한이다. ROS 없이 숫자만 넣어 시험할 수 있도록 판단만 따로 떼어 놓은 함수다.
+
+## 9. 한계와 문제점
 
 - **인식과 추월을 이어서 검증하지 못했다.** 추월은 Simulation에서 상대의 정확한 위치를 주고 시험했다. LiDAR로 찾은 위치로 끝까지 추월하는 시험이 남아 있다.
 - **많이 움직일수록 헷갈린다.** 벽 옆을 빠르게 지나갈 때 서 있는 물체를 움직인다고 잘못 판단하는 일이 늘어난다.

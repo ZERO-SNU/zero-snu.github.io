@@ -92,7 +92,60 @@ flowchart LR
 6. [명령을 바퀴까지 전달하기]({{< relref "/projects/fmtc-camp/actuation" >}})
 7. [자율주행차를 내 차에 맞추기]({{< relref "/projects/fmtc-camp/tuning" >}})
 
-## 5. 한계와 문제점
+## 5. 실제로 S1을 켜는 순서
+
+**1단계. 코드를 받아 빌드한다.** 처음 한 번만 한다. Ubuntu 22.04와 ROS 2 Humble이 설치된 노트북 기준이다.
+
+```bash
+mkdir -p ~/s1_ws/src && cd ~/s1_ws/src
+git clone https://github.com/GangHeeJo/FMTC_intern.git S1
+cd ~/s1_ws && source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -r -y     # 필요한 ROS 패키지 설치
+pip install ultralytics onnxruntime "numpy<2.0"        # 모델 실행에 필요한 것
+colcon build
+```
+
+카메라와 Arduino는 꽂는 순서에 따라 이름이 바뀐다. 저장소의 `udev` 규칙을 한 번 등록하면 `/dev/cam_lane`처럼 늘 같은 이름으로 잡힌다.
+
+**2단계. 주행 프로그램을 켠다.**
+
+```bash {filename="터미널 1"}
+# 옆 차와 섞이지 않게 차마다 다르게
+export ROS_DOMAIN_ID=10
+~/s1_ws/src/S1/scripts/start_s1.sh time_trial          # 시간 측정 레이스
+# 장애물 회피 레이스 (둘 중 하나만)
+~/s1_ws/src/S1/scripts/start_s1.sh mission
+```
+
+핸들이 양쪽 끝까지 돌았다가 가운데로 온다. 조향 센서를 맞추는 과정이므로 손을 대지 않는다. 이어서 카메라, LiDAR, 판단 Node가 켜진다. `mission`은 여기에 장애물 회피와 신호등 인식을 더 켠다.
+
+**3단계. 다른 터미널에서 출발시킨다.**
+
+```bash {filename="터미널 2"}
+source ~/s1_ws/install/setup.bash
+export ROS_DOMAIN_ID=10                                  # 터미널 1과 같은 번호
+ros2 run s1_stack key_control
+```
+
+`Space`를 누르면 출발하고, **아무 키나 누르면 멈춘다**. `time_trial`은 앞에 사람이 있어도 멈추지 않으므로 트랙을 비우고 누른다.
+
+**4단계. 끈다.**
+
+```bash
+~/s1_ws/src/S1/scripts/stop_s1.sh
+```
+
+잘 안 될 때는 `~/s1_logs/`에 Node별로 남은 기록을 본다. 어느 단계에서 끊겼는지는 Topic으로 확인한다.
+
+```bash
+ros2 topic echo /cmd_lane     # 차로 유지가 낸 명령
+ros2 topic echo /cmd_auto     # 판단 Node가 고른 명령
+ros2 topic echo /cmd_out      # Arduino로 나가는 최종 명령
+```
+
+위에서부터 보다가 처음으로 값이 안 나오는 곳이 문제가 있는 곳이다.
+
+## 6. 한계와 문제점
 
 - **보이지 않으면 판단할 수 없다.** 선이 가려지거나 화면 밖으로 나가면 기준이 사라진다. 잠깐은 마지막 값으로 버티지만 길어지면 멈춰야 한다.
 - **지도가 없어 커브 너머를 모른다.** 화면에 들어온 만큼만 보고 속도와 조향을 정한다.

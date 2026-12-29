@@ -105,7 +105,67 @@ if (!steer_active) {
 
 떨림이 사라지는 대신 작은 오차는 그냥 둔다. 정확함을 조금 내주고 안정을 얻는 선택이다. 남은 오차는 위 단계가 채운다. 차가 가운데에서 벗어나면 [차선을 보는 쪽]({{< relref "/projects/fmtc-camp/lane-detection" >}})에서 조향을 더 요구하기 때문이다.
 
-## 6. 한계와 문제점
+## 6. 실제로 바퀴 움직여 보기
+
+처음에는 **바퀴를 바닥에서 띄워 놓고** 한다.
+
+**1단계. Arduino에 프로그램을 넣는다.** Arduino IDE에서 보드를 `Arduino Mega 2560`으로 고르고 `Arduino/S1/S1.ino`를 업로드한다. 노트북의 주행 프로그램이 켜져 있으면 USB를 먼저 차지해 업로드가 되지 않는다.
+
+**2단계. 조향 보정을 확인한다.** 주행 프로그램을 켜면 핸들이 양쪽 끝까지 돌고 가운데로 온다. 결과는 기록에 남는다.
+
+```bash
+grep CALIB ~/s1_logs/launch.log
+```
+
+`CALIB:DONE`이면 성공이다. `CALIB:FAILED`이면 달리지 않고 조향 센서의 배선부터 본다.
+
+**3단계. 명령이 나가는지 본다.**
+
+```bash
+ros2 topic echo /cmd_out      # cmd_mux가 고른 최종 명령
+```
+
+`linear.x`가 속도, `angular.z`가 조향이다. 정지 상태로 잠시 두면 아무것도 나오지 않는 것이 정상이다. 출발시키면 값이 나오고 바퀴가 돈다.
+
+값이 바퀴까지 가는 코드는 양쪽에 있다. 노트북은 속도를 정수로 바꿔 한 줄로 보낸다.
+
+```python {filename="serial_sender.py"}
+lin = clamp(float(msg.linear.x), -1.0, 1.0)
+# 아주 작은 속도는 0으로 본다
+th = 0 if abs(lin) < self.th_th else int(round(lin * self.th_scale))
+
+stn = int(clamp(int(round(msg.angular.z)), -self.stn_max, self.stn_max))
+if abs(stn) < self.stn_deadzone:       # 아주 작은 조향도 0으로 본다
+    stn = 0
+self.send_th_stn(th, stn)              # "TH:300 STN:-250"
+```
+
+Arduino는 그 줄에서 숫자 두 개를 꺼내고, 받은 시각을 적어 둔다. 한동안 새 줄이 없으면 스스로 멈춘다.
+
+```cpp {filename="S1.ino"}
+int matched = sscanf(s, "TH:%d STN:%d", &th, &stn);
+if (matched == 2) {
+  last_packet_ms = millis();                          // 마지막으로 받은 시각
+  cmd_th = clampi(th, -TH_MAX, TH_MAX);
+  target_angle_deg = stnToAngleDeg(clampi(stn, -STN_MAX, STN_MAX));
+}
+
+// loop() 안에서 계속 확인한다
+if (millis() - last_packet_ms > PACKET_TIMEOUT_MS) {
+  driveStop();
+  steerStop();
+}
+```
+
+**4단계. 속도를 조절한다.** `th_scale`은 전체 속도의 배율이다. 달리는 중에도 바꿀 수 있다.
+
+```bash
+ros2 param set /serial_sender th_scale 450      # 0 ~ 1000
+```
+
+**5단계. 끊겼을 때 멈추는지 시험한다.** 바퀴가 도는 동안 USB 선을 뽑는다. 2초쯤 뒤에 바퀴가 멈춰야 한다. 바닥에 내려놓기 전에 반드시 확인한다.
+
+## 7. 한계와 문제점
 
 - **작은 조향은 전달되지 않는다.** 기준보다 작은 명령에는 모터가 반응하지 않아, 곧은 길에서 좌우로 천천히 흔들리는 원인이 될 수 있다.
 - **속도를 재지 않는다.** 모터에 주는 힘만 정하므로 배터리 전압, 바닥, 경사에 따라 실제 속도가 달라진다. 바퀴 Encoder가 있으면 속도도 Feedback Control을 할 수 있다.

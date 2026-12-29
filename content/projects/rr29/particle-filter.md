@@ -175,7 +175,65 @@ def fast_pose(pf_pose, odom_then, odom_now):
 
 Odometry의 좌표와 Map의 좌표는 원점과 방향이 다르다. 그래서 값을 바로 더하지 않고, 차를 기준으로 한 이동량으로 바꾼 뒤 옮긴다.
 
-## 7. 한계와 문제점
+## 7. 실제로 위치 찾기
+
+**1단계. 차와 Particle Filter를 켠다.**
+
+```bash
+ros2 launch f1tenth_stack bringup_launch.py     # 터미널 1
+ros2 launch f1tenth_stack localize_launch.py    # 터미널 2
+```
+
+두 번째 명령은 Map을 읽어 주는 `map_server`, `particle_filter`, RViz를 함께 켠다. 터미널에 다음 줄이 모두 나와야 한다. 빠진 줄이 있으면 그 입력이 들어오지 않는 것이다.
+
+```text
+Done loading map
+...Received first LiDAR message
+...Received first Odometry message CB2
+```
+
+**2단계. 처음 위치를 알려 준다.** RViz 위쪽의 `2D Pose Estimate`를 누르고, 차가 있는 곳을 클릭한 채 차가 보는 방향으로 끌었다 놓는다. 그 주변에 Particle이 뿌려진다.
+
+**3단계. 맞는지 확인한다.** 조이스틱으로 조금 움직여 본다. Particle이 한곳으로 모이고 LiDAR 점이 Map의 벽에 겹치면 된다. 점이 벽에서 비스듬히 어긋나 있으면 방향이 틀린 것이므로 2단계를 다시 한다.
+
+```bash
+ros2 topic echo /pf/pose     # 추정한 위치
+```
+
+실제 코드에서 한 번의 반복은 `MCL` 함수 하나다. 시간 측정과 메모리 재사용 부분을 빼면 앞에서 본 순서가 그대로 보인다. 반복이라서 Resampling이 맨 앞에 와도 같은 순환이다.
+
+```python {filename="particle_filter.py"}
+def MCL(self, a, o):
+    """a: 바퀴의 이동량, o: LiDAR가 잰 거리"""
+    # 지난 점수대로 다시 뽑기
+    picked = np.searchsorted(self._resample_cdf, self._resample_positions, side="left")
+    proposal_distribution = self.particles[picked]
+
+    self.motion_model(proposal_distribution, a)                  # 이동
+    self.sensor_model(proposal_distribution, o, self.weights)    # 채점
+    self.weights /= np.sum(self.weights)                         # 점수의 합을 1로
+    self.particles = proposal_distribution
+
+def expected_pose(self):
+    return np.dot(self.particles.transpose(), self.weights)      # 점수로 평균
+```
+
+값은 설정 파일에서 바꾼다. 앞의 네 개는 4절의 네 가지 경우에 대한 비율이고, 합이 1이다.
+
+```yaml {filename="localize.yaml"}
+z_hit: 0.8                      # 예상한 벽에 맞음
+z_short: 0.1                    # 예상보다 짧음
+z_max: 0.05                     # 최대 거리
+z_rand: 0.05                    # 무작위
+max_particles: 1000             # 후보의 수
+angle_step: 36                  # Beam 36개마다 하나만 사용
+motion_dispersion_x: 0.05       # 이동할 때 퍼뜨리는 정도
+motion_dispersion_theta: 0.25
+```
+
+Particle이 넓게 퍼진 채 떨리면 `motion_dispersion`을 줄이고, 빠르게 돌 때 위치를 놓치면 늘린다. 계산이 밀리면 `max_particles`를 줄이거나 `angle_step`을 키운다.
+
+## 8. 한계와 문제점
 
 - **비슷한 곳을 헷갈린다.** 긴 직선에서는 앞뒤로 옮겨도 점수가 비슷해 진행 방향의 위치가 흐려진다.
 - **한번 크게 틀리면 돌아오기 어렵다.** 정답 근처에 Particle이 하나도 없으면 아무리 반복해도 정답을 고를 수 없다. 이때는 위치를 다시 찍어 주어야 한다.

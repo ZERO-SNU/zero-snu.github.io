@@ -130,7 +130,62 @@ flowchart LR
 
 이 Map은 저장해 두고 달리는 동안에는 고치지 않는다. 레이스 중에 SLAM을 계속 돌리면 계산도 무겁고, 움직이는 상대차가 벽으로 그려질 수도 있기 때문이다. 대신 고정된 Map 위에서 내 위치만 찾는데, 이 일을 하는 것이 다음 글의 [Particle Filter]({{< relref "/projects/rr29/particle-filter" >}})이다.
 
-## 7. 한계와 문제점
+## 7. 실제로 Map 만들기
+
+주행을 먼저 녹화하고, 녹화한 파일로 Map을 만든다. Map이 마음에 들지 않으면 차를 다시 몰지 않고 설정만 바꿔 다시 만들 수 있다.
+
+**1단계. 차를 켜고 녹화하며 달린다.**
+
+```bash
+ros2 launch f1tenth_stack bringup_launch.py    # 터미널 1: LiDAR와 모터
+ros2 bag record -a                             # 터미널 2: 모든 Topic 녹화
+```
+
+조이스틱으로 천천히 한 바퀴를 돌고, **출발점을 조금 지나서** 멈춘다. 같은 장소를 두 번 봐야 Loop Closure가 된다. 두 터미널을 `Ctrl+C`로 끄면 `rosbag2_날짜` 폴더가 남는다.
+
+**2단계. 녹화를 틀어 Map을 그린다.**
+
+```bash
+ros2 launch f1tenth_stack slam_launch.py       # 터미널 1: slam_toolbox와 RViz
+ros2 bag play rosbag2_날짜 --clock             # 터미널 2: 녹화 재생
+```
+
+RViz에 벽이 조금씩 그려진다. `--clock`은 녹화할 때의 시각을 함께 보내는 옵션이다. 빠뜨리면 SLAM이 시각을 맞추지 못해 Map이 그려지지 않는다. 한 바퀴를 돌아왔을 때 벽이 한 줄로 이어지면 성공이고, 두 줄로 보이면 Loop Closure가 되지 않은 것이다.
+
+**3단계. SLAM을 켜 둔 채로 저장한다.**
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f ~/my_track
+```
+
+파일 두 개가 생긴다. `my_track.pgm`은 흑백 그림이고, `my_track.yaml`은 그림을 실제 크기로 바꾸는 정보다.
+
+```yaml {filename="my_track.yaml (예시)"}
+image: my_track.pgm
+resolution: 0.05              # 한 칸이 5 cm
+origin: [-10.0, -5.0, 0.0]    # 그림 왼쪽 아래의 실제 좌표
+```
+
+**4단계. 끊긴 벽을 정리한다.** 벽에 구멍이 있으면 Raceline을 계산할 때 트랙 밖까지 길로 본다. Map을 트랙 폴더에 `map.pgm`, `map.yaml`로 넣고(`image:` 줄도 `map.pgm`으로 고친다) 진단과 정리를 돌린다.
+
+```bash
+# 끊긴 곳 찾기
+python3 scripts/raceline/tools/map_diagnose.py --map track_assets/maps/my_track
+# 자동 정리
+python3 scripts/raceline/tools/map_cleanup.py  --map track_assets/maps/my_track
+```
+
+SLAM의 성격은 `slam_toolbox` 설정 파일에서 정한다. 이 글의 원리와 연결되는 값은 다음과 같다.
+
+```yaml {filename="f1tenth_online_async.yaml"}
+resolution: 0.05                # Occupancy Grid 한 칸의 크기 (m)
+minimum_travel_distance: 0.1    # 이만큼 움직일 때마다 새 Scan을 추가
+use_scan_matching: true         # 4절의 Scan Matching
+do_loop_closing: true           # 5절의 Loop Closure
+loop_search_maximum_distance: 1.5   # 이 거리 안에서 예전 장소를 찾는다
+```
+
+## 8. 한계와 문제점
 
 - **한 평면만 본다.** 2D LiDAR는 자기 높이보다 낮거나 높은 물체를 보지 못한다. 차가 앞으로 기울면 바닥을 벽으로 보기도 한다.
 - **유리와 검은 물체에 약하다.** 빛이 통과하거나 흡수되면 거리를 재지 못한다.

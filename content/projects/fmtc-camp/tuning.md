@@ -81,7 +81,53 @@ print(f'{x - x_ref:+d} px, {y - y_ref:+d} px 어긋남')
 - 정지 방법을 먼저 시험한다. 멈출 수 있는지 확인하기 전에는 달리지 않는다.
 - 처음에는 짧게 달린다. 몇 초면 치우치는지, 흔들리는지 충분히 보인다.
 
-## 7. 한계와 문제점
+## 7. 실제로 튜닝하는 순서
+
+**1단계. 카메라를 맞춘다.** 차선 카메라가 켜진 상태에서 실행한다.
+
+```bash
+python3 ~/s1_ws/src/S1/scripts/lane_tuning/cam_align.py
+```
+
+지금 화면 위에 기준 위치가 겹쳐 나온다. 안내대로 카메라를 조금씩 돌려 초록색 `MATCHED`가 뜨면 나사를 조이고 `q`로 닫는다. 처음 쓰는 차라면 차로 가운데에 차를 놓고 명령 끝에 `--lane`을 붙여 켠다. 화면의 선에 차선을 맞춘 뒤 `s`를 누르면 그 차의 기준으로 저장된다.
+
+**2단계. 조향 센서를 확인한다.** 주행 프로그램을 켤 때마다 보정이 돌아간다. 세 번 켜서 매번 `CALIB:DONE`이 나오고 핸들이 같은 자리로 오는지 본다.
+
+```bash
+grep CALIB ~/s1_logs/launch.log
+```
+
+**3단계. 속도를 낮추고 녹화하며 달린다.** 녹화가 있어야 나중에 같은 장면을 다시 볼 수 있다.
+
+```bash
+ros2 param set /serial_sender th_scale 400
+ros2 bag record -o run1 /cam_lane/image_raw /cmd_lane /cmd_out /steer_net/state
+```
+
+**4단계. 값 하나를 바꾸고 다시 달린다.** 지금 값을 먼저 적어 두고, 이름을 바꿔 새로 녹화한다.
+
+```bash
+ros2 param get /steer_net dual_gain_left           # 지금 값
+ros2 param set /steer_net dual_gain_left 700.0     # 하나만 바꾼다
+ros2 bag record -o run2 /cam_lane/image_raw /cmd_lane /cmd_out /steer_net/state
+```
+
+**5단계. 비교하고 저장한다.** `ros2 bag play run1`로 다시 틀어 두 주행을 비교한다. 차가 켜진 채로 틀면 녹화된 명령이 바퀴로 갈 수 있으므로, 주행 프로그램을 끈 뒤에 튼다. 나은 값을 `steer_net.yaml`에 적고 다시 빌드한다. 빌드하지 않으면 다음에 켤 때 예전 값으로 돌아간다.
+
+```bash
+cd ~/s1_ws && colcon build --packages-select steer_net
+```
+
+무엇부터 볼지는 증상으로 고른다.
+
+| 증상 | 먼저 볼 것 |
+| --- | --- |
+| 곧은 길에서 한쪽으로 붙는다 | 카메라 위치, 조향 가운데 |
+| 커브에서 바깥으로 나간다 | 그쪽 `dual_gain`을 키우거나 속도를 낮춘다 |
+| 좌우로 흔들린다 | `dual_tau_s`를 키우거나 `dual_gain`을 줄인다 |
+| 장애물을 늦게 피한다 | `path_far`를 키운다 |
+
+## 8. 한계와 문제점
 
 - **튜닝한 값은 그날의 조건에 맞춘 값이다.** 배터리가 줄거나 조명이 바뀌면 다시 달라진다.
 - **짧은 직선 주행의 점수가 전부는 아니다.** 직선에서 가장 좋은 값이 커브에서도 좋다는 보장이 없어, 마지막에는 전체 트랙을 달려 확인해야 한다.

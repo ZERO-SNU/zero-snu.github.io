@@ -136,7 +136,61 @@ if len(history) < 4:                  # 아직 네 장이 모이지 않았다
     return stop()
 ```
 
-## 7. 한계와 문제점
+## 7. 실제로 모델로 조향하기
+
+**1단계. 카메라와 판단 Node를 켠다.**
+
+```bash {filename="터미널 1"}
+ros2 launch s1_stack s1_stack.launch.py mode:=time_trial
+```
+
+**2단계. 모델을 켠다.**
+
+```bash {filename="터미널 2"}
+ros2 run steer_net steer_net --ros-args \
+    --params-file ~/s1_ws/src/S1/steer_net/config/steer_net.yaml
+```
+
+영상이 들어올 때마다 모델을 돌려 `/cmd_lane`으로 조향을 내보낸다. `--params-file`은 설정값을 파일에서 읽으라는 뜻이다. `start_s1.sh`는 이 과정을 한 번에 해 준다.
+
+**3단계. 차를 움직이지 않고 모델의 답을 본다.** 차를 트랙에 놓고 방향만 바꿔 가며 확인한다.
+
+```bash
+ros2 topic echo /steer_net/state
+```
+
+숫자가 한 줄로 나온다. 앞에서부터 왼쪽, 가운데, 오른쪽 확률이고, 이어서 모델 조향, 차선 보정, 최종 조향, 계산 시간(ms)이다. 두 위치로 나눠 볼 때는 가운데 확률을 쓰지 않아 0으로 나온다. 왼쪽 커브 앞에서 첫 번째 값이 커지지 않으면 달리지 않고 영상 위치부터 맞춘다.
+
+실제 코드는 앞에서 설명한 순서 그대로다.
+
+```python {filename="steer_net.py"}
+# 영상을 두 위치로 옮겨 각각 묻는다
+left  = self.model.predict(shift_xy(image, d['dual_dx_left'],  d['dual_dy']))[0]
+right = self.model.predict(shift_xy(image, d['dual_dx_right'], d['dual_dy']))[2]
+
+# 최근 네 장을 섞어 조향으로 바꾼다
+self.dual_history = (self.dual_history + [(left, right)])[-len(DUAL_WEIGHTS):]
+stn = dual_stn(self.dual_history, d['dual_gain_left'], d['dual_gain_right'])
+```
+
+**4단계. 달리면서 값을 맞춘다.** 프로그램을 끄지 않고 바꿀 수 있다.
+
+```bash
+ros2 param set /steer_net dual_gain_left 700.0
+```
+
+```yaml {filename="steer_net.yaml"}
+dual_dy: 50.0            # 영상을 아래로 옮기는 양. 카메라 높이가 바뀌면 다시 맞춘다
+dual_dx_left: -120.0     # 왼쪽을 판단할 때 옆으로 옮기는 양
+dual_dx_right: -20.0     # 오른쪽을 판단할 때 옆으로 옮기는 양
+dual_gain_left: 650.0    # 왼쪽 커브에서 덜 꺾이면 키운다
+dual_gain_right: 600.0   # 오른쪽 커브에서 덜 꺾이면 키운다
+dual_tau_s: 0.5          # 좌우로 떨리면 키우고, 반응이 늦으면 줄인다
+```
+
+`param set`으로 바꾼 값은 프로그램을 끄면 사라진다. 맞는 값을 찾으면 설정 파일에 적는다.
+
+## 8. 한계와 문제점
 
 - **배운 것만 안다.** 학습 자료에 없던 차로나 장면에서는 엉뚱한 답을 자신 있게 낸다. 바깥 차로에서만 배운 모델은 안쪽 차로에서 제대로 달리지 못해, 회피 중에는 다른 제어를 쓴다.
 - **카메라가 움직이면 옮기는 거리도 다시 맞춰야 한다.** 영상을 옮기는 것은 임시 보정이다. 근본적으로는 여러 위치의 카메라로 찍은 사진을 학습에 넣어야 한다.
