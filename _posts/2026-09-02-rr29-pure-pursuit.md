@@ -85,8 +85,9 @@ def find_goal(path, x, y, speed, gain=0.5, Ld_min=0.9, Ld_max=1.5):
     """path: (N, 2) 배열. 한 바퀴가 이어진 경로."""
     Ld = min(max(gain * speed, Ld_min), Ld_max)
     dist = np.hypot(path[:, 0] - x, path[:, 1] - y)
-    i = int(np.argmin(dist))                  # 가장 가까운 점에서 시작해
-    for _ in range(len(path)):                # 앞으로 가며 Ld 이상 떨어진 첫 점을 찾는다
+    # 가장 가까운 점에서 시작해, 앞으로 가며 Ld 이상 떨어진 첫 점을 찾는다
+    i = int(np.argmin(dist))
+    for _ in range(len(path)):
         if dist[i] >= Ld:
             break
         i = (i + 1) % len(path)

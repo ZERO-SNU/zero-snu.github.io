@@ -45,7 +45,7 @@ $$
 \underbrace{bel(\mathbf{x}_t) = \eta\,p(\mathbf{z}_t \mid \mathbf{x}_t, m)\,\overline{bel}(\mathbf{x}_t)}_{\text{보정: 측정과 맞는 곳의 확률을 높인다}}
 $$
 
-$\mathbf{u}_t$는 바퀴의 이동량, $\mathbf{z}_t$는 LiDAR Scan, $\eta$는 확률의 합을 1로 맞추는 값입니다. 적분을 그대로 계산하기는 어렵습니다. 대신 Particle이 **빽빽하게 모인 곳을 확률이 높은 곳**으로 보면, 적분은 "점을 옮기는 일"로, 곱셈은 "점수를 매기는 일"로 바뀝니다. Kalman Filter는 확률을 봉우리 하나로 가정하지만, Particle Filter는 후보가 두 곳에 나뉘어 있는 상황도 표현할 수 있습니다.
+$\mathbf{u}\_t$는 바퀴의 이동량, $\mathbf{z}\_t$는 LiDAR Scan, $\eta$는 확률의 합을 1로 맞추는 값입니다. 적분을 그대로 계산하기는 어렵습니다. 대신 Particle이 **빽빽하게 모인 곳을 확률이 높은 곳**으로 보면, 적분은 "점을 옮기는 일"로, 곱셈은 "점수를 매기는 일"로 바뀝니다. Kalman Filter는 확률을 봉우리 하나로 가정하지만, Particle Filter는 후보가 두 곳에 나뉘어 있는 상황도 표현할 수 있습니다.
 
 ![Particle Filter의 네 단계](/assets/img/posts/rr29-particle-filter/pf-four-steps.png)
 _회색 차가 실제 위치입니다. 차는 실제 위치를 모르고 점들만 알고 있습니다._
@@ -74,10 +74,12 @@ $\oplus$는 각 Particle이 바라보는 방향으로 이동량을 더한다는 
 def motion_model(particles, dx, dy, dyaw, sigma):
     """particles: (N, 3) 배열. dx, dy는 차가 바라보는 방향 기준 이동량이다."""
     cos, sin = np.cos(particles[:, 2]), np.sin(particles[:, 2])
-    particles[:, 0] += cos * dx - sin * dy        # 각자 바라보는 방향으로 옮긴다
+    # 각자 바라보는 방향으로 옮긴다
+    particles[:, 0] += cos * dx - sin * dy
     particles[:, 1] += sin * dx + cos * dy
     particles[:, 2] += dyaw
-    particles += np.random.normal(0, sigma, particles.shape)   # 조금씩 퍼뜨린다
+    # 조금씩 퍼뜨린다
+    particles += np.random.normal(0, sigma, particles.shape)
 ```
 {: file="particle_filter.py" }
 
@@ -133,10 +135,11 @@ _점수만큼의 폭으로 후보를 늘어놓고 같은 간격의 바늘을 꽂
 def resample(particles, weights):
     """weights: 합이 1인 점수."""
     n = len(particles)
-    edges = np.cumsum(weights)                          # 점수만큼의 폭으로 늘어놓기
-    edges[-1] = 1.0                                     # 반올림 오차 방지
-    needles = (np.arange(n) + np.random.random()) / n   # 같은 간격의 바늘 n개
-    return particles[np.searchsorted(edges, needles)]   # 바늘이 꽂힌 후보를 뽑기
+    edges = np.cumsum(weights)      # 점수만큼의 폭으로 늘어놓기
+    edges[-1] = 1.0                 # 반올림 오차 방지
+    # 같은 간격의 바늘 n개를 꽂아, 바늘이 닿은 후보를 뽑기
+    needles = (np.arange(n) + np.random.random()) / n
+    return particles[np.searchsorted(edges, needles)]
 ```
 {: file="particle_filter.py" }
 
@@ -169,10 +172,12 @@ def fast_pose(pf_pose, odom_then, odom_now):
     """odom_then: Particle Filter가 쓴 Scan 시각의 Odometry."""
     dx, dy = odom_now[0] - odom_then[0], odom_now[1] - odom_then[1]
     c, s = np.cos(odom_then[2]), np.sin(odom_then[2])
-    forward, left = c * dx + s * dy, -s * dx + c * dy     # 차 기준 이동량으로 바꾸고
+    # 차 기준 이동량으로 바꾸고
+    forward, left = c * dx + s * dy, -s * dx + c * dy
     x, y, yaw = pf_pose
     c, s = np.cos(yaw), np.sin(yaw)
-    return (x + c * forward - s * left,                   # Map 기준으로 다시 더한다
+    # Map 기준으로 다시 더한다
+    return (x + c * forward - s * left,
             y + s * forward + c * left,
             yaw + odom_now[2] - odom_then[2])
 ```

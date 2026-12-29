@@ -140,21 +140,23 @@ $h$가 실제로 남은 Cost보다 **크지 않으면** A\*가 찾은 답은 가
 import heapq, math
 
 def plan(start, goal_step, edges, h, is_blocked):
-    """Node는 (몇 번째 칸, 좌우 위치). edges[node] = [(다음 Node, Cost, 지나는 점들), ...]"""
+    # Node: (몇 번째 칸, 좌우 위치)
+    # edges[node]: (다음 Node, Cost, 지나는 점들)의 목록
     queue = [(h(start), 0.0, start, [start])]
     best = {start: 0.0}
     while queue:
-        _, g, node, path = heapq.heappop(queue)       # f = g + h가 가장 작은 후보
+        _, g, node, path = heapq.heappop(queue)  # f = g + h가 가장 작은 후보
         if node[0] == goal_step:
             return path
         for nxt, cost, points in edges.get(node, []):
-            if is_blocked(points):                    # 충돌하는 Edge는 없는 셈 친다
+            if is_blocked(points):         # 충돌하는 Edge는 없는 셈 친다
                 continue
             g_new = g + cost
-            if g_new < best.get(nxt, math.inf):       # 더 싼 길일 때만 기록한다
+            if g_new < best.get(nxt, math.inf):  # 더 싼 길일 때만 기록한다
                 best[nxt] = g_new
-                heapq.heappush(queue, (g_new + h(nxt), g_new, nxt, path + [nxt]))
-    return None                                       # 모든 길이 막혔다
+                f = g_new + h(nxt)
+                heapq.heappush(queue, (f, g_new, nxt, path + [nxt]))
+    return None                            # 모든 길이 막혔다
 ```
 {: file="lattice_planner.py" }
 

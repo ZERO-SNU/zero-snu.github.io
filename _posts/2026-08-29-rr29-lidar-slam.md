@@ -101,7 +101,7 @@ flowchart LR
 ![Scan Matching 전후](/assets/img/posts/rr29-lidar-slam/map-scan-matching.png)
 _왼쪽의 어긋난 정도가 곧 Localization의 오차입니다._
 
-식으로 쓰면, 자세 $T=(x,y,\theta)$로 Scan의 점 $\mathbf{p}_i$를 Map 위에 옮겼을 때 벽 위에 떨어지는 정도의 합을 가장 크게 만드는 문제입니다.
+식으로 쓰면, 자세 $T=(x,y,\theta)$로 Scan의 점 $\mathbf{p}\_i$를 Map 위에 옮겼을 때 벽 위에 떨어지는 정도의 합을 가장 크게 만드는 문제입니다.
 
 $$
 T^{*} = \arg\max_{T}\ \sum_i M\!\left(T\,\mathbf{p}_i\right)
@@ -124,7 +124,7 @@ $$
 \min_{\mathbf{x}_1,\dots,\mathbf{x}_n}\ \sum_{(i,j)} \mathbf{e}_{ij}^{\top}\,\Omega_{ij}\,\mathbf{e}_{ij}
 $$
 
-$\mathbf{e}_{ij}$는 측정한 이동과 현재 추정한 두 자세 사이의 이동이 얼마나 다른지를 나타내고, $\Omega_{ij}$는 그 측정을 얼마나 믿는지를 나타냅니다. 고무줄로 연결된 점들을 떠올리면 쉽습니다. 출발점과 도착점 사이에 새 고무줄을 걸면, 오차가 한 곳에 몰리지 않고 모든 고무줄에 조금씩 나뉩니다.
+$\mathbf{e}\_{ij}$는 측정한 이동과 현재 추정한 두 자세 사이의 이동이 얼마나 다른지를 나타내고, $\Omega_{ij}$는 그 측정을 얼마나 믿는지를 나타냅니다. 고무줄로 연결된 점들을 떠올리면 쉽습니다. 출발점과 도착점 사이에 새 고무줄을 걸면, 오차가 한 곳에 몰리지 않고 모든 고무줄에 조금씩 나뉩니다.
 
 ```mermaid
 flowchart LR
