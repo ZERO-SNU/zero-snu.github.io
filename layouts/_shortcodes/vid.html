@@ -1,4 +1,4 @@
 <figure class="zero-fig">
-  <video src="{{ strings.TrimPrefix "/" (.Get "src") | relURL }}" aria-label="{{ .Get "alt" }}" controls muted loop playsinline preload="metadata" style="width:100%;border-radius:8px"></video>
+  <video src="{{ strings.TrimPrefix "/" (.Get "src") | relURL }}" aria-label="{{ .Get "alt" }}" controls muted loop playsinline preload="metadata"{{ with .Get "poster" }} poster="{{ strings.TrimPrefix "/" . | relURL }}"{{ end }} style="width:100%;border-radius:8px;margin:0 auto{{ with .Get "width" }};max-width:{{ . }}px{{ end }}"></video>
   {{ with trim .Inner "\n " }}<figcaption>{{ $.Page.RenderString . }}</figcaption>{{ end }}
 </figure>

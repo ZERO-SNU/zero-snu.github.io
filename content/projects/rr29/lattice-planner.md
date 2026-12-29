@@ -17,6 +17,8 @@ Raceline은 트랙이 비어 있을 때의 정답입니다. 그 위에 상자나
 
 본 포스트에서는 **갈 수 있는 길을 미리 그물처럼 만들어 두고, 달리면서 그중 하나를 고르는** Lattice Planner를 다룹니다. 가까운 앞쪽만 다루기 때문에 Local Planning(지역 계획)이라고 부릅니다. 기준이 되는 선을 만드는 방법은 [Raceline]({{< relref "/projects/rr29/raceline" >}}) 글에 있습니다.
 
+{{< vid src="/assets/img/posts/rr29-lattice-planner/avoid-run.mp4" poster="/assets/img/posts/rr29-lattice-planner/avoid-run.jpg" alt="상자 두 개를 피해 지나가는 차" width="340" >}}시험 주행. 상자 두 개 사이로 빠져나갑니다.{{< /vid >}}
+
 ## 1. 기본 아이디어
 
 차가 갈 수 있는 길은 무한히 많습니다. 달리면서 이것을 모두 따져 볼 수는 없습니다. 그래서 일을 둘로 나눕니다.
