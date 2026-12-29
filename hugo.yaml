@@ -26,7 +26,7 @@ menu:
     - {name: FMTC, pageRef: /fmtc, weight: 5}
     - {name: Build, pageRef: /build, weight: 2}
     - {name: Lab, pageRef: /lab, weight: 3}
-    - {name: Race, pageRef: /race, weight: 4}
+    - {name: News, pageRef: /news, weight: 4}
     - {name: Team, pageRef: /team, weight: 6}
     - {name: Search, weight: 7, params: {type: search}}
     - {name: GitHub, weight: 8, url: "https://github.com/GangHeeJo/SNU-ZERO", params: {icon: github}}

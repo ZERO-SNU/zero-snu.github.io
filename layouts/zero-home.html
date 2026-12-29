@@ -12,10 +12,14 @@
   <section>
     <h2>둘러보기</h2>
     <div class="zh-grid4">
-      {{ range slice "/projects" "/build" "/lab" "/race" }}{{ with site.GetPage . }}
+      {{ range slice "/projects" "/build" "/lab" "/news" }}{{ with site.GetPage . }}
       <a class="zh-card" href="{{ .RelPermalink }}"><b>{{ .LinkTitle }}</b><span>{{ .Description }}</span></a>
       {{ end }}{{ end }}
     </div>
+  </section>
+  <section>
+    <h2><a href="{{ (site.GetPage "/news").RelPermalink }}">News</a></h2>
+    <div class="zh-grid3">{{ range first 3 (sort hugo.Data.news "date" "desc") }}{{ partial "zh-news.html" . }}{{ end }}</div>
   </section>
   {{ range (site.GetPage "/projects").Sections.ByWeight }}
   <section>

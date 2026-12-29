@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
+<main id="content" class="zh">
+  <h1 class="zn-title">{{ .Title }}</h1>
+  <p class="zh-lead">{{ .Description }}</p>
+  {{ $years := dict }}
+  {{ range hugo.Data.news }}{{ $years = merge $years (dict (substr .date 0 4) true) }}{{ end }}
+  {{ $ys := slice }}{{ range $y, $_ := $years }}{{ $ys = $ys | append $y }}{{ end }}
+  {{ range sort $ys "value" "desc" }}{{ $y := . }}
+  <section class="zn-year">
+    <h2>{{ $y }}</h2>
+    <div class="zh-grid3">
+      {{ range sort hugo.Data.news "date" "desc" }}{{ if hasPrefix .date $y }}{{ partial "zh-news.html" . }}{{ end }}{{ end }}
+    </div>
+  </section>
+  {{ end }}
+</main>
+{{ end }}

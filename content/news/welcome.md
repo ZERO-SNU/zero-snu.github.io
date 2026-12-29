@@ -1,6 +1,8 @@
 ---
 title: SNU ZERO 블로그를 시작합니다
 date: 2026-11-28 12:00:00 +0900
+description: 자율주행 레이싱 작업 기록
+cover: /assets/img/posts/rr29-lattice-planner/pl-graph.png
 tags: [f1tenth, roboracer]
 url: /posts/welcome/
 ---
@@ -9,9 +11,15 @@ url: /posts/welcome/
 
 ## 주행 스택
 
+```mermaid
+flowchart LR
+  S[Sensor<br/>LiDAR, VESC] --> L[Localization<br/>Particle Filter]
+  L --> P[Planning<br/>Raceline, 회피]
+  P --> C[Control<br/>Pure Pursuit]
+  C --> M[모터]
 ```
-Sensor(LiDAR, VESC) → Localization(Particle Filter) → Planning(Raceline·회피) → Control(Pure Pursuit) → 모터
-```
+
+각 단계는 [29th RoboRacer 연재]({{< relref "/projects/rr29" >}})에서 하나씩 설명합니다.
 
 ## 앞으로 올릴 글
 

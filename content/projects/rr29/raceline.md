@@ -53,8 +53,6 @@ $$
 
 코너에서 마찰을 다 쓰고 있을 때 브레이크를 밟으면 미끄러지는 이유입니다. 그래서 감속은 코너에 들어가기 전에 대부분 끝내야 합니다.
 
-{{< fig src="/assets/img/posts/rr29-raceline/rl-corner-speed.png" alt="Curvature와 최고 속도" >}}Lateral Acceleration 한계를 6 m/s²로 놓은 예시. 반지름을 4배로 키우면 2배 빠르게 돌 수 있습니다.{{< /fig >}}
-
 즉 **반지름이 큰 원으로 돌수록 빠릅니다**. 트랙 폭을 모두 써서 바깥에서 들어가 안쪽을 스치고 다시 바깥으로 나가면, Centerline보다 훨씬 큰 원을 그릴 수 있습니다.
 
 {{< fig src="/assets/img/posts/rr29-raceline/rl-corner.png" alt="코너를 도는 두 가지 선" width="460" >}}{{< /fig >}}
@@ -106,8 +104,6 @@ def min_curvature_step(x, y, nx, ny, kappa, ds, d_left, d_right, margin):
 ## 5. Speed Profile
 
 선이 정해지면 구간마다 목표 속도를 붙입니다. 코너 한계만으로는 부족합니다. 차는 순간적으로 속도를 바꿀 수 없기 때문입니다. 그래서 트랙을 세 번 훑습니다.
-
-{{< fig src="/assets/img/posts/rr29-raceline/rl-speed-passes.png" alt="Speed Profile의 세 단계" >}}회색은 바로 앞 단계의 속도입니다. 단계를 거칠수록 실제로 낼 수 있는 속도만 남습니다.{{< /fig >}}
 
 1. **코너 한계:** 각 지점의 Curvature로 최고 속도를 정합니다.
 2. **뒤에서 앞으로:** 다음 지점의 속도까지 브레이크로 줄일 수 있어야 하므로, 코너 앞의 속도를 미리 낮춥니다.

@@ -17,11 +17,13 @@ aliases: [/about/]
 
 ## 분야
 
-- **Perception** — LiDAR, Vision, 장애물 인식
-- **Localization** — SLAM, Particle Filter
-- **Planning** — Raceline, 장애물 회피, 추월
-- **Control** — Pure Pursuit, 속도 제어
-- **Simulation** — 시뮬레이터 검증, 강화학습
+{{< cards cols="3" >}}
+  {{< card link="/posts/rr29-lidar-slam/" title="Perception" subtitle="LiDAR, Vision, 장애물 인식" >}}
+  {{< card link="/posts/rr29-particle-filter/" title="Localization" subtitle="SLAM, Particle Filter" >}}
+  {{< card link="/posts/rr29-lattice-planner/" title="Planning" subtitle="Raceline, 장애물 회피, 추월" >}}
+  {{< card link="/posts/rr29-pure-pursuit/" title="Control" subtitle="Pure Pursuit, 속도 제어" >}}
+  {{< card link="/posts/dynamic-obstacle-overtake/" title="Simulation" subtitle="시뮬레이터 검증, 강화학습" >}}
+{{< /cards >}}
 
 ## 링크
 

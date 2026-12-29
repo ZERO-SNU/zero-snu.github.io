@@ -93,8 +93,6 @@ def find_goal(path, x, y, speed, gain=0.5, Ld_min=0.9, Ld_max=1.5):
     return path[i]
 ```
 
-{{< fig src="/assets/img/posts/rr29-pure-pursuit/pp-lookahead-speed.png" alt="속도에 따른 Lookahead Distance" >}}{{< /fig >}}
-
 ## 4. 속도 정하기
 
 Pure Pursuit는 원래 Steering만 정합니다. 속도는 따로 정해야 합니다. 기본은 [Raceline]({{< relref "/projects/rr29/raceline" >}}) 글에서 본 코너 한계 속도입니다.
@@ -104,8 +102,6 @@ v = \sqrt{\frac{a_{\text{lat}}}{\lvert\kappa\rvert}}
 $$
 
 다만 지금 위치의 Curvature만 보면 늦습니다. 코너에 들어선 뒤 브레이크를 밟으면 이미 한계 속도를 넘은 상태입니다. 그래서 앞쪽 수 m의 Curvature 중 가장 큰 값을 미리 보고 속도를 낮춥니다.
-
-{{< fig src="/assets/img/posts/rr29-pure-pursuit/pp-brake-preview.png" alt="미리 감속하는 효과" >}}늦게 줄이면(주황) 코너 안에서도 한계 속도를 넘습니다.{{< /fig >}}
 
 속도를 올리는 쪽과 내리는 쪽은 다르게 다룹니다. 급하게 가속하면 바퀴가 헛돌아 Localization까지 흔들리므로 가속은 조금씩만 허용하고, 감속은 안전을 위해 바로 반영합니다.
 
@@ -137,7 +133,7 @@ $$
 
 {{< fig src="/assets/img/posts/rr29-pure-pursuit/pp-delay.png" alt="Latency 동안 움직인 거리" >}}{{< /fig >}}
 
-초속 5 m에서 Latency가 0.1초면 50 cm입니다. 차 한 대 길이만큼 뒤의 위치를 보고 핸들을 돌리는 셈입니다. 그래서 Controller는 받은 위치를 그대로 쓰지 않고, 현재 속도와 Steering으로 **Latency 시간만큼 앞으로 옮긴 위치**에서 Steering Angle을 계산합니다.
+빠르게 달릴수록 한참 뒤의 위치를 보고 핸들을 돌리는 셈입니다. 그래서 Controller는 받은 위치를 그대로 쓰지 않고, 현재 속도와 Steering으로 **Latency 시간만큼 앞으로 옮긴 위치**에서 Steering Angle을 계산합니다.
 
 앞으로 옮길 때는 차를 앞바퀴 하나, 뒷바퀴 하나로 단순화한 **Kinematic Bicycle Model**을 씁니다.
 

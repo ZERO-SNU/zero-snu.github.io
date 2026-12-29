@@ -1,0 +1,9 @@
+{{/* 글 목록 블록: 그림, 제목, 설명, 날짜 */}}
+<div class="zc not-prose">
+{{ range . }}
+<a class="zc-row" href="{{ .RelPermalink }}">
+  {{ with .Params.cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="" loading="lazy">{{ end }}
+  <span class="zc-text"><b>{{ .Title }}</b><span>{{ .Description | default (.Summary | plainify | truncate 90) }}</span><small>{{ .Date.Format "2006.01.02" }}{{ range first 3 .Params.tags }}<i>{{ . }}</i>{{ end }}</small></span>
+</a>
+{{ end }}
+</div>

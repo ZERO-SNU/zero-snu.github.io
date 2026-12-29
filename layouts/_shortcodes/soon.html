@@ -1,0 +1,2 @@
+{{/* 준비 중인 글 목록. 한 줄에 "제목 | 설명" 하나 */}}
+<div class="zt not-prose">{{ range $i, $l := split (trim .Inner "\n ") "\n" }}{{ $p := split $l "|" }}<div class="zt-soon"><span class="zt-ico">{{ add $i 1 }}</span><span><b>{{ trim (index $p 0) " " }}</b> <small>{{ trim (index $p 1) " " }}</small></span><em>준비 중</em></div>{{ end }}</div>

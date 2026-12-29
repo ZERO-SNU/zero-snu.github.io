@@ -1,0 +1,8 @@
+{{/* 소식 카드 하나. data/news.yaml 항목을 받음 */}}
+{{ $ext := hasPrefix .link "http" }}
+<a class="zn-card" href="{{ if $ext }}{{ .link }}{{ else }}{{ strings.TrimPrefix "/" .link | relURL }}{{ end }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>
+  {{ with .img }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="" loading="lazy">{{ else }}<span class="zn-quote">“{{ .quote }}”</span>{{ end }}
+  <small>{{ .kind }} · {{ replace .date "-" "." }}</small>
+  <b>{{ .title }}{{ if $ext }} ↗{{ end }}</b>
+  <span>{{ .desc }}</span>
+</a>
