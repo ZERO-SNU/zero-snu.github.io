@@ -1,7 +1,7 @@
 # SNU ZERO
 
 서울대학교 기계공학부 소속 자율주행 동아리 ZERO의 홈페이지입니다.
-사이트: https://gangheejo.github.io/SNU-ZERO/
+사이트: https://zero-snu.github.io/
 
 ## 메뉴
 
@@ -33,6 +33,6 @@
 
 ## 로컬에서 미리 보기 (선택)
 
-[Hugo](https://gohugo.io/installation/) extended 버전을 설치한 뒤 `hugo server`를 실행하면 http://localhost:1313/SNU-ZERO/ 에서 볼 수 있습니다.
+[Hugo](https://gohugo.io/installation/) extended 버전을 설치한 뒤 `hugo server`를 실행하면 http://localhost:1313/ 에서 볼 수 있습니다.
 
 테마: [Hextra](https://github.com/imfing/hextra) v0.13.1 (MIT, `themes/hextra`)
