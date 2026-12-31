@@ -243,3 +243,9 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-down{position:absolute;bottom:1.25rem;left:50%;translate:-50%;padding:.5rem;color:#a5b6d2}.hm-down:hover{color:#fff}
 .hm-hero{scroll-margin-top:var(--hextra-navbar-height,4rem);border-top:1px solid #475878}
 @media(max-width:700px){.hm-title h1{font-size:3.25rem}}
+/* 첫 화면의 링크: 상자 없이 글자와 얇은 세로선만 */
+.hm .hm-title .hm-links{gap:0;flex-wrap:nowrap}
+.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{min-height:44px;padding:0 1.75rem;border:0;border-radius:0;background:none;color:#fff;font-size:1.0625rem;font-weight:600;white-space:nowrap}
+.hm .hm-title .hm-links a+a::before{content:"";width:1px;height:1em;background:#6b7c99;margin:0 1.75rem 0 -1.75rem}
+.hm .hm-title .hm-links a:hover{color:#8ab8f0}
+@media(max-width:700px){.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{padding:0 1rem;font-size:1rem}.hm .hm-title .hm-links a+a::before{margin:0 1rem 0 -1rem}}
