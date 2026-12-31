@@ -23,6 +23,12 @@ PIPE = '''<svg viewBox="0 0 720 78" class="wide"><g stroke="#1b2b4d" stroke-widt
 AVOID = '''<svg viewBox="0 0 330 190"><path d="M60 95L262 38A210 210 0 0 1 262 152Z" fill="#fbe3e2"/><g stroke="#1b2b4d" stroke-dasharray="5 4" fill="none"><path d="M60 95L262 38"/><path d="M60 95L262 152"/><circle cx="235" cy="95" r="49"/></g><path d="M60 95H222M235 95V46" stroke="#1b2b4d" stroke-width="1.6"/><rect x="224" y="84" width="22" height="22" fill="#d9534f"/><rect x="14" y="83" width="46" height="24" rx="4" fill="#1d5fc4"/><path d="M118 95A58 58 0 0 0 116 79" stroke="#1b2b4d" fill="none" stroke-width="1.6"/><g font-size="14" font-weight="700"><text x="140" y="112">dist[i]</text><text x="240" y="66">margin</text><text x="123" y="87">w</text></g></svg>'''
 PP = '''<svg viewBox="0 0 330 190"><path d="M50 165C50 95 105 52 215 42" fill="none" stroke="#1d5fc4" stroke-width="3"/><path d="M50 165L215 42" stroke="#1b2b4d" stroke-dasharray="5 4"/><path d="M50 150V30" stroke="#1b2b4d" stroke-dasharray="2 4"/><rect x="38" y="142" width="24" height="46" rx="4" fill="#1d5fc4"/><circle cx="215" cy="42" r="6" fill="#d9534f"/><path d="M50 105A60 60 0 0 1 98 129" fill="none" stroke="#1b2b4d" stroke-width="1.6"/><g font-size="14" font-weight="700"><text x="72" y="94">α</text><text x="146" y="114">L_d (목표점까지)</text><text x="226" y="40">목표점</text></g></svg>'''
 
+# 같은 노드가 홈페이지와 실차에서 어디에 들어가는지. 웹 Guide 의 real.webp 도 이 그림이다
+def _box(x, y, w, a, b, c='#e6edf7', t='#111'): return f'<rect x="{x}" y="{y}" width="{w}" height="66" rx="6" fill="{c}" stroke="#1b2b4d" stroke-width="1.5"/><g text-anchor="middle" fill="{t}"><text x="{x + w / 2}" y="{y + 29}" font-size="15" font-weight="800">{a}</text><text x="{x + w / 2}" y="{y + 50}" font-size="12.5">{b}</text></g>'
+REAL = '''<svg viewBox="0 0 720 236" class="wide"><defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1b2b4d"/></marker></defs><rect x="382" y="2" width="156" height="232" rx="8" fill="#dbe8fb"/>
+<g font-size="15" font-weight="800"><text x="1" y="68">홈페이지</text><text x="1" y="188">실차</text></g><text x="460" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="#1d5fc4">같은 코드</text>
+<g stroke="#1b2b4d" stroke-width="2" marker-end="url(#b)"><path d="M352 63H391"/><path d="M526 63H563"/><path d="M203 183H226"/><path d="M352 183H391"/><path d="M526 183H563"/></g>''' + _box(80, 30, 270, '시뮬레이터', '거리와 내 위치를 알려 준다') + _box(394, 30, 132, '우리 팀 노드', '판단하고 명령한다', '#1d5fc4', '#fff') + _box(566, 30, 153, '시뮬레이터', '차가 움직인다') + _box(80, 150, 121, 'LiDAR', '거리를 잰다') + _box(229, 150, 121, '위치 추정', '내 위치를 찾는다') + _box(394, 150, 132, '우리 팀 노드', '판단하고 명령한다', '#1d5fc4', '#fff') + _box(566, 150, 153, '모터와 핸들', '차가 움직인다') + '</svg>'
+
 BODY = f'''
 <h1>2027 ZERO RACE</h1><p class="sub">장애물을 피해 세 바퀴를 도는 자율주행 코드</p>
 
@@ -126,6 +132,16 @@ self.path_pub.publish(path)</pre>
 
 <h2>9. 마감</h2>
 <p><b class="red">{UNTIL}</b>까지 팀 폴더에 올린 코드로 정한다.</p>
+
+<h2 style="break-before:page;margin-top:0">10. 대회 다음, 실차까지</h2>
+<p>여기서 만든 노드는 실제 차에서도 같은 자리에 들어간다. 받는 토픽과 보내는 토픽의 이름이 같기 때문이다.</p>
+{REAL}
+<table><tr><th>단계</th><th>하는 일</th><th>새로 배우는 것</th></tr>
+<tr><td><b>1. 홈페이지</b> (지금)</td><td>브라우저에서 우리 팀 노드를 만들고 달린다</td><td>장애물 피하기, 코너 속도, 길 따라가기</td></tr>
+<tr><td><b>2. 내 노트북</b></td><td>Ubuntu와 ROS 2를 깔고 위치 추정, 시뮬레이터, 우리 팀 노드를 함께 켠다</td><td>빌드, RViz로 보기, 위치 추정</td></tr>
+<tr><td><b>3. 실차</b></td><td>같은 노드를 차에 올려 낮은 속도부터 달린다</td><td>비상정지, 센서 점검, 차에 맞는 숫자 찾기</td></tr></table>
+<p><b>가장 큰 차이는 위치다.</b> 홈페이지는 내 위치를 알려 주지만 실제 차는 LiDAR와 지도를 맞춰 보고 스스로 찾는다. 이 일은 위치 추정 노드(Particle Filter)가 맡는다. 위치가 틀리면 지도를 쓰는 코드는 엉뚱한 곳으로 간다.</p>
+<p><b>기록과 함께 벽까지의 거리를 본다.</b> 실제 차는 바닥과 배터리에 따라 조금씩 다르게 움직인다. 벽에 바짝 붙어 줄인 기록은 실차에서 충돌이 되기 쉽다.</p>
 '''
 CSS = '''@page{size:A4;margin:20mm 19mm 18mm}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
