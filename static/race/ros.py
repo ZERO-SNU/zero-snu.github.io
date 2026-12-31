@@ -122,6 +122,7 @@ class Car:
     def __init__(self, k):
         self.k, self.procs, self.subs, self.pubs, self.timers, self.queue = k, [], [], [], [], []
         self.count, self.types, self.latched, self.drive, self.drive_t, self.modules, self.watch, self.seen = {}, {}, {}, None, 0., {}, set(), {}
+        self.routes, self.pose = {}, (0., 0., 0.)
 
 
 now, cars, car, proc, out = 0., {}, None, None, None       # out(차 번호, 글, 종류)는 JS 가 넣어 준다
@@ -197,11 +198,15 @@ def pump():
     car.queue.clear()
 
 
+ROUTE = ('nav_msgs/msg/Path', 'f110_msgs/msg/WpntArray')       # Query 지도에 그려 주는 길
+
+
 def publish(topic, msg, keep=False):
     car.count[topic] = car.count.get(topic, 0)+1; car.types[topic] = msg._full
     if keep: car.latched[topic] = msg
     if topic == '/drive': car.drive, car.drive_t = msg.drive, now
     if topic in car.watch: out(car.k, show(msg)+'\n---', 'echo '+topic)
+    if msg._full in ROUTE: car.routes[topic] = msg
     car.queue.append((topic, msg, None))
 
 
@@ -534,7 +539,7 @@ def open_car(k, files, cmd, grid):
 def tick(k, t, scan, x, y, yaw, vx, vy, w, ox, oy, oyaw):
     """한 번(25 ms): 센서를 보내고, 콜백과 타이머를 부르고, 마지막 /drive 를 돌려준다. None 이면 노드가 모두 죽었다."""
     global now
-    c = cars[k]; enter(c); now = t; s, n = stamp(t), len(scan)//4
+    c = cars[k]; enter(c); now, c.pose = t, (x, y, yaw); s, n = stamp(t), len(scan)//4
 
     def quat(p, x, y, a): p.position.x, p.position.y, p.orientation.z, p.orientation.w = float(x), float(y), math.sin(a/2), math.cos(a/2)
     m = MSG['LaserScan'](); m.header.stamp, m.header.frame_id = s, 'laser'; m.angle_min, m.angle_max, m.angle_increment, m.scan_time, m.range_min, m.range_max = -.75*math.pi, .75*math.pi, 1.5*math.pi/(n-1), .025, .02, 10.
@@ -550,6 +555,16 @@ def tick(k, t, scan, x, y, yaw, vx, vy, w, ox, oy, oyaw):
     if all(q.dead for q in c.procs): return None
     d = c.drive if c.drive and t-c.drive_t < .3 else None        # 명령이 0.3초 끊기면 실제 차처럼 선다
     return (float(d.speed), float(d.steering_angle)) if d else (0., 0.)
+
+
+def routes(k):
+    """지난번에 물은 뒤로 노드가 새로 보낸 길: {토픽: [[x, y], ...]}. 차 기준(base_link, laser)으로 보낸 길은 지도 기준으로 바꾼다."""
+    c, got = cars[k], {}; x, y, a = c.pose
+    for topic, m in c.routes.items():
+        P = np.array([(w.x_m, w.y_m) for w in m.wpnts] if hasattr(m, 'wpnts') else [(p.pose.position.x, p.pose.position.y) for p in m.poses], float).reshape(-1, 2)
+        if m.header.frame_id.lstrip('/') in ('base_link', 'laser'): P = (P+((.165, 0.) if 'laser' in m.header.frame_id else (0., 0.))) @ np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])+(x, y)
+        got[topic] = np.round(P[np.isfinite(P).all(1)][:2000], 3).tolist()
+    c.routes = {}; return json.dumps(got)
 
 
 def info(k):

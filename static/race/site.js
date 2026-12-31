@@ -1,16 +1,26 @@
 // Race 페이지들이 함께 쓰는 것(로그인, 순위 자료, 팀 코드)과 Home, Query, My Page, Leaderboard 화면
-import { map } from './view.js';
+import { map } from './view.js'; import { rank } from './engine.js';
 export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
 export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
-export const get = async (u, k = 'json') => { const r = await fetch(u); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
+export const get = async (u, k = 'json', o) => { const r = await fetch(u, o); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
 export const COND = ['장애물 없음', '장애물 적음', '장애물 많음'], sec = t => t ? t.toFixed(2) + '초' : '-', label = t => t === 'easy' ? '기본 코드' : t, COLOR = { team1: '#3987e5', team2: '#d95926', team3: '#199e70', easy: '#c98500' };
 const when = s => new Date(s).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-export const board = () => get(LOCAL ? RAW + 'teams/board.json' : `${RAW}main/teams/board.json`);
+// raw 주소는 5분 동안 옛 파일을 줄 수 있어서 API 로 먼저 묻는다(한 시간에 60번까지).
+const official = () => LOCAL ? get(RAW + 'teams/board.json') : get(`https://api.github.com/repos/${REPO}/contents/teams/board.json`, 'json', { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-cache' }).catch(() => get(`${RAW}main/teams/board.json`));
+// Query 를 마치면 채점을 기다리지 않고 내 화면의 순위에 먼저 넣는다. 같은 시뮬레이터라 결과가 같다. 채점이 끝나면 그 결과를 쓴다.
+const WAIT = 'zero-race-wait', done = r => r.map(q => q.time).filter(Boolean);
+const score = runs => { const d = done(runs); return { runs, done: d.length, time: d.length ? d.reduce((a, c) => a + c) / d.length : null, best: d.length ? Math.min(...runs.flatMap(r => r.split || [])) : null, dist: runs.reduce((a, r) => a + Math.max(0, r.dist || 0), 0) / 3 }; };
+export async function board() {
+  const b = await official(); let w; try { w = JSON.parse(localStorage[WAIT]); } catch { return b; }
+  const r = b.teams.find(q => q.team === w.team); if (w.team !== me || r && (r.at > w.at || r.runs.every((q, i) => q.state === w.runs[i].state && Math.abs((q.time || 0) - (w.runs[i].time || 0)) < .1))) return b;
+  const s = score(w.runs); b.teams = rank([...b.teams.filter(q => q !== r), { ...r, ...s, team: me, at: w.at, wait: true }]); b.updated = new Date().toISOString(); b.wait = true;
+  b.history.push({ at: w.at, rank: Object.fromEntries(b.teams.map(q => [q.team, q.rank])), new: [{ team: me, time: s.time, runs: w.runs }], wait: true }); return b;
+}
 // 팀이 마지막으로 올린 코드. GitHub 에 바로 묻고, 답이 없으면 순위표에 적힌 버전을 쓴다.
 export async function code(team) {
   let at = '', files; const top = `teams/${team}/`;
   try { if (LOCAL) throw 0; const A = `https://api.github.com/repos/${REPO}/`, c = await get(A + 'commits/main'), t = await get(`${A}git/trees/${c.commit.tree.sha}?recursive=1`); at = c.sha + '/'; files = t.tree.filter(f => f.type === 'blob' && f.path.startsWith(top) && /\.(py|yaml|yml|xml|csv|json|cfg|txt)$|\/resource\//.test(f.path)).map(f => f.path.slice(top.length)); }
-  catch { const b = await board(), t = b.teams.find(q => q.team === team); if (!t) throw Error('아직 올린 코드가 없다.'); at = LOCAL ? '' : b.commit + '/'; files = t.files; }
+  catch { const b = await official(), t = b.teams.find(q => q.team === team); if (!t) throw Error('아직 올린 코드가 없다.'); at = LOCAL ? '' : b.commit + '/'; files = t.files; }
   if (!files.length) throw Error('아직 올린 코드가 없다.'); return Object.fromEntries(await Promise.all(files.map(async f => [f, await get(RAW + at + top + f.split('/').map(encodeURIComponent).join('/'), 'text')])));
 }
 // 로그인은 화면을 우리 팀 것으로 맞추는 용도다. 저장소가 공개라서 코드를 숨기지는 못한다.
@@ -39,33 +49,40 @@ const PAGE = {
     const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))], scan: p[3].map((d, j) => d + f * (q[3][j] - d)) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   },
   async query(app) {
-    const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 맵에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-'), el('small')));
-    p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right)), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat), log)); log.hidden = true; const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw); let w;
+    const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 맵에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), key = el('div', '', 'rk'), li = COND.map(n => el('li', '', '', el('button', n), el('span', '-'), el('small'))), runs = [], got = [];
+    p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right), key), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat), log)); log.hidden = true; const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw, { all: true }); let w;
+    // RViz 의 Displays 처럼 그리는 것을 켜고 끈다. 노드가 길을 보내면 토픽이 하나씩 늘어난다.
+    const item = (k, color, name) => { const b = el('input'), n = el('small'), s = el('label', '', '', b, el('i'), el('span', name), n); b.type = 'checkbox'; b.checked = !v.off.has(k); b.onchange = () => v.toggle(k); s.children[1].style.background = color; key.append(s); return n; };
+    let rows = {}; const legend = () => { const R = v.routes(); if (!key.childNodes.length || R.length !== Object.keys(rows).length || R.some(r => !rows[r.topic])) { key.replaceChildren(); item('', '#6aa5f5', '실제로 달린 길'); item('/scan', '#e01b24', 'LiDAR'); rows = Object.fromEntries(R.map(r => [r.topic, item(r.topic, r.color, '계획한 길 ' + r.topic)])); } for (const r of R) rows[r.topic].textContent = `차와 평균 ${Math.round(r.sum / r.n * 100)} cm, 최대 ${Math.round(r.max * 100)} cm`; }; legend();
+    li.forEach((q, i) => { const b = q.firstChild; b.disabled = true; b.onclick = () => { v.load(runs[i]); legend(); left.textContent = COND[i] + ' 다시 보기'; right.textContent = ''; }; });
     const boot = () => { w = new Worker(HERE + 'worker.js', { type: 'module' }); w.postMessage({ type: 'warm' }); }; boot();
     const one = (files, cond) => new Promise(done => {
       let last = '', guard; const live = s => { clearTimeout(guard); guard = setTimeout(() => { w.terminate(); boot(); done({ state: '코드가 답하지 않는다', laps: 0 }); }, s * 1000); }; live(90); v.clear(); v.boxes(raw.rounds[cond]);
       w.onmessage = ({ data: d }) => {
         if (d.type === 'log') for (const [, s, k] of d.lines) { if (k === 'bad') last = s; say(s, k); } if (d.type === 'start' || d.type === 'state') live(10);
-        if (d.type === 'state') { const q = d.cars[0]; v.show(q); left.textContent = [COND[cond], `${Math.min(3, q.laps.length + 1)} / 3 바퀴`, `${q.v.toFixed(1)} m/s`].join(" · "); right.textContent = d.t.toFixed(1) + '초'; }
+        if (d.type === 'state') { const q = d.cars[0]; v.plan(d.routes, q.pose); v.show(q); legend(); left.textContent = [COND[cond], `${Math.min(3, q.laps.length + 1)} / 3 바퀴`, `${q.v.toFixed(1)} m/s`].join(" · "); right.textContent = d.t.toFixed(1) + '초'; }
         if (d.type === 'fail') { clearTimeout(guard); done({ state: '실행 실패', laps: 0, error: d.text }); } if (d.type === 'end') { clearTimeout(guard); const q = d.result.cars[0]; done({ ...q, error: q.state === '코드 오류' ? last : '' }); }
       }; w.onerror = () => { clearTimeout(guard); boot(); done({ state: '실행 실패', laps: 0, error: '인터넷 연결을 확인한다.' }); }; w.postMessage({ type: 'run', raw, teams: [{ team: me, files, cmd: { kind: 'auto', args: { log_level: 'debug' } } }], rate: 4, cond });
     });
     go.onclick = async () => {
-      go.disabled = true; go.textContent = '달리는 중'; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => { q.children[1].textContent = '-'; q.lastChild.textContent = ''; }); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
-      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; q.children[1].textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; q.lastChild.textContent = more(r).join('\n'); if (r.error) { err.textContent = r.error; break; } } left.textContent = '끝났다'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
-      go.disabled = false; go.textContent = '다시 달리기';
+      go.disabled = true; go.textContent = '달리는 중'; for (const q of li) q.firstChild.disabled = true; runs.length = got.length = 0; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => { q.children[1].textContent = '-'; q.lastChild.textContent = ''; }); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
+      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; runs[i] = v.save(); got[i] = r; q.children[1].textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; q.lastChild.textContent = more(r).join('\n'); if (r.error) { err.textContent = r.error; for (let j = i + 1; j < 3; j++) runs[j] = null; break; } }
+        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, dist } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, dist }; }); localStorage[WAIT] = JSON.stringify({ team: me, at: new Date().toISOString(), runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); if (mine) stat.textContent = `지금 ${mine.rank}위다. Leaderboard 에 바로 나온다.`;
+        left.textContent = '끝났다. 맵 이름을 누르면 그때 달린 길을 다시 본다.'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
+      li.forEach((q, i) => q.firstChild.disabled = !runs[i]); go.disabled = false; go.textContent = '다시 달리기';
     };
     stat.textContent = '순위는 GitHub 에 코드를 올리면 자동으로 다시 매겨진다.';
     if (!LOCAL) get(`https://api.github.com/repos/${REPO}/actions/workflows/race-grade.yml/runs?per_page=1`).then(({ workflow_runs: [r] }) => { if (r) stat.prepend(r.status === 'completed' ? `마지막 채점 ${when(r.updated_at)}${r.conclusion === 'success' ? '' : ' (실패)'}. ` : '지금 채점하고 있다. '); }).catch(() => { });
   },
   async mypage(app) {
-    const p = page(app, 'My Page', `${me} 이 올린 코드의 채점 결과. 위가 가장 최근이다.`), b = await board(), H = b.history.flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me] }))).reverse();
-    p.append(H.length ? table(['올린 때', ...COND, '평균', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), ...h.runs.map(cell), el('td', sec(h.time)), el('td', h.rank + '위')))) : el('p', '아직 채점한 코드가 없다.'));
+    const p = page(app, 'My Page', `${me} 이 올린 코드의 채점 결과. 위가 가장 최근이다.`), b = await board(), H = b.history.flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me], wait: h.wait }))).reverse();
+    p.append(H.length ? table(['올린 때', ...COND, '평균', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), ...h.runs.map(cell), el('td', sec(h.time)), el('td', h.rank + '위', '', ...(h.wait ? [el('small', '채점 중')] : []))))) : el('p', '아직 채점한 코드가 없다.'));
   },
   async leaderboard(app) {
     const b = await board(), G = el('button', 'Graph'), T = el('button', 'Table'), seg = el('div', '', 'seg', G, T), p = page(app, 'Leaderboard', '시간에 따른 순위', seg), chart = graph(b);
-    const tbl = table(['순위', '팀', '완주', '평균 기록', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team))), el('td', r.done + ' / 3'), el('td', r.time ? sec(r.time) : r.runs.find(q => q.state !== '완주').state), el('td', sec(r.best)), el('td', when(r.at)))));
+    const tbl = table(['순위', '팀', '완주', '평균 기록', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team)), ...(r.wait ? [el('small', '채점 중')] : [])), el('td', r.done + ' / 3'), el('td', r.time ? sec(r.time) : r.runs.find(q => q.state !== '완주').state), el('td', sec(r.best)), el('td', when(r.at)))));
     const show = t => { chart.hidden = t; tbl.hidden = !t; G.setAttribute('aria-pressed', !t); T.setAttribute('aria-pressed', t); }; G.onclick = () => show(false); T.onclick = () => show(true); p.append(chart, tbl); show(false);
+    if (b.wait) { p.querySelector('header p').textContent = '방금 Query 로 달린 결과를 먼저 넣었다. 채점이 끝나면 모두에게 보인다.'; setTimeout(() => { if (app.isConnected) { app.replaceChildren(); PAGE.leaderboard(app).catch(() => { }); } }, 60000); }
   },
 };
 function graph(b) {

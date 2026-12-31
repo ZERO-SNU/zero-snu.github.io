@@ -1,7 +1,8 @@
 """제어: /planner/waypoints 의 조금 앞의 점을 향해 꺾는다(Pure Pursuit). 상자가 길을 막으면 길을 옆으로 옮긴다."""
 from ackermann_msgs.msg import AckermannDriveStamped
 from f110_msgs.msg import WpntArray
-from nav_msgs.msg import Odometry
+from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import Odometry, Path
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -19,6 +20,7 @@ class Tracker(Node):
         self.path = self.hits = None
         self.side = 0.0                                                         # 지금 길을 옮긴 거리 (m, 왼쪽이 +)
         self.pub = self.create_publisher(AckermannDriveStamped, '/drive', 1)
+        self.pub_path = self.create_publisher(Path, '/tracker/path', 1)              # 실제로 따라가는 길. Query 지도에 보인다
         self.create_subscription(LaserScan, '/scan', self.on_scan, 1)
         self.create_subscription(WpntArray, '/planner/waypoints', self.on_path, 1)
         self.create_subscription(Odometry, '/car_state/odom', self.on_odom, 1)
@@ -49,6 +51,15 @@ class Tracker(Node):
         self.get_logger().info(f'길이 막혀 {self.side:+.1f} m 옮긴다', throttle_duration_sec=1.0)
         return moved[:, k], True
 
+    def show(self, path, stamp):
+        out = Path()
+        out.header.stamp, out.header.frame_id = stamp, 'map'
+        for x, y in path:
+            p = PoseStamped()
+            p.pose.position.x, p.pose.position.y = float(x), float(y)
+            out.poses.append(p)
+        self.pub_path.publish(out)
+
     def on_path(self, msg):
         self.path = np.array([(w.x_m, w.y_m, w.vx_mps) for w in msg.wpnts])
 
@@ -58,6 +69,7 @@ class Tracker(Node):
         p, q, v = odom.pose.pose.position, odom.pose.pose.orientation, odom.twist.twist.linear.x
         yaw, far = 2 * np.arctan2(q.z, q.w), self.ahead + self.ahead_speed * v
         path, blocked = self.avoid(p.x, p.y, yaw)
+        self.show(path, odom.header.stamp)
         d = np.hypot(path[:, 0] - p.x, path[:, 1] - p.y)
         k = int(np.argmax(d >= far)) if (d >= far).any() else len(d) - 1
         turn = np.arctan2(path[k, 1] - p.y, path[k, 0] - p.x) - yaw

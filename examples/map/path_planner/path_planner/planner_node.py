@@ -1,4 +1,5 @@
-"""경로 계획: 지도(/map)에서 벽 사이의 가운데 길을 찾고 속도를 매겨 /planner/waypoints 로 보낸다."""
+"""경로 계획: 지도(/map)에서 벽 사이의 가운데 길을 찾고 속도를 매겨 /planner/waypoints 로 앞의 3 m 를 보낸다.
+한 바퀴 전체는 /global_waypoints 로 한 번 보낸다. Query 지도에서 볼 수 있다."""
 from f110_msgs.msg import Wpnt, WpntArray
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
@@ -40,6 +41,7 @@ class Planner(Node):
         self.brake = self.declare_parameter('brake', 2.0).value          # 코너 앞에서 줄이는 세기 (m/s^2)
         self.grid = self.line = None
         self.pub = self.create_publisher(WpntArray, '/planner/waypoints', 1)
+        self.pub_all = self.create_publisher(WpntArray, '/global_waypoints', QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_subscription(OccupancyGrid, '/map', self.on_map, QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_subscription(Odometry, '/car_state/odom', self.on_odom, 1)
 
@@ -69,12 +71,15 @@ class Planner(Node):
         p, q = odom.pose.pose.position, odom.pose.pose.orientation
         if self.line is None:
             self.line, self.speed = self.make(p.x, p.y, 2 * np.arctan2(q.z, q.w))
+            self.pub_all.publish(self.pack(odom, range(len(self.line))))
         i, n = int(np.argmin(((self.line - (p.x, p.y)) ** 2).sum(1))), len(self.line)
+        self.pub.publish(self.pack(odom, [(i + k) % n for k in range(30)]))
+
+    def pack(self, odom, index):
         out = WpntArray()
         out.header.stamp, out.header.frame_id = odom.header.stamp, 'map'
-        out.wpnts = [Wpnt(id=k, x_m=float(self.line[j][0]), y_m=float(self.line[j][1]), vx_mps=float(self.speed[j]))
-                     for k, j in enumerate((i + k) % n for k in range(30))]
-        self.pub.publish(out)
+        out.wpnts = [Wpnt(id=k, x_m=float(self.line[j][0]), y_m=float(self.line[j][1]), vx_mps=float(self.speed[j])) for k, j in enumerate(index)]
+        return out
 
 
 def main(args=None):
