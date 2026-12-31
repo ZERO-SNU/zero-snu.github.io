@@ -1,0 +1,38 @@
+{{ define "main" }}
+{{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
+{{- $p := .Params -}}
+<main id="content" class="ab">
+  <div class="ab-top">
+    <header class="ab-cell ab-head"><p>동아리 소개</p><h1>{{ $p.head }}</h1><p class="ab-lead">{{ $p.lead }}</p></header>
+    <figure class="ab-video"><video src="{{ strings.TrimPrefix "/" $p.video | relURL }}" poster="{{ strings.TrimPrefix "/" $p.poster | relURL }}" muted loop playsinline controls preload="none" aria-label="트랙을 도는 차"></video><figcaption>{{ $p.videoText }}</figcaption></figure>
+    <dl class="ab-facts">{{ range $p.facts }}<div><dt>{{ index . 0 }}</dt><dd>{{ index . 1 }}</dd></div>{{ end }}</dl>
+    <section class="ab-results" aria-label="최근 성과">
+      {{ range $p.results }}<div class="ab-cell"><small>{{ .year }}</small><strong>{{ .big }}</strong><b>{{ .name }}</b>{{ with .note }}<span>{{ . }}</span>{{ end }}{{ with .link }}<a href="{{ (site.GetPage .).RelPermalink }}">대회 이야기</a>{{ end }}</div>{{ end }}
+    </section>
+  </div>
+  <section class="ab-work">
+    {{ range $p.work }}<div class="ab-group" style="--n:{{ len .items }}"><h2>{{ .group }}</h2>
+      {{ range .items }}<div class="ab-cell"><h3>{{ index . 0 }}</h3><ul>{{ range index . 1 }}<li>{{ . }}</li>{{ end }}</ul></div>{{ end }}</div>{{ end }}
+  </section>
+  <section class="ab-year">
+    <div class="ab-cell ab-track"><h2>2027년, 트랙 한 바퀴</h2>{{ partial "zh-year.svg" . }}
+      <p class="ab-key"><i class="r"></i>대회<i class="v"></i>방학<i class="s"></i>학기</p></div>
+    <div class="ab-plan">
+      {{ range $p.year }}<div{{ if .race }} class="r"{{ end }}><strong>{{ .when }}</strong><p><b>{{ .what }}</b><span>{{ .where }}</span></p></div>{{ end }}
+      <div><strong>목표</strong><p>{{ range $p.goals }}<b>{{ . }}</b>{{ end }}</p></div>
+      <small>대회 일정은 주최 측 공지에 따라 바뀔 수 있다.</small>
+    </div>
+  </section>
+  <section class="ab-end">
+    <div class="ab-cell"><h2>신입 교육</h2><ol>{{ range $p.steps }}<li>{{ . }}</li>{{ end }}</ol></div>
+    <div class="ab-cell"><h2>지도교수</h2><b>좌은혁 교수</b><span>서울대학교 기계공학부 조교수<br>자율주행 및 차량지능 연구실(VAIL)<br>자율주행, 제어공학, 차량동역학</span>
+      <p><a href="https://vail.snu.ac.kr/" target="_blank" rel="noopener">연구실 홈페이지</a><a href="https://me.snu.ac.kr/snu__professor/%EC%A2%8C%EC%9D%80%ED%98%81/" target="_blank" rel="noopener">교수 소개</a></p></div>
+    <div class="ab-cell ab-join"><h2>함께하기</h2><b>서울대학교 재학생이면 전공과 학년에 상관없이 지원할 수 있다.</b>
+      <p><a class="ab-btn" href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a href="{{ (site.GetPage "/projects").RelPermalink }}">Projects</a><a href="https://youtu.be/EEYO5-M3jzM" target="_blank" rel="noopener">‘자율이’ 주행 영상</a></p></div>
+  </section>
+</main>
+<script>
+{ const v = document.querySelector('.ab-video video'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (calm) document.querySelector('.ab-map .c').remove(); else new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause()).observe(v); }
+</script>
+{{ end }}
