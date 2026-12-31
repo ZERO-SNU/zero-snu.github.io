@@ -5,7 +5,7 @@ description: 코드를 받아 채우고, 올리고, 순위에 오르기까지
 type: docs
 weight: 4
 date: 2026-12-31 21:00:00 +0900
-images: [/assets/img/posts/race/screen.webp]
+images: [/images/share-race.jpg]
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 ---
 
