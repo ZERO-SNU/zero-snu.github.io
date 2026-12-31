@@ -24,7 +24,7 @@ AVOID = '''<svg viewBox="0 0 330 190"><path d="M60 95L262 38A210 210 0 0 1 262 1
 PP = '''<svg viewBox="0 0 330 190"><path d="M50 165C50 95 105 52 215 42" fill="none" stroke="#1d5fc4" stroke-width="3"/><path d="M50 165L215 42" stroke="#1b2b4d" stroke-dasharray="5 4"/><path d="M50 150V30" stroke="#1b2b4d" stroke-dasharray="2 4"/><rect x="38" y="142" width="24" height="46" rx="4" fill="#1d5fc4"/><circle cx="215" cy="42" r="6" fill="#d9534f"/><path d="M50 105A60 60 0 0 1 98 129" fill="none" stroke="#1b2b4d" stroke-width="1.6"/><g font-size="14" font-weight="700"><text x="72" y="94">α</text><text x="146" y="114">L_d (목표점까지)</text><text x="226" y="40">목표점</text></g></svg>'''
 
 BODY = f'''
-<h1>ZERO Race 지시서</h1><p class="sub">장애물을 피해 세 바퀴를 도는 자율주행 코드</p>
+<h1>2027 ZERO RACE</h1><p class="sub">장애물을 피해 세 바퀴를 도는 자율주행 코드</p>
 
 <h2>1. 소개</h2>
 <p>ZERO Race는 부원끼리 겨루는 시뮬레이터 대회다. 팀마다 차를 모는 코드를 하나 만들고, 그 코드가 대회장 맵 세 개를 <b>벽과 상자에 닿지 않고 세 바퀴씩</b> 돌면 된다. 필요한 것은 브라우저와 GitHub 계정, 운영진이 알려 주는 팀 이름과 비밀번호뿐이다. ROS 2를 설치하지 않아도 된다.</p>
@@ -136,6 +136,6 @@ td:first-child{white-space:nowrap}svg{display:block}.wide{width:100%;margin:2mm 
 if __name__ == '__main__':
     out = ROOT / 'static/race/zero_race_guide.pdf'; edge = os.environ.get('EDGE', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
-        page = pathlib.Path(d, 'g.html'); page.write_text(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>ZERO Race 지시서</title><style>{CSS}</style>{BODY}', encoding='utf8')
+        page = pathlib.Path(d, 'g.html'); page.write_text(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>2027 ZERO RACE</title><style>{CSS}</style>{BODY}', encoding='utf8')
         subprocess.run([edge, '--headless', '--disable-gpu', '--no-pdf-header-footer', f'--user-data-dir={d}/u', f'--print-to-pdf={out}', page.as_uri()], check=True, timeout=60, capture_output=True)
     print(out, out.stat().st_size)
