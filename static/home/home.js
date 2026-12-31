@@ -2,25 +2,13 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as S from './sim.js';
+import { setup, loop } from './kit.js';
 
 const $ = id => document.getElementById(id), { PI, sin, cos, tan, abs, min, max, hypot, atan2 } = Math;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const V = (x, y, h = 0) => new T.Vector3(x, h, -y);           // 트랙 좌표 -> 화면 좌표
 const dark = () => document.documentElement.classList.contains('dark');
 const onTheme = f => new MutationObserver(f).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-function setup(canvas, shadow, dpr) {
-  const re = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  re.setPixelRatio(min(devicePixelRatio, dpr)); re.shadowMap.enabled = true; re.shadowMap.type = T.PCFSoftShadowMap; re.toneMapping = T.NeutralToneMapping;
-  const sc = new T.Scene();
-  const sun = new T.DirectionalLight('#ffffff', 2.4); sun.castShadow = true; sun.shadow.mapSize.set(shadow, shadow); sc.add(sun, sun.target);
-  return { re, sc, sun };
-}
-// 화면에 보일 때만 그린다
-function loop(el, f) {
-  let id = 0, last = 0; const tick = t => { id = requestAnimationFrame(tick); const dt = min(.05, (t - last) / 1000); last = t; f(dt, t / 1000); };
-  new IntersectionObserver(([e]) => { cancelAnimationFrame(id); id = 0; if (e.isIntersecting) { last = performance.now(); id = requestAnimationFrame(tick); } }).observe(el);
-}
 
 // ---------- 트랙 ----------
 // 미리 줄여 둔 차(tools/bake_car.js 로 만든 car.bin)를 읽는다
@@ -179,45 +167,7 @@ async function track() {
     screen(i, d) { const r = canvas.getBoundingClientRect(), v = V(...beside(i, d)).project(cam); return [(v.x + 1) / 2 * r.width + r.left, (1 - v.y) / 2 * r.height + r.top]; } };   // tools 시험용
 }
 
-// ---------- 차 모델 ----------
-async function viewer() {
-  const [{ car, parts }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([import('./car.js'), import('three/addons/controls/OrbitControls.js'), import('three/addons/environments/RoomEnvironment.js')]);
-  const canvas = $('hm-model'), { re, sc, sun } = setup(canvas, 2048, 2); sc.environment = new T.PMREMGenerator(re).fromScene(new RoomEnvironment(), .03).texture;
-  sc.environmentIntensity = .95; re.toneMappingExposure = 1.15; sun.position.set(330, 800, 420); sun.target.position.set(160, 0, 0);
-  Object.assign(sun.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 100, far: 1900 }); sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .6;
-  const floor = new T.Mesh(new T.PlaneGeometry(6000, 6000), new T.ShadowMaterial({ opacity: .32 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; sc.add(car, floor);
-  const cam = new T.PerspectiveCamera(30, 1, 10, 6000), oc = new OrbitControls(cam, canvas); oc.enableDamping = true; oc.enableZoom = oc.enablePan = false; oc.maxPolarAngle = 1.5; oc.autoRotate = !calm; oc.autoRotateSpeed = .7; canvas.style.touchAction = 'pan-y';
-  const home = [[600, 390, 520], [150, 70, 0]], at = { '라이다': [268, 125], '컴퓨터': [190, 110], 'VESC': [80, 100], '전원 보드': [76, 125], '모터': [72, 60], '배터리': [137, 55], '조향 서보': [222, 60] };
-  let ex = 0, goalEx = 0, sel = null, T1 = new T.Vector3(...home[1]), zoom = 1, zNow = 1, aspect = 1;
-  const base = new T.Vector3(...home[0]).sub(T1).length();
-  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; re.setSize(w, h, false); cam.aspect = aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(canvas); size();
-  cam.position.set(...home[0]); oc.target.copy(T1);
-  const ghosts = new Map(), dim = m => { if (!ghosts.has(m)) { const c = m.clone(); c.transparent = true; c.opacity = .16; c.depthWrite = false; ghosts.set(m, c); } return ghosts.get(m); };
-  const info = $('hm-info'), first = info.textContent;
-  const pick = n => {
-    sel = n === sel ? null : n; oc.autoRotate = false; info.replaceChildren();
-    if (sel) { const b = document.createElement('b'); b.textContent = sel; info.append(b, parts[sel].userData.info); } else info.textContent = first;
-    for (const g of Object.values(parts)) g.traverse(o => { if (!o.isMesh) return; o.userData.m ??= o.material; o.material = sel && g.name !== sel ? dim(o.userData.m) : o.userData.m; });
-    for (const b of $('hm-parts').children) b.setAttribute('aria-pressed', b.textContent === sel);
-    T1 = sel && at[sel] ? new T.Vector3(at[sel][0], at[sel][1], 0) : new T.Vector3(...home[1]); zoom = sel ? .72 : 1;
-  };
-  for (const n of Object.keys(at)) { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', false); b.onclick = () => pick(n); $('hm-parts').append(b); }
-  $('hm-ex').oninput = e => { goalEx = +e.target.value; };
-  let down = null; canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; oc.autoRotate = false; });
-  canvas.addEventListener('pointerup', e => {
-    if (!down || hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const r = canvas.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
-    const h = rc.intersectObjects(Object.values(parts).filter(g => g.visible), true)[0]; if (!h) { if (sel) pick(sel); return; } let g = h.object; while (!parts[g.name]) g = g.parent; pick(g.name);
-  });
-  await re.compileAsync(sc, cam); $('hm-car').classList.remove('hm-loading');
-  loop(canvas, dt => {
-    const k = calm ? 1 : min(1, dt * 6); ex += (goalEx - ex) * k; zNow += (zoom * (1 + ex * .28) - zNow) * k;
-    for (const g of Object.values(parts)) g.position.copy(g.userData.out).multiplyScalar(ex);
-    const off = cam.position.clone().sub(oc.target); oc.target.lerp(T1, k); off.setLength(base * 1.1 * zNow * max(1, 1.45 / aspect)); cam.position.copy(oc.target).add(off);
-    oc.update(dt); re.render(sc, cam);
-  });
-}
-
 try {
   await track();
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); viewer().catch(e => { console.error(e); $('hm-car').hidden = true; }); } }, { rootMargin: '0px' }).observe($('hm-car'));
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); import('./viewer.js').then(m => m.viewer($('hm-car'))).catch(e => { console.error(e); $('hm-car').hidden = true; }); } }, { rootMargin: '0px' }).observe($('hm-car'));
 } catch (e) { console.error(e); $('hm-hero').classList.replace('hm-loading', 'hm-off'); $('hm-car').hidden = true; }

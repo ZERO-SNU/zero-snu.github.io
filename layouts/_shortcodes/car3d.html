@@ -1,0 +1,10 @@
+{{- /* 3D 차. parts: 버튼으로 둘 부품, show: 처음에 진하게 보일 부품, still: 먼저 보이는 정지 그림. 본문은 설명 한 줄. 글마다 하나만 쓴다. */ -}}
+<div class="hm-car zp-car hm-loading not-prose" data-show="{{ .Get "show" }}">
+  <div class="hm-cartext"><p class="hm-info">{{ trim .Inner "\n " }}</p><div class="hm-parts">{{ range split (.Get "parts") "," }}<button aria-pressed="false">{{ . }}</button>{{ end }}</div><label>분해하기<input type="range" min="0" max="1" step=".01" value="0"></label></div>
+  <div class="hm-stage"><img src="{{ .Get "still" | strings.TrimPrefix "/" | relURL }}" alt=""><canvas role="img" aria-label="ZERO 레이싱카 3D 모델"></canvas></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const el = document.querySelector('.zp-car'); // 화면에 보일 때만 3D 를 받는다. 못 받으면 정지 그림이 남는다
+new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); import('{{ "home/viewer.js" | relURL }}').then(m => m.viewer(el)).catch(console.error); } }).observe(el);
+</script>
