@@ -34,7 +34,7 @@ const PAGE = {
   async home(app) {
     const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도를 도는 차'); app.append(c); const [raw, lap] = await Promise.all([get(HERE + 'maps/venue.json'), get(HERE + 'maps/lap.json')]), v = map(c, raw, { road: '#1a2540', edge: '#dbe8f8', car: '#a5cbf5', line: '#fff' });
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show({ pose: lap[0] }); const N = lap.length, t0 = performance.now();
-    const tick = t => { const k = (t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))] }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))] }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   },
   async query(app) {
     const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 조건에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-')));
