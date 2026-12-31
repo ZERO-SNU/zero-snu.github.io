@@ -133,15 +133,10 @@ self.path_pub.publish(path)</pre>
 <h2>9. 마감</h2>
 <p><b class="red">{UNTIL}</b>까지 팀 폴더에 올린 코드로 정한다.</p>
 
-<h2 style="break-before:page;margin-top:0">10. 대회 다음, 실차까지</h2>
-<p>여기서 만든 노드는 실제 차에서도 같은 자리에 들어간다. 받는 토픽과 보내는 토픽의 이름이 같기 때문이다.</p>
+<h2>10. 대회 다음, 실차까지</h2>
+<p>시뮬레이터에서 완주했다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.</p>
 {REAL}
-<table><tr><th>단계</th><th>하는 일</th><th>새로 배우는 것</th></tr>
-<tr><td><b>1. 홈페이지</b> (지금)</td><td>브라우저에서 우리 팀 노드를 만들고 달린다</td><td>장애물 피하기, 코너 속도, 길 따라가기</td></tr>
-<tr><td><b>2. 내 노트북</b></td><td>Ubuntu와 ROS 2를 깔고 위치 추정, 시뮬레이터, 우리 팀 노드를 함께 켠다</td><td>빌드, RViz로 보기, 위치 추정</td></tr>
-<tr><td><b>3. 실차</b></td><td>같은 노드를 차에 올려 낮은 속도부터 달린다</td><td>비상정지, 센서 점검, 차에 맞는 숫자 찾기</td></tr></table>
-<p><b>가장 큰 차이는 위치다.</b> 홈페이지는 내 위치를 알려 주지만 실제 차는 LiDAR와 지도를 맞춰 보고 스스로 찾는다. 이 일은 위치 추정 노드(Particle Filter)가 맡는다. 위치가 틀리면 지도를 쓰는 코드는 엉뚱한 곳으로 간다.</p>
-<p><b>기록과 함께 벽까지의 거리를 본다.</b> 실제 차는 바닥과 배터리에 따라 조금씩 다르게 움직인다. 벽에 바짝 붙어 줄인 기록은 실차에서 충돌이 되기 쉽다.</p>
+<ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 시뮬레이터는 코드를 기다려 주지만, 실차는 계산하는 동안에도 나아간다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
 '''
 CSS = '''@page{size:A4;margin:20mm 19mm 18mm}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
