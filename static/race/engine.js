@@ -38,7 +38,9 @@ export function makeMap(raw) {
     F[j * w + i] = sqrt(m);
   }
   const s = [0], n = raw.line.length; raw.line.forEach((p, i) => { const q = raw.line[(i + 1) % n]; s.push(s[i] + hypot(q[0] - p[0], q[1] - p[1])); });
-  return { raw, F, w, h, res: RES, ox, oy, s, length: s[n], line: raw.line, boxes: (raw.rounds || []).map(r => r.map(b => [...b, RULE.box, RULE.box])) };
+  // 갈림길의 다른 길에 있는 점도 본 길의 몇 번째 점에 해당하는지 적어 둔다. 어느 길로 가도 한 바퀴다.
+  const q = raw.short, spots = [...raw.line.map((p, i) => [...p, i]), ...(q ? q.line.map((p, i) => [...p, Math.round(q.from + (q.to - q.from) * i / (q.line.length - 1))]) : [])];
+  return { raw, F, w, h, res: RES, ox, oy, s, length: s[n], line: raw.line, spots, boxes: (raw.rounds || []).map(r => r.map(b => [...b, RULE.box, RULE.box])) };
 }
 const wall = (m, x, y) => { const i = floor((x - m.ox) / RES), j = floor((y - m.oy) / RES); return i >= 0 && j >= 0 && i < m.w && j < m.h ? m.F[j * m.w + i] : 0; };
 
@@ -102,7 +104,7 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
       c.hs.splice(0, RULE.sub); for (let i = 0; i < RULE.sub; i++) c.hs.push(c.order[1]);
       step(c.X, c.hs.slice(0, RULE.sub), new Array(RULE.sub).fill(c.order[0]), p); c.top = max(c.top, c.X[3]);
       const B = body(c); let j = c.i, best = 1e9;
-      for (let q = -8; q < 25; q++) { const i = (c.i + q + n) % n, d = (m.line[i][0] - B[0]) ** 2 + (m.line[i][1] - B[1]) ** 2; if (d < best) best = d, j = i; }
+      for (const [x, y, i] of m.spots) { if ((i - c.i + 8 + n) % n > 32) continue; const d = (x - B[0]) ** 2 + (y - B[1]) ** 2; if (d < best) best = d, j = i; }
       c.dist += ((m.s[j] - m.s[c.i] + 1.5 * m.length) % m.length) - m.length / 2; c.i = j;
       if (c.dist >= m.length * (c.laps.length + 1)) c.laps.push(t + RULE.tick);
       if (c.state !== RUN) continue;
@@ -119,6 +121,11 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
   if (cars.length === 1 && cars[0].state === RUN) cars[0].state = '시간 초과';
   const out = cars.map(c => ({ team: c.team, state: c.state, laps: c.laps.length, dist: c.dist, time: c.state === '완주' ? c.laps.at(-1) : null, split: c.laps.map((q, i) => q - (c.laps[i - 1] || 0)), gap: c.gap, top: c.top }));
   return { cond, t, cars: out, winner: out.length < 2 ? -1 : winner(out) };
+}
+// 순위: 완주한 맵 수, 평균 기록, 달린 거리 순서. 같으면 같은 순위다. 채점과 Leaderboard 가 함께 쓴다.
+export function rank(rows) {
+  const worse = (a, b) => b.done - a.done || (a.time ?? 0) - (b.time ?? 0) || (a.done ? 0 : b.dist - a.dist); rows.sort(worse);
+  for (const [i, r] of rows.entries()) r.rank = i && !worse(rows[i - 1], r) ? rows[i - 1].rank : i + 1; return rows;
 }
 // 부딪히면 뒤에 있던 차의 책임이다. 앞지르는 차는 1 m 넘게 앞서야 뒤차가 아니게 된다. gap: 0번 차가 1번 차보다 앞선 거리.
 export const chaser = (back, gap) => gap > 1 ? 1 : gap < -1 ? 0 : back;

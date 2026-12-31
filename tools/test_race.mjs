@@ -8,4 +8,5 @@ console.log('물리 최대 차이', worst, '| LiDAR 최대 차이', ds, 'm'); as
 const box = d => [d, 0, 0, .25, .155]; assert(E.touching(box(0), box(.49)) && !E.touching(box(0), box(.51)));
 const c = (state, dist) => ({ state, dist }); assert.equal(E.winner([c('완주', 9), c('달리는 중', 8)]), 0); assert.equal(E.winner([c('벽 충돌', 9), c('달리는 중', 2)]), 1); assert.equal(E.winner([c('벽 충돌', 9), c('벽 충돌', 2)]), -1); assert.equal(E.winner([c('달리는 중', 3), c('달리는 중', 4)]), 1);
 let b = 0; for (const g of [-3, -.5, .5, .9]) b = E.chaser(b, g); assert.equal(b, 0); assert.equal(E.chaser(b, 1.1), 1);      // 앞지르다 끼어들면 앞지른 차 책임
+assert.deepEqual(E.rank([{ done: 0, dist: 9 }, { done: 2, time: 40 }, { done: 3, time: 60 }, { done: 0, dist: 20 }, { done: 3, time: 60 }]).map(q => q.rank), [1, 1, 3, 4, 5]);
 console.log('모두 통과');

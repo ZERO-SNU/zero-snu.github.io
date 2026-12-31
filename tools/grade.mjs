@@ -1,6 +1,6 @@
 // 채점: node grade.mjs <teams 폴더> <board.json>. 팀마다 맵 3개(장애물 없음, 적음, 많음)를 혼자 달린다.
 // 코드가 그대로인 경기는 board.json 의 지난 결과를 쓴다. 경기마다 따로 띄운 프로세스에서 돌리고, 답이 없으면 끈다.
-import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url'; import os from 'os';
+import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url'; import os from 'os'; import { rank } from '../static/race/engine.js';
 const me = fileURLToPath(import.meta.url), R = path.join(path.dirname(me), '../static/race/'), OK = /\.(py|yaml|yml|xml|csv|json|cfg|txt)$/;
 export function read(dir, at = '') {
   const r = {}; for (const e of fs.readdirSync(path.join(dir, at), { withFileTypes: true })) { const p = at ? at + '/' + e.name : e.name; if (e.name.startsWith('.') || e.name === '__pycache__') continue; if (e.isDirectory()) Object.assign(r, read(dir, p)); else if (e.isFile() && (OK.test(e.name) || path.basename(at) === 'resource') && fs.statSync(path.join(dir, p)).size < 2e6) r[p] = fs.readFileSync(path.join(dir, p), 'utf8'); } return r;
@@ -14,8 +14,6 @@ if (process.argv[2] === '--one') {
   if (last.length) r.error = (r.cars.some(c => c.state === '코드 오류') ? last.filter(s => !/^\[ERROR\]|^\s|Traceback/.test(s)).at(-1) : r.error); r.ms = Math.round(performance.now() - t0);
   console.log('\nRESULT ' + JSON.stringify(r)); process.exit(0);
 }
-// 완주한 횟수, 평균 기록, 달린 거리 순서
-const worse = (a, b) => b.done - a.done || (a.time ?? 0) - (b.time ?? 0) || (a.done ? 0 : b.dist - a.dist);
 const one = job => new Promise(done => {
   const p = spawn(process.execPath, [me, '--one'], { stdio: ['pipe', 'pipe', 'inherit'] }); let out = '', timer; const alive = s => { clearTimeout(timer); timer = setTimeout(() => p.kill('SIGKILL'), s * 1000); };
   alive(90); p.stdout.on('data', d => { out += d; alive(30); }); p.on('close', () => { clearTimeout(timer); const m = out.match(/RESULT (.*)/); done(m ? JSON.parse(m[1]) : { cond: job.cond, error: '코드가 30초 동안 답하지 않아 멈췄다', cars: [] }); }); p.stdin.end(JSON.stringify(job));
@@ -25,10 +23,10 @@ const teams = fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirec
 const jobs = []; for (const t of teams) for (const cond of [0, 1, 2]) jobs.push({ id: `${t.key} ${cond}`, teams: [t], cond });
 const todo = jobs.filter(j => !(cache[j.id] = old.cache?.[j.id])); console.log(`경기 ${jobs.length}개 중 새로 ${todo.length}개`);
 await Promise.all(Array.from({ length: Math.min(4, os.availableParallelism()) }, async () => { for (let j; j = todo.shift();) { const r = await one({ teams: j.teams.map(({ team, files }) => ({ team, files })), cond: j.cond }); cache[j.id] = { error: r.error, cars: r.cars.map(c => ({ state: c.state, laps: c.laps, time: c.time, split: c.split, gap: c.gap, top: c.top, dist: Math.round(Math.max(0, c.dist) * 10) / 10 })) }; console.log(j.teams.map(t => t.team).join(' 대 '), j.cond, r.cars.map(c => `${c.state} ${c.time?.toFixed(2) || ''}`).join(' / '), r.error || '', r.ms + ' ms'); } }));
-const now = new Date().toISOString(), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, rows = teams.map(t => {
+const now = new Date().toISOString(), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, rows = rank(teams.map(t => {
   const solo = [0, 1, 2].map(c => cache[`${t.key} ${c}`]), done = solo.map(r => r.cars[0]?.time).filter(Boolean), prev = old.teams.find(q => q.team === t.team), same = prev?.key === t.key;
   return { team: t.team, done: done.length, time: avg(done), best: done.length ? Math.min(...solo.flatMap(r => r.cars[0]?.split || [])) : null, dist: avg(solo.map(r => r.cars[0]?.dist || 0)), runs: solo.map(r => ({ state: r.error || r.cars[0]?.state || '실행 실패', laps: r.cars[0]?.laps || 0, time: r.cars[0]?.time || null, split: r.cars[0]?.split, gap: r.cars[0]?.gap, top: r.cars[0]?.top })), at: same ? prev.at : now, fresh: !same, key: t.key, files: Object.keys(t.files) };
-}).sort(worse); for (const [i, r] of rows.entries()) r.rank = i && !worse(rows[i - 1], r) ? rows[i - 1].rank : i + 1;
+}));
 // 순위 그래프와 My Page 가 읽는 기록. 코드가 바뀐 팀이 있을 때만 한 줄 늘어난다.
 const history = old.history || [], fresh = rows.filter(r => r.fresh); if (fresh.length) history.push({ at: now, rank: Object.fromEntries(rows.map(r => [r.team, r.rank])), new: fresh.map(({ team, time, runs }) => ({ team, time, runs })) }); for (const r of rows) delete r.fresh;
 fs.writeFileSync(boardFile, JSON.stringify({ commit: process.env.GITHUB_SHA || '', updated: now, teams: rows, history, cache }, null, 1)); console.table(rows.map(({ team, rank, done, time, best, dist }) => ({ team, rank, done, time, best, dist })));

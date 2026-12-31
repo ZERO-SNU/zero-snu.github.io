@@ -1,6 +1,6 @@
 fast_node:
   ros__parameters:
-    max_speed: 3.5
-    margin: 0.33
-    brake: 1.5
-    grip: 3.0
+    max_speed: 4.0
+    margin: 0.24
+    brake: 1.8
+    grip: 4.2

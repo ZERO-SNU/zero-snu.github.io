@@ -11,7 +11,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 **목표**: 차가 대회장을 스스로 세 바퀴 도는 코드를 만든다. 벽과 장애물에 닿지 않고 빨리 돌수록 순위가 높다.
 
-**[자세한 지시서 내려받기 (PDF, 5쪽)](/race/zero_race_guide.pdf)**: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
+**[자세한 지시서 내려받기 (PDF, 6쪽)](/race/zero_race_guide.pdf)**: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
 
 **준비물**: 브라우저, GitHub 계정, 팀 이름과 비밀번호(운영진이 알려 준다). 설치할 것은 없다.
 
@@ -39,7 +39,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 | 3 | `steer` | 그쪽으로 핸들을 꺾는다 |
 | 4 | `speed` | 많이 꺾을수록 천천히 간다 |
 
-힌트대로 채우면 느리지만 장애물이 적은 맵까지 완주한다. 장애물이 많은 맵은 방법을 더 다듬어야 한다. 최고 속도 같은 숫자는 `config/race.yaml`에 있다.
+힌트대로 채우면 느리지만 세 맵을 모두 완주한다. 그다음은 얼마나 빨리 도는지의 싸움이다. 최고 속도 같은 숫자는 `config/race.yaml`에 있다.
 
 막히면 완성된 [예제 코드](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples)를 참고한다. `fast`는 앞이 빈 만큼 빨리 가고, `map`은 지도에서 길을 만들어 [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}})로 따라간다.
 
@@ -71,6 +71,8 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 {{< fig src="/assets/img/posts/race/screen.webp" alt="Query 화면. 지도 위에서 차가 달리고 아래에 로그가 나온다" width="1000" >}}[Query]({{< relref "/race/query" >}})에 로그인하고 **Query 실행**을 누르면 방금 올린 코드가 달린다.{{< /fig >}}
 
+노드가 갈 길을 `nav_msgs/Path`나 `f110_msgs/WpntArray`로 보내면 **계획한 길**과 **실제로 달린 길**이 지도에 겹쳐 보이고, 차가 몇 cm 벗어났는지도 나온다. 계획한 길이 벽에 닿으면 계획을, 차가 길을 벗어나면 제어를 고친다. 다 달린 뒤 맵 이름을 누르면 다시 볼 수 있다.
+
 아래 검은 칸에는 코드가 남긴 로그가 나온다. 오류도 여기에 보인다.
 
 | 오류 | 고치는 법 |
@@ -81,8 +83,10 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 ## 5. 순위
 
-{{< fig src="/assets/img/posts/race/maps.webp" alt="맵 세 개. 장애물 없음, 상자 3개, 상자 7개" width="1200" >}}트랙은 같고 상자만 다르다. 상자는 LiDAR에만 보인다.{{< /fig >}}
+{{< fig src="/assets/img/posts/race/maps.webp" alt="맵 세 개. 장애물 없음, 상자 3개, 상자 7개" width="1200" >}}2027년 1월 RoboRacer PNU-HYUNSONG Championship의 공식 맵이다. 상자는 ZERO Race에서 놓았고 LiDAR에만 보인다.{{< /fig >}}
+
+트랙은 [대회 규정](https://pnu27.roboracer.or.kr/race-resources.html)에 실린 그림을 크기에 맞춰 옮긴 것이다. 실제 대회장은 조금 다를 수 있다. 왼쪽 위의 갈림길은 어느 쪽으로 가도 한 바퀴로 센다.
 
 같은 코드로 세 맵을 세 바퀴씩 달린다. **완주한 맵이 많은 팀**이 위이고, 같으면 **평균 기록이 빠른 팀**이 위다. 벽이나 상자에 닿거나 3분이 지나면 그 맵은 실패다.
 
-채점은 코드를 올리면 자동으로 되고, 몇 분 뒤 [My Page]({{< relref "/race/mypage" >}})와 [Leaderboard]({{< relref "/race/leaderboard" >}})에 나온다.
+Query를 끝내면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 [My Page]({{< relref "/race/mypage" >}})와 [Leaderboard]({{< relref "/race/leaderboard" >}})에 보인다.

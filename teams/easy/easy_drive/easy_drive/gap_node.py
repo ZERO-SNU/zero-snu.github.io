@@ -21,7 +21,9 @@ class GapNode(Node):
         angle = scan.angle_min + scan.angle_increment * np.arange(len(scan.ranges))
         front = np.abs(angle) <= np.pi / 2
         angle, near = angle[front][::4], np.minimum(np.array(scan.ranges)[front][::4], self.look)
-        near = np.array([near[max(0, i - 9):i + 10].min() for i in range(len(near))])   # 차 폭만큼 장애물을 넓게 본다
+        for i, d in enumerate(near.copy()):                                             # 차 폭만큼 장애물을 넓게 본다
+            w = int(np.degrees(np.arcsin(min(1.0, 0.3 / d))))
+            near[max(0, i - w):i + w + 1] = np.minimum(near[max(0, i - w):i + w + 1], d)
         is_open = np.concatenate(([False], near > near.max() * 0.9, [False]))
         edge = np.flatnonzero(is_open[1:] != is_open[:-1]).reshape(-1, 2)               # 이어진 열린 구간의 시작과 끝
         a, b = max(edge, key=lambda e: e[1] - e[0])

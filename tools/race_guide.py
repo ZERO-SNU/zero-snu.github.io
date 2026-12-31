@@ -31,9 +31,10 @@ BODY = f'''
 <p>여기서 쓰는 코드는 실제 차에서 쓰는 ROS 2 Python 노드와 같은 모양이다. 시뮬레이터의 차도 실제 1/10 차(car1)를 달리게 하고 잰 값으로 움직인다. 그래서 바퀴가 미끄러지고, 핸들과 속도가 명령보다 조금 늦게 따라온다.</p>
 
 <h2>2. 맵</h2>
-<p>같은 트랙에 상자만 다르게 놓는다. 한 바퀴는 약 42 m이고 길의 폭은 대부분 1.7~2.3 m다. 파란 줄이 출발선이며 차는 시계 반대 방향으로 돈다. 상자는 한 변이 30 cm이고, 상자의 한쪽 옆은 늘 1.1 m 넘게 비어 있다.</p>
+<p><b>2027년 1월 RoboRacer PNU-HYUNSONG Championship의 공식 맵</b>이다. <a href="https://pnu27.roboracer.or.kr/race-resources.html">대회 규정</a>(2026.12.28. 개정)에 실린 트랙 그림을 규정의 크기(약 8 × 22 m)에 맞춰 옮겼다. 규정에 적힌 대로 실제 대회장은 조금 다를 수 있다.</p>
+<p>한 바퀴는 약 58 m이고 길의 폭은 대부분 1.6 m다. 파란 줄이 출발선이며 차는 시계 반대 방향으로 돈다. 왼쪽 위에서 길이 둘로 갈라진다. <b>어느 쪽으로 가도 한 바퀴로 세며</b>, 안쪽 길은 약 4 m 짧은 대신 좁고 더 꺾인다. 왼쪽 아래의 동그라미는 기둥이다.</p>
 <div class="maps">{MAPS}</div>
-<p>세 맵을 <b>같은 코드</b>로 달린다. 상자는 LiDAR에만 보이고 <code>/map</code>으로 받는 지도에는 없다.</p>
+<p>같은 트랙에 상자만 다르게 놓고 <b>같은 코드</b>로 세 맵을 달린다. 상자는 한 변이 30 cm이고 한쪽 옆이 늘 1 m쯤 비어 있다. 상자 위치는 ZERO Race에서 정했다. 상자는 LiDAR에만 보이고 <code>/map</code>으로 받는 지도에는 없다.</p>
 
 <h2>3. 코드의 구조</h2>
 <h3>3.1 노드와 토픽</h3>
@@ -85,16 +86,32 @@ git push</pre>
 <h3>5.2 Query</h3>
 <p><a href="{SITE}query/">Query 페이지</a>에 로그인하고 <b>Query 실행</b>을 누르면 방금 올린 코드가 맵 세 개를 차례로 달린다. 붉은 점은 LiDAR가 본 곳이다. 아래 검은 칸에는 코드가 남긴 로그와 오류가 나온다. 값을 보고 싶으면 노드에 한 줄을 더한다.</p>
 <pre>self.get_logger().info(f'목표 {{target:.2f}}, 속도 {{speed:.1f}}')</pre>
+<h3>5.3 계획한 길과 달린 길 비교하기</h3>
+<p>노드가 갈 길을 토픽으로 보내면 Query 지도에 함께 그려진다. 파란 선은 실제로 달린 길, 다른 색은 계획한 길이다. 길마다 차가 평균 몇 cm, 최대 몇 cm 벗어났는지도 나온다. 지도 아래의 체크로 하나씩 끄고 켠다. 다 달린 뒤 맵 이름을 누르면 그때의 길을 다시 본다.</p>
+<table><tr><th>보이는 모습</th><th>살펴볼 곳</th></tr><tr><td>계획한 길이 벽이나 상자에 닿는다</td><td>길을 만드는 코드(계획)</td></tr><tr><td>계획한 길은 괜찮은데 차가 벗어난다</td><td>길을 따라가는 코드(제어)나 너무 빠른 속도</td></tr></table>
+<p>토픽 이름은 자유이고 자료형은 <code>nav_msgs/Path</code>나 <code>f110_msgs/WpntArray</code>면 된다. <code>frame_id</code>는 지도 기준이면 <code>map</code>, 차 기준이면 <code>base_link</code>로 적는다.</p>
+<pre>from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import Path
+
+self.path_pub = self.create_publisher(Path, '/my_path', 1)   # __init__ 안에
+
+path = Path()                                                # 길을 만든 다음
+path.header.frame_id = 'map'
+for x, y in points:
+    p = PoseStamped()
+    p.pose.position.x, p.pose.position.y = float(x), float(y)
+    path.poses.append(p)
+self.path_pub.publish(path)</pre>
 
 <h2>6. 채점</h2>
-<p>코드를 올리면 자동으로 채점되고 몇 분 뒤 Leaderboard와 My Page에 나온다. 순위는 다음 순서로 정한다.</p>
+<p>Query를 끝내면 결과가 내 화면의 Leaderboard와 My Page에 바로 나온다. 다른 팀에게는 자동 채점이 끝난 뒤(코드를 올리고 1~2분) 보인다. 두 곳은 같은 시뮬레이터를 쓴다. 순위는 다음 순서로 정한다.</p>
 <ol><li><b>완주한 맵의 수</b>가 많은 팀이 위다.</li><li>같으면 <b>완주한 맵의 평균 기록</b>이 빠른 팀이 위다.</li><li>완주한 맵이 없으면 멀리 간 팀이 위다.</li></ol>
 <p>예를 들어 세 맵을 모두 60초에 돈 팀은 두 맵을 40초에 돈 팀보다 위다. 벽이나 상자에 닿거나, 한 맵에서 3분이 지나거나, 코드가 멈추면 그 맵은 실패다. My Page의 바퀴별 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다.</p>
 <p>순위는 마지막에 올린 코드로 정한다. 더 느려졌다면 전의 코드를 다시 올린다.</p>
 
 <h2>7. 더 해 보기</h2>
 <p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵을 완주한다.</p>
-<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 길을 옆으로 옮긴다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
+<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 길을 옆으로 옮긴다. Query에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
 <p>노드를 둘로 나누려면 <code>setup.py</code>의 <code>console_scripts</code>와 <code>launch/race.launch.py</code>에 새 노드를 더한다.</p>
 
 <h2 class="warn">8. 주의</h2>
@@ -110,7 +127,7 @@ git push</pre>
 <h2>9. 마감</h2>
 <p><b class="red">{UNTIL}</b>까지 팀 폴더에 올린 코드로 정한다.</p>
 '''
-CSS = '''@page{size:A4;margin:20mm 19mm 18mm}*{box-sizing:border-box}body{margin:0;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
+CSS = '''@page{size:A4;margin:20mm 19mm 18mm}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
 p{margin:0 0 2.4mm}ul,ol{margin:0 0 3mm;padding-left:6mm}b{font-weight:800}a{color:#1d5fc4}code{font:9.6pt Consolas,"Malgun Gothic",monospace;background:#eef2f8;padding:0 .3em;border-radius:3px}
 pre{font:9.6pt/1.6 Consolas,"Malgun Gothic",monospace;background:#e8eff8;border:1px solid #1b2b4d;padding:3mm 4mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:10pt;line-height:1.55;break-inside:avoid}th,td{border:1px solid #9aa9c2;padding:1.4mm 2.4mm;text-align:left;vertical-align:top}th{background:#e6edf7;font-weight:800}td code{background:none;padding:0}
