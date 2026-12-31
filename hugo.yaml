@@ -30,7 +30,7 @@ menu:
     - {name: Search, weight: 7, params: {type: search}}
     - {name: GitHub, weight: 8, url: "https://github.com/ZERO-SNU/zero-snu.github.io", params: {icon: github}}
 params:
-  description: 서울대학교 자율주행 동아리
+  description: 서울대학교 자율주행 동아리 ZERO
   navbar:
     displayTitle: true
     displayLogo: true
@@ -41,4 +41,4 @@ params:
   dateFormat: "2006.01.02"
   blog: {list: {displayTags: true}}
   toc: {displayTags: false}
-  images: [/images/share-home.jpg]
+  images: [/images/share-logo.jpg]

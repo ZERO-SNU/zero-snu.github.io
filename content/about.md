@@ -1,6 +1,6 @@
 ---
 title: 동아리 소개
-description: 서울대학교 기계공학부 공식 자율주행 동아리 ZERO
+description: 서울대학교 자율주행 동아리 ZERO
 layout: zero-about
 toc: false
 head: 사람 없이 스스로 달리는 레이싱카
