@@ -11,7 +11,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 **목표**: 차가 대회장을 스스로 세 바퀴 도는 코드를 만든다. 벽과 장애물에 닿지 않고 빨리 돌수록 순위가 높다.
 
-<strong><a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 Guide 내려받기 (PDF, 6쪽)</a></strong>: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
+<strong><a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 Guide 내려받기 (PDF, 7쪽)</a></strong>: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
 
 **준비물**: 브라우저, GitHub 계정, 팀 이름과 비밀번호(운영진이 알려 준다). 설치할 것은 없다.
 

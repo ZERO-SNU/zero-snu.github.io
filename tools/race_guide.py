@@ -35,6 +35,11 @@ BODY = f'''
 <h2>1. 소개</h2>
 <p>ZERO Race는 부원끼리 겨루는 시뮬레이터 대회다. 팀마다 차를 모는 코드를 하나 만들고, 그 코드가 대회장 맵 세 개를 <b>벽과 상자에 닿지 않고 세 바퀴씩</b> 돌면 된다. 필요한 것은 브라우저와 GitHub 계정, 운영진이 알려 주는 팀 이름과 비밀번호뿐이다. ROS 2를 설치하지 않아도 된다.</p>
 <p>여기서 쓰는 코드는 실제 차에서 쓰는 ROS 2 Python 노드와 같은 모양이다. 시뮬레이터의 차도 실제 1/10 차(car1)를 달리게 하고 잰 값으로 움직인다. 그래서 바퀴가 미끄러지고, 핸들과 속도가 명령보다 조금 늦게 따라온다.</p>
+<p><b>대회가 끝나면 같은 코드를 실차에 올린다.</b> 이번 대회에서는 1번까지 하면 된다. 실차에서 새로 만날 문제는 10장에 있다.</p>
+<ol><li><b>시뮬레이터(이번 대회)</b>: 세 맵을 모두 완주하는 코드를 만든다.</li>
+<li><b>설치</b>: 노트북에 Ubuntu와 ROS 2를 설치한다. 버전은 운영진이 알려 준다.</li>
+<li><b>코드 넣기</b>: 만든 <code>my_drive</code> 폴더를 ROS 2 작업 폴더의 <code>src</code> 안에 넣고 <code>colcon build</code>로 빌드한다.</li>
+<li><b>실차 주행</b>: 차의 센서, 위치 추정, 모터 노드를 켠 다음 <code>ros2 launch my_drive race.launch.py</code>로 우리 팀 노드를 켠다. 낮은 속도부터 달린다.</li></ol>
 
 <h2>2. 맵</h2>
 <p><b>2027년 1월 RoboRacer PNU-HYUNSONG Championship의 공식 맵</b>이다. <a href="https://pnu27.roboracer.or.kr/race-resources.html">대회 규정</a>(2026.12.28. 개정)에 실린 트랙 그림을 규정의 크기(약 8 × 22 m)에 맞춰 옮겼다. 규정에 적힌 대로 실제 대회장은 조금 다를 수 있다.</p>
@@ -133,12 +138,12 @@ self.path_pub.publish(path)</pre>
 <h2>9. 마감</h2>
 <p><b class="red">{UNTIL}</b>까지 팀 폴더에 올린 코드로 정한다.</p>
 
-<h2>10. 대회 다음, 실차까지</h2>
+<h2 style="break-before:page;margin-top:0">10. 대회 다음, 실차까지</h2>
 <p>시뮬레이터에서 완주했다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.</p>
 {REAL}
 <ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 시뮬레이터는 코드를 기다려 주지만, 실차는 계산하는 동안에도 나아간다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
 '''
-CSS = '''@page{size:A4;margin:20mm 19mm 18mm}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
+CSS = '''@page{size:A4;margin:20mm 19mm 18mm;@bottom-center{content:counter(page) " / " counter(pages);font:400 9pt "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#444}}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
 p{margin:0 0 2.4mm}ul,ol{margin:0 0 3mm;padding-left:6mm}b{font-weight:800}a{color:#1d5fc4}code{font:9.6pt Consolas,"Malgun Gothic",monospace;background:#eef2f8;padding:0 .3em;border-radius:3px}
 pre{font:9.6pt/1.6 Consolas,"Malgun Gothic",monospace;background:#e8eff8;border:1px solid #1b2b4d;padding:3mm 4mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:10pt;line-height:1.55;break-inside:avoid}th,td{border:1px solid #9aa9c2;padding:1.4mm 2.4mm;text-align:left;vertical-align:top}th{background:#e6edf7;font-weight:800}td code{background:none;padding:0}
