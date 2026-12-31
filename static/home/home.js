@@ -92,7 +92,8 @@ async function track() {
   const fit = () => {
     W = canvas.clientWidth; H = canvas.clientHeight; re.setSize(W, H, false); cam.aspect = W / H; tall = W / H < 1;
     const az = tall ? PI / 2 : -.1, el = tall ? 1.12 : .86, dir = new T.Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el));
-    const box = tall ? [-.95, .95, -.7, .52] : [-.93, .93, -.74, W > 1100 ? .62 : .5], c = new T.PerspectiveCamera(26, W / H, .05, 200), v = new T.Vector3(); let lo = 5, hi = 120, b;
+    const ti = hero.querySelector('.hm-title'), top = min(tall ? .52 : .62, 1 - 2 * (ti.offsetTop + ti.offsetHeight + 14) / H);      // 트랙은 제목과 버튼 아래에 놓는다
+    const box = tall ? [-.95, .95, -.7, top] : [-.93, .93, -.74, top], c = new T.PerspectiveCamera(26, W / H, .05, 200), v = new T.Vector3(); let lo = 5, hi = 120, b;
     for (let i = 0; i < 24; i++) { const d = (lo + hi) / 2; c.position.copy(dir).multiplyScalar(d); c.lookAt(0, 0, 0); c.updateMatrixWorld(); c.updateProjectionMatrix(); b = [9, -9, 9, -9]; for (const p of pts) { v.copy(p).project(c); b = [min(b[0], v.x), max(b[1], v.x), min(b[2], v.y), max(b[3], v.y)]; } b[1] - b[0] < box[1] - box[0] && b[3] - b[2] < box[3] - box[2] ? hi = d : lo = d; }
     over = { p: dir.multiplyScalar(hi), sx: (box[0] + box[1] - b[0] - b[1]) / 2, sy: (tall ? (box[2] + box[3]) / 2 : box[2] + (b[3] - b[2]) / 2) - (b[2] + b[3]) / 2 };
   };

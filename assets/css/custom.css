@@ -71,10 +71,14 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-still{display:none}.hm-off .hm-still{display:block;position:absolute;right:5vw;bottom:8%;width:min(52rem,80vw);border-radius:12px}
 .hm-off .hm-tools,.hm-off .hm-msg,.hm-off canvas{display:none}
 .hm-title{position:absolute;left:max(1.5rem,calc(50vw - 38.5rem));top:clamp(1.25rem,4vh,2.75rem);pointer-events:none;transition:opacity .35s}
-.hm-title h1{font-size:clamp(2.75rem,6vw,5.25rem);line-height:1;font-weight:850;letter-spacing:-.035em}
+.hm-title h1{font-size:clamp(2.5rem,4.6vw,4.25rem);line-height:1;font-weight:850;letter-spacing:-.035em}
 .hm-title p{font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.5;color:var(--sub);margin-top:.9rem}
 .hm-links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center}.hm-links a{pointer-events:auto;font-size:1rem;font-weight:650;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
-.hm-links a:hover{color:var(--b)}.hm-links .hm-main{background:#255690;color:#fff!important;padding:0 1.25rem;border-radius:8px}
+.hm-title .hm-say{font-size:clamp(2.1rem,4.7vw,4.25rem);font-weight:850;line-height:1.16;letter-spacing:-.03em;color:var(--ink);margin-top:1.1rem}.hm-title .hm-who{font-size:clamp(1.05rem,1.6vw,1.375rem);font-weight:700;color:var(--b);margin-top:.8rem}
+.hm-title .hm-links{gap:.6rem;margin-top:1.4rem}.hm-links a{min-height:48px;padding:0 1.35rem;border-radius:8px;border:2px solid var(--ink);background:color-mix(in srgb,var(--g) 80%,transparent)}.hm-links a:hover{background:var(--ink);color:var(--g)}.hm-links .hm-main{background:#255690;border-color:transparent;color:#fff!important}
+@media(min-width:1000px){.hm-say br{display:none}}@media(max-width:700px){.hm-title .hm-links{gap:.45rem;margin-top:1rem}.hm-links a{min-height:44px;padding:0 .85rem;font-size:.95rem}.hm-title .hm-say{font-size:1.9rem;margin-top:.8rem}}
+/* 처음에 차를 가까이 보여 줄 때도 글자가 읽히게 왼쪽을 어둡게(밝은 화면에서는 밝게) 깐다 */
+.hm-hero::before{content:"";position:absolute;z-index:1;inset:0 40% 0 0;background:linear-gradient(90deg,var(--g),transparent);opacity:0;transition:opacity .6s;pointer-events:none}.hm-intro::before{opacity:.92}.hm-title,.hm-msg,.hm-tools{z-index:2}
 .hm-chase .hm-title{opacity:0;visibility:hidden}
 .hm-msg{position:absolute;left:max(1.5rem,calc(50vw - 38.5rem));bottom:1rem;line-height:44px;font-size:1.0625rem;font-weight:650;color:var(--ink);pointer-events:none}
 .hm-msg.hm-warn{color:#c2410c}.dark .hm-msg.hm-warn{color:#ff9a5c}
@@ -91,7 +95,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-layers button[aria-pressed=true]{background:#255690;color:#fff}.hm-layers button[aria-pressed=true] :is(b,span){color:#fff}
 .hm-layers p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;padding-top:.9rem}
 .hm-layers a{font-weight:650;color:var(--b);min-height:44px;display:inline-flex;align-items:center}.hm-layers a:hover{text-decoration:underline}
-.hm-layers small{font-size:.875rem;color:var(--sub)}
 .hm-car{display:grid;grid-template-columns:minmax(17rem,25rem) minmax(0,1fr);background:#255690;color:#fff;padding-left:max(1.5rem,calc(50vw - 38.5rem))}
 .dark .hm-car{background:#1b3f6b}
 .hm-cartext{padding:clamp(2rem,5vw,4.5rem) 0;align-self:center;min-width:0}
@@ -110,7 +113,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-car input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--o);border:3px solid #fff}
 .hm-wait{position:absolute;left:7%;width:86%;bottom:13%;height:48%;opacity:0;transition:opacity .5s;pointer-events:none}.hm-wait path{fill:none;stroke:var(--b);stroke-width:.12;stroke-linejoin:round}
 .hm-loading .hm-wait{opacity:.45}.hm-hero canvas{transition:opacity .5s}.hm-loading canvas{opacity:0}.hm-loading .hm-tools{visibility:hidden}
-.hm-title>p{transition:opacity .5s}.hm-intro .hm-title>p{opacity:0}
 .hm-msg{background:color-mix(in srgb,var(--g) 88%,transparent);border-radius:8px;padding:0 .9rem;margin-left:-.9rem}
 @media(max-width:700px){.hm-msg{margin:0 auto;width:fit-content;max-width:calc(100% - 2rem);line-height:36px}}
 .hextra-footer a[href="https://github.com/GangHeeJo"]{font-weight:650}.hextra-footer a[href="https://github.com/GangHeeJo"]:hover{text-decoration:underline}
@@ -200,15 +202,13 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-car:not(.hm-loading) .hm-stage img,.zp-car.hm-loading canvas{opacity:0;pointer-events:none}.zp-car.hm-loading .hm-parts,.zp-car.hm-loading label{visibility:hidden}
 .zero-fig img[src*="/car-"]{background:#141d34 url(/images/navy-night.webp);border-radius:8px}
 @media(max-width:900px){.zp-car{grid-template-columns:minmax(0,1fr);padding:0 1.25rem;gap:0}.zp-car .hm-stage{margin:0 -1.25rem}}
-/* 홈: 대회로 가는 띠 */
-.hm-race{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;max-width:80rem;margin:2rem auto 0;padding:1.5rem;border-radius:8px;color:#fff;background:#141d34 url(/images/navy-night.webp)}.hm-race b{font-size:1.5rem;font-weight:850;letter-spacing:-.02em}.hm-race span{flex:1 1 18rem}.hm-race strong{background:#fff;color:#1b3f6b;border-radius:8px;min-height:44px;padding:0 1.25rem;display:inline-flex;align-items:center}.hm-race:hover strong{text-decoration:underline}.hm-race:focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
 /* 홈페이지 전체 배경: 남색 종이 질감. 판은 그보다 어둡게 */
 .dark body{background:#141d34 url(/images/navy-night.webp);color:#eef2f8}
 .dark{--zl:#475878;--zm:#c9d6e8;--zs:#1d2945;--primary-lightness:74%}
 .dark :is(.hm,.ab,.zp){--ln:#475878;--ink:#fff;--sub:#c9d6e8;--b:#8ab8f0;--fl:#1d2945}.dark .hm{--g:#1d2945}.dark .hm-hero,.dark .hm-layers{background:none}
 .dark :is(.zh-eyebrow,.zh-post small,.zt-row b,.zn-card small){color:#8ab8f0}
 .dark :is(.hm-tools,.hm-layers) button{background:#1d2945}.dark :is(.hm-tools,.hm-layers) button[aria-pressed=true]{background:#fff;color:#1b3f6b}.dark .hm-layers button[aria-pressed=true] :is(b,span){color:#1b3f6b}
-.dark .hm-car,.dark .hm-race,.dark .ab .ab-join,.dark .zn-quote{background:#1d2945}.dark .hm-links .hm-main,.dark .zh-btn:not(.zh-ghost),.dark .zp-up span a[aria-current]{background:#fff;color:#1b3f6b!important}
+.dark .hm-car,.dark .ab .ab-join,.dark .zn-quote{background:#1d2945}.dark .hm-links .hm-main,.dark .zh-btn:not(.zh-ghost),.dark .zp-up span a[aria-current]{background:#fff;color:#1b3f6b!important}
 .dark .zp-body section>h2{background:#141d34 url(/images/navy-night.webp)}.dark .zp-map circle{fill:#1d2945}.dark .zp-map circle.on{fill:#f26a1b;stroke:#f26a1b}
 .dark .hextra-footer,.dark .hextra-nav-container-blur{background:#0d1426!important}
 @media(max-width:767px){.dark .hextra-sidebar-container,.dark .hextra-sidebar-container *{background-color:transparent}.dark .hextra-sidebar-container{background:#141d34 url(/images/navy-night.webp)!important}}

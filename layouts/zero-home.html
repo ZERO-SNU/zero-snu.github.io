@@ -8,7 +8,8 @@
     <img class="hm-still" src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" loading="lazy" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
     <div class="hm-title">
       <h1><img class="hm-snu" src="{{ "images/snu-emblem.svg" | relURL }}" alt="서울대학교" width="60" height="62"><img class="hm-zero" src="{{ "images/zero-wordmark.svg" | relURL }}" alt="ZERO" width="180" height="46"></h1>
-      <p>서울대학교 기계공학부 소속<br>자율주행 동아리 ZERO</p>
+      <p class="hm-say">스스로 달리는 <br>레이싱카를 만든다</p>
+      <p class="hm-who">서울대학교 기계공학부 자율주행 동아리</p>
       <p class="hm-links"><a class="hm-main" href="{{ (site.GetPage "/about").RelPermalink }}">동아리 소개</a><a href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/ZERO-SNU" target="_blank" rel="noopener">GitHub</a></p>
     </div>
     <p class="hm-msg" id="hm-msg" role="status">트랙을 불러오는 중이다.</p>
@@ -23,8 +24,7 @@
     <button data-k="pp" aria-pressed="false"><b>조향</b><span>조금 앞의 목표점을 향해 핸들을 꺾는다.</span></button>
     <p><a id="hm-more" href="{{ (site.GetPage (print $rr "lattice-planner")).RelPermalink }}"
       data-lidar="{{ (site.GetPage (print $rr "lidar-slam")).RelPermalink }}" data-pf="{{ (site.GetPage (print $rr "particle-filter")).RelPermalink }}"
-      data-plan="{{ (site.GetPage (print $rr "lattice-planner")).RelPermalink }}" data-pp="{{ (site.GetPage (print $rr "pure-pursuit")).RelPermalink }}">경로 계획 글 읽기</a>
-      <small>실제 대회장 Map 위에서 원리를 단순하게 옮긴 시연이다. 차와 장애물은 보기 쉽게 조금 키웠다.</small></p>
+      data-plan="{{ (site.GetPage (print $rr "lattice-planner")).RelPermalink }}" data-pp="{{ (site.GetPage (print $rr "pure-pursuit")).RelPermalink }}">경로 계획 글 읽기</a></p>
   </section>
   <section class="hm-car hm-loading" id="hm-car" data-post="{{ "posts/build-" | relURL }}">
     <div class="hm-cartext">
@@ -35,7 +35,6 @@
     </div>
     <div class="hm-stage"><p>차를 조립하는 중이다.</p><canvas id="hm-model" role="img" aria-label="ZERO 레이싱카 3D 모델"></canvas></div>
   </section>
-  <a class="hm-race" href="{{ (site.GetPage "/race").RelPermalink }}"><b>ZERO Race</b><span>ROS 2 코드를 올리면 실제 차처럼 미끄러지는 시뮬레이터에서 달리고 순위가 매겨진다.</span><strong>달려 보기</strong></a>
   <div class="zh hm-rest">
     <section>
       <h2><a href="{{ (site.GetPage "/projects").RelPermalink }}">Projects</a></h2>
