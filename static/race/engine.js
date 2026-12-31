@@ -1,34 +1,27 @@
-// 대회 시뮬레이터. 물리는 실제 차의 주행 기록으로 맞춘 모델이다(node tools/test_race.mjs 로 확인). 브라우저와 node 에서 모두 돈다.
-export const RULE = { far: 10, maxSteer: .33, maxSpeed: 6, tick: .025, sub: 10, late: 8, laps: 3, limit: 60, halfL: .25, halfW: .155, box: .15 };
+// 대회 시뮬레이터. 물리는 동아리에서 만든 차량 모델(car1)이다(node tools/test_race.mjs 로 원본 계산과 대조). 브라우저와 node 에서 모두 돈다.
+export const RULE = { far: 10, maxSteer: .33, maxSpeed: 6, tick: .025, sub: 10, late: 8, laps: 3, limit: 60, halfL: .29, halfW: .155, box: .15 };
 const { sin, cos, atan, atan2, sqrt, abs, min, max, floor, hypot, PI, tan } = Math;
-const DT = .0025, L = .324, G = 9.81, ERPM = 4539.9, MID = .162, LIDAR = .268, RES = .025;
-export const TYRE = [1.0801, -.7718, -.0029, .0667, .0228, .4974, 4.9182, .5835, 9.9752, .0232, .162, .0014, .9339, .6370, .2171, .0196];
-const MOTOR = [.1394, .399, .2035, .030, .0197], VESC = [.004, 3e-5, .0001, .1, 25000, 60, -30];
-const tyre = (a, mu, C, fz, g) => mu * fz * g * sin(1.3 * atan(C * a / (1.3 * mu * max(g, .15))));
+const DT = .0025, G = 9.81, LIDAR = .165, RES = .025;
+// car1. 2026-12-30 실차 주행 녹화로 맞춘 값이다. 길이 m, 무게 kg, 시간 초.
+export const CAR = { mu: .556, Cf: 9.153, Cr: 15.731, lf: .15577, lr: .16823, h: .074, m: 3.74, I: .04712, delay: .08, tauSteer: .03, shape: 1.3, tauUp: .105, tauDown: .186, up: 8.143, down: 2.25, fast: 7.319, maxSteer: .4189, maxTurn: 3.2 };
 
-export function step(X, steer, speed, p, grip) {
-  let [k1, k3, b, , lag, muf, Cf, mur, Cr, J, lr, circ, kr, circ2, fd, hc] = p; muf *= grip; mur *= grip;
-  const lf = L - lr, [kp, ki, kd, kf, ramp, Imax, Imin] = VESC, [a1, a0, a2, , sl] = MOTOR;
+// 타이어가 옆으로 버티는 힘과 앞뒤로 미는 힘은 같은 마찰을 나눠 쓴다: (Fx / mu Fz)^2 + (Fy / mu Fz)^2 <= 1
+function axle(alpha, want, load, C, mu, shape) { if (load <= 0) return [0, 0]; const top = mu * load, fx = min(max(want, -top), top); return [fx, top * sin(shape * atan(C / shape * alpha)) * sqrt(max(0, 1 - (fx / top) ** 2))]; }
+// X: x, y, 바퀴 각, 속도, 방향, 회전 속도, 옆으로 미끄러지는 각. 기준은 무게중심이다. 느릴 때(0.3 ~ 1 m/s)는 미끄러지지 않는 식과 섞는다.
+function rate(X, sv, want, p, mu) {
+  const [, , d, v, yaw, w, b] = X, { lf, lr, h, m } = p, L = lf + lr, a = min(max(want, -mu * G), mu * G), s = min(max((v - .3) / .7, 0), 1), k = v < 0 ? 0 : s * s * (3 - 2 * s), q = 1 - k, V = max(abs(v), .3);
+  const sb = V * sin(b), cb = V * cos(b), [Fxf, Fyf] = axle(d - atan2(sb + lf * w, cb), m * want / 2, m * (G * lr - a * h) / L, p.Cf, mu, p.shape), [Fxr, Fyr] = axle(-atan2(sb - lr * w, cb), m * want / 2, m * (G * lf + a * h) / L, p.Cr, mu, p.shape);
+  const bk = atan(lr * tan(d) / L), wk = v * cos(bk) * tan(d) / L, t = d - b;
+  return [q * v * cos(yaw + bk) + k * v * cos(yaw + b), q * v * sin(yaw + bk) + k * v * sin(yaw + b), (d <= -p.maxSteer && sv < 0) || (d >= p.maxSteer && sv > 0) ? 0 : sv,
+    q * (Fxf + Fxr) / m + k * (Fxf * cos(t) + Fxr * cos(b) - Fyf * sin(t) + Fyr * sin(b)) / m, q * wk + k * w,
+    q * (wk - w) / .05 + k * (lf * (Fyf * cos(d) + Fxf * sin(d)) - lr * Fyr) / p.I, q * (bk - b) / .05 + k * ((Fyf * cos(t) + Fxf * sin(t) + Fyr * cos(b) - Fxr * sin(b)) / (m * V) - w)];
+}
+export function step(X, steer, speed, p) {
+  const mu = p.mu, clip = Y => { Y[2] = min(max(Y[2], -p.maxSteer), p.maxSteer); return Y; }, go = (k, h) => clip(X.map((x, i) => x + h * k[i]));
   for (let i = 0; i < steer.length; i++) {
-    let [x, y, yaw, u, v, r, act, s, it, pe, d, I] = X, c = steer[i], Iw = 0;
-    c = (k1 * c + k3 * c ** 3) * (c > 0 ? 1 : kr) + b; act += (c - act) * DT / (lag + DT);
-    const tgt = speed[i] * ERPM, st = ramp * DT; s = tgt > s ? min(s + st, tgt) : max(s - st, tgt);
-    const e = s - u * 1.0113 * ERPM;
-    if (abs(s) < 500) { it = 0; pe = e; }
-    else {
-      d += (1 - (1 - kf) ** (DT * 1000)) * ((e - pe) * kd / DT / 20 - d); pe = e;
-      const o = min(1, max(-1, e * kp / 20 + it + d)); it = min(1, max(-1, it + e * ki * DT / 20)); Iw = max(Imin, o * Imax);
-    }
-    I += (Iw - I) * DT / .004; const lim = (muf + mur) / 2 * G * .98, drive = min(lim, max(-lim, a1 * I)), ay = u * r;
-    const ax = drive - (u > .02 ? a0 + a2 * u : u < -.02 ? -a0 : 0) - sl * ay * ay * .6;
-    let nu = u + DT * (ax + v * r); if (tgt >= 0) nu = max(nu, 0);
-    const w = min(1, max(0, (u - .3) / .7)), U = max(u, .5), vy = v + lr * r, ff = lr / L * G - ax * hc / L, fr = lf / L * G + ax * hc / L;
-    const use = circ * abs(drive) / G, use2 = min(.98 * mur, circ2 * abs(drive) / G), gf = sqrt(max(.05, 1 - (use / muf) ** 2)), gr = sqrt(max(.05, 1 - (use2 / mur) ** 2));
-    const Ff = tyre(act - atan2(vy + lf * r, U), muf, Cf, ff, gf), Fr = tyre(-atan2(vy - lr * r, U), mur, Cr, fr, gr);
-    const fy = Ff * cos(act) + fd * drive * sin(act), rn = r + DT * (lf * fy - lr * Fr) / J, vn = vy + DT * (fy + Fr - U * r) - lr * rn;
-    r = w * rn + (1 - w) * u * tan(act) / L; v = w * vn;
-    x += DT * (u * cos(yaw) - v * sin(yaw)); y += DT * (u * sin(yaw) + v * cos(yaw)); yaw += DT * r;
-    X[0] = x; X[1] = y; X[2] = yaw; X[3] = nu; X[4] = v; X[5] = r; X[6] = act; X[7] = s; X[8] = it; X[9] = pe; X[10] = d; X[11] = I;
+    const v = X[3], e = speed[i] - v, sv = min(max((steer[i] - X[2]) / max(p.tauSteer, DT), -p.maxTurn), p.maxTurn), up = p.up * min(1, p.fast / max(abs(v), 1e-6)), a = e * (v >= 0 ? 1 : -1) > 0 ? min(max(e / p.tauUp, -up), up) : min(max(e / p.tauDown, -p.down), p.down);
+    const k1 = rate(X, sv, a, p, mu), k2 = rate(go(k1, DT / 2), sv, a, p, mu), k3 = rate(go(k2, DT / 2), sv, a, p, mu), k4 = rate(go(k3, DT), sv, a, p, mu);
+    for (let q = 0; q < 7; q++) X[q] += DT / 6 * (k1[q] + 2 * k2[q] + 2 * k3[q] + k4[q]); clip(X);
   }
 }
 
@@ -45,7 +38,7 @@ export function makeMap(raw) {
     F[j * w + i] = sqrt(m);
   }
   const s = [0], n = raw.line.length; raw.line.forEach((p, i) => { const q = raw.line[(i + 1) % n]; s.push(s[i] + hypot(q[0] - p[0], q[1] - p[1])); });
-  return { raw, F, w, h, res: RES, ox, oy, s, length: s[n], line: raw.line, boxes: (raw.boxes || []).map(b => [...b, RULE.box, RULE.box]) };
+  return { raw, F, w, h, res: RES, ox, oy, s, length: s[n], line: raw.line, boxes: (raw.rounds || []).map(r => r.map(b => [...b, RULE.box, RULE.box])) };
 }
 const wall = (m, x, y) => { const i = floor((x - m.ox) / RES), j = floor((y - m.oy) / RES); return i >= 0 && j >= 0 && i < m.w && j < m.h ? m.F[j * m.w + i] : 0; };
 
@@ -85,37 +78,36 @@ const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(s
 // 경기를 한 번(25 ms)씩 진행하는 generator. 달리는 차마다 센서를 넘기고 명령을 받는다.
 // teams: [{ team, drive({ k, t, scan, pose, twist, wheel }) -> [속도, 조향] 또는 null(노드가 모두 죽음) }]
 //   pose: 지도에서 차 가운데의 x, y, 방향. 천천히 떠도는 오차가 있다(한 축 2.5 cm, 0.6도). twist: 앞, 옆, 회전 속도. wheel: 바퀴로 잰 위치.
-// cond 0 은 실측값 그대로, 나머지는 바닥과 조향이 조금씩 다른 차다.
+// cond: 0 장애물 없음, 1 적음, 2 많음(venue.json 의 rounds). 차와 바닥은 모두 같다. 상자는 LiDAR 에만 보이고 /map 에는 없다.
 export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}) {
-  const rnd = random(cond * 7919 + 1), uni = (a, b) => a + (b - a) * rnd(), gauss = () => sqrt(-2 * Math.log(1 - rnd())) * cos(2 * PI * rnd()), p = [...TYRE]; let grip = 1;
-  if (cond) { grip = uni(.85, 1.15); p[3] += uni(-.01, .02); p[2] += uni(-.01, .01); }
-  const n = m.line.length, ds = Math.round(p[3] / DT), dv = Math.round(MOTOR[3] / DT), RUN = '달리는 중';
+  const rnd = random(cond * 7919 + 1), gauss = () => sqrt(-2 * Math.log(1 - rnd())) * cos(2 * PI * rnd()), p = CAR, boxes = m.boxes[cond] || [];
+  const n = m.line.length, ds = Math.round(p.delay / DT), RUN = '달리는 중';
   const cars = teams.map((t, k) => {
-    const i = floor(k / teams.length * n), a = m.line[i], b = m.line[(i + 3) % n], h = atan2(b[1] - a[1], b[0] - a[0]), X = new Array(12).fill(0);
-    X[0] = a[0] - MID * cos(h); X[1] = a[1] - MID * sin(h); X[2] = h;
-    return { ...t, i, X, dist: 0, laps: [], state: RUN, order: [0, 0], off: [0, 0, 0], wheel: [0, 0, 0], hs: new Array(ds + RULE.late + RULE.sub).fill(0), hv: new Array(dv + RULE.late + RULE.sub).fill(0) };
+    const i = floor(k / teams.length * n), a = m.line[i], b = m.line[(i + 3) % n], h = atan2(b[1] - a[1], b[0] - a[0]), X = new Array(7).fill(0);
+    X[0] = a[0]; X[1] = a[1]; X[4] = h;
+    return { ...t, i, X, dist: 0, laps: [], state: RUN, order: [0, 0], off: [0, 0, 0], wheel: [0, 0, 0], hs: new Array(ds + RULE.late + RULE.sub).fill(0), gap: 1e9, top: 0 };
   });
-  const body = c => [c.X[0] + MID * cos(c.X[2]), c.X[1] + MID * sin(c.X[2]), c.X[2]]; let back = 0, t = 0;
+  const body = c => [c.X[0], c.X[1], c.X[4]]; let back = 0, t = 0;
   for (let k = 0; k < RULE.limit * laps / RULE.tick; k++) {
     t = k * RULE.tick;
     for (const [j, c] of cars.entries()) {
-      const [x, y, a, v, , r] = c.X, scan = c.scan = lidar(m, x + LIDAR * cos(a), y + LIDAR * sin(a), a, [...m.boxes, ...cars.filter(o => o !== c).map(o => [...body(o), RULE.halfL, RULE.halfW])]);
+      const [x, y, , V, a, r, b] = c.X, v = V * cos(b), scan = c.scan = lidar(m, x + LIDAR * cos(a), y + LIDAR * sin(a), a, [...boxes, ...cars.filter(o => o !== c).map(o => [...body(o), RULE.halfL, RULE.halfW])]);
       if (noise) { for (let i = 0; i < scan.length; i++) if (scan[i] < RULE.far) scan[i] = min(RULE.far, max(.02, scan[i] + gauss() * noise)); c.off = c.off.map((q, i) => q * .95 + gauss() * .312 * (i < 2 ? .025 : .0105)); }
-      const o = c.drive({ k: j, t, scan, pose: body(c).map((q, i) => q + c.off[i]), twist: [v, c.X[4] + MID * r, r], wheel: c.wheel });
+      const o = c.drive({ k: j, t, scan, pose: body(c).map((q, i) => q + c.off[i]), twist: [v, V * sin(b), r], wheel: c.wheel });
       if (!o) c.state = '코드 오류'; else if (o.every(isFinite)) c.order = [min(RULE.maxSpeed, max(0, o[0])), min(RULE.maxSteer, max(-RULE.maxSteer, o[1]))]; else c.order = [0, c.order[1]];
       const w = c.wheel; c.wheel = [w[0] + v * cos(w[2]) * RULE.tick, w[1] + v * sin(w[2]) * RULE.tick, w[2] + r * RULE.tick];
     }
     yield { t, cars: cars.map(c => ({ team: c.team, pose: body(c), v: c.X[3], order: c.order, scan: c.scan, laps: c.laps, dist: c.dist, state: c.state })) };
     for (const c of cars) {
-      for (const [h, o] of [[c.hs, c.order[1]], [c.hv, c.order[0]]]) { h.splice(0, RULE.sub); for (let i = 0; i < RULE.sub; i++) h.push(o); }
-      step(c.X, c.hs.slice(0, RULE.sub), c.hv.slice(0, RULE.sub), p, grip);
+      c.hs.splice(0, RULE.sub); for (let i = 0; i < RULE.sub; i++) c.hs.push(c.order[1]);
+      step(c.X, c.hs.slice(0, RULE.sub), new Array(RULE.sub).fill(c.order[0]), p); c.top = max(c.top, c.X[3]);
       const B = body(c); let j = c.i, best = 1e9;
       for (let q = -8; q < 25; q++) { const i = (c.i + q + n) % n, d = (m.line[i][0] - B[0]) ** 2 + (m.line[i][1] - B[1]) ** 2; if (d < best) best = d, j = i; }
       c.dist += ((m.s[j] - m.s[c.i] + 1.5 * m.length) % m.length) - m.length / 2; c.i = j;
       if (c.dist >= m.length * (c.laps.length + 1)) c.laps.push(t + RULE.tick);
       if (c.state !== RUN) continue;
-      if (corners(B).some(q => wall(m, ...q) < .0125)) c.state = '벽 충돌';
-      else if (m.boxes.some(b => touching(B, b))) c.state = '장애물 충돌';
+      const gap = min(...corners(B).map(q => wall(m, ...q))); c.gap = min(c.gap, gap); if (gap < .0125) c.state = '벽 충돌';
+      else if (boxes.some(b => touching(B, b))) c.state = '장애물 충돌';
       else if (c.laps.length >= laps) c.state = '완주';
     }
     if (cars.length === 2) {
@@ -125,7 +117,7 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
     if (cars.some(c => c.state !== RUN)) break;
   }
   if (cars.length === 1 && cars[0].state === RUN) cars[0].state = '시간 초과';
-  const out = cars.map(c => ({ team: c.team, state: c.state, laps: c.laps.length, dist: c.dist, time: c.state === '완주' ? c.laps.at(-1) : null, best: c.laps.length ? min(...c.laps.map((q, i) => q - (c.laps[i - 1] || 0))) : null }));
+  const out = cars.map(c => ({ team: c.team, state: c.state, laps: c.laps.length, dist: c.dist, time: c.state === '완주' ? c.laps.at(-1) : null, split: c.laps.map((q, i) => q - (c.laps[i - 1] || 0)), gap: c.gap, top: c.top }));
   return { cond, t, cars: out, winner: out.length < 2 ? -1 : winner(out) };
 }
 // 부딪히면 뒤에 있던 차의 책임이다. 앞지르는 차는 1 m 넘게 앞서야 뒤차가 아니게 된다. gap: 0번 차가 1번 차보다 앞선 거리.

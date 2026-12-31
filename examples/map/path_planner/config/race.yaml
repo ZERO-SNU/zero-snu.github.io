@@ -8,4 +8,5 @@ path_tracker:
   ros__parameters:
     ahead: 0.9
     ahead_speed: 0.18
-    stop: 0.6
+    room: 0.4
+    slow: 2.5

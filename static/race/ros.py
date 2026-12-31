@@ -542,7 +542,7 @@ def tick(k, t, scan, x, y, yaw, vx, vy, w, ox, oy, oyaw):
     for topic, frame, (a, b, h) in (('/car_state/odom', 'map', (x, y, yaw)), ('/odom', 'odom', (ox, oy, oyaw))):
         o = MSG['Odometry'](); o.header.stamp, o.header.frame_id, o.child_frame_id = s, frame, 'base_link'; quat(o.pose.pose, a, b, h)
         o.twist.twist.linear.x, o.twist.twist.linear.y, o.twist.twist.angular.z = float(vx), float(vy), float(w); publish(topic, o)
-    p = MSG['PoseStamped'](); p.header.stamp, p.header.frame_id = s, 'map'; quat(p.pose, x+.106*math.cos(yaw), y+.106*math.sin(yaw), yaw); publish('/pf/pose', p)
+    p = MSG['PoseStamped'](); p.header.stamp, p.header.frame_id = s, 'map'; quat(p.pose, x+.165*math.cos(yaw), y+.165*math.sin(yaw), yaw); publish('/pf/pose', p)
     publish('/scan', m); pump()
     for r in list(c.timers):
         while not r.off and not r.proc.dead and r.next <= t+1e-9:

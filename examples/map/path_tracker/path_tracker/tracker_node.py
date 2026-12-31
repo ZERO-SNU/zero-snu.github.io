@@ -1,4 +1,4 @@
-"""제어: /planner/waypoints 의 조금 앞의 점을 향해 꺾는다(Pure Pursuit). 앞이 막히면 천천히 간다."""
+"""제어: /planner/waypoints 의 조금 앞의 점을 향해 꺾는다(Pure Pursuit). 상자가 길을 막으면 길을 옆으로 옮긴다."""
 from ackermann_msgs.msg import AckermannDriveStamped
 from f110_msgs.msg import WpntArray
 from nav_msgs.msg import Odometry
@@ -14,32 +14,56 @@ class Tracker(Node):
         super().__init__('path_tracker')
         self.ahead = self.declare_parameter('ahead', 0.9).value                 # 목표점까지의 기본 거리 (m)
         self.ahead_speed = self.declare_parameter('ahead_speed', 0.18).value    # 빠를수록 더 멀리 보는 정도 (초)
-        self.stop = self.declare_parameter('stop', 0.6).value                   # 앞이 이보다 가까우면 천천히 간다 (m)
-        self.path, self.front = None, 10.0
+        self.room = self.declare_parameter('room', 0.4).value                   # 길에서 물체까지 남길 거리 (m). 차 절반 폭은 0.155
+        self.slow = self.declare_parameter('slow', 2.5).value                   # 비켜 갈 때의 속도 (m/s)
+        self.path = self.hits = None
+        self.side = 0.0                                                         # 지금 길을 옮긴 거리 (m, 왼쪽이 +)
         self.pub = self.create_publisher(AckermannDriveStamped, '/drive', 1)
         self.create_subscription(LaserScan, '/scan', self.on_scan, 1)
         self.create_subscription(WpntArray, '/planner/waypoints', self.on_path, 1)
         self.create_subscription(Odometry, '/car_state/odom', self.on_odom, 1)
 
     def on_scan(self, scan):
-        n = len(scan.ranges)
-        self.front = min(scan.ranges[n // 2 - 40:n // 2 + 41])
+        angle, dist = scan.angle_min + scan.angle_increment * np.arange(len(scan.ranges)), np.array(scan.ranges)
+        near = (dist < 5.0) & (np.arange(len(dist)) % 4 == 0)
+        self.hits = np.column_stack((0.165 + dist[near] * np.cos(angle[near]), dist[near] * np.sin(angle[near])))    # 차에서 본 x, y
+
+    def avoid(self, x, y, yaw):
+        """길이 막혔으면 옆으로 옮긴 길을 돌려준다. 0.1 m 씩 옮겨 보며 물체에서 room 보다 먼 것 중 지금과 가장 가까운 것을 고른다."""
+        path = self.path[:, :2]
+        c, s = np.cos(yaw), np.sin(yaw)
+        hits = self.hits @ np.array([[c, s], [-s, c]]) + (x, y)
+        along = np.gradient(path, axis=0)
+        left = np.column_stack((-along[:, 1], along[:, 0])) / np.hypot(*along.T)[:, None]
+        shift = np.arange(-8, 9) * 0.1
+        moved = path[:, None] + shift[None, :, None] * left[:, None]                       # (길의 점, 옮긴 거리, xy)
+        gap = np.hypot(*(moved[:, :, None] - hits).transpose(3, 0, 1, 2)).min(2)            # 가장 가까운 물체까지
+        bad = np.flatnonzero(gap[:, 8] < self.room)
+        if not len(bad):
+            self.side = 0.0
+            return path, False
+        gap = gap[max(0, bad[0] - 3):bad[0] + 8].min(0)
+        ok = gap > self.room
+        k = np.argmin(np.where(ok, np.abs(shift - self.side), 9)) if ok.any() else np.argmax(gap)
+        self.side = shift[k]
+        self.get_logger().info(f'길이 막혀 {self.side:+.1f} m 옮긴다', throttle_duration_sec=1.0)
+        return moved[:, k], True
 
     def on_path(self, msg):
         self.path = np.array([(w.x_m, w.y_m, w.vx_mps) for w in msg.wpnts])
 
     def on_odom(self, odom):
-        if self.path is None:
+        if self.path is None or self.hits is None:
             return
         p, q, v = odom.pose.pose.position, odom.pose.pose.orientation, odom.twist.twist.linear.x
-        far = self.ahead + self.ahead_speed * v
-        d = np.hypot(self.path[:, 0] - p.x, self.path[:, 1] - p.y)
+        yaw, far = 2 * np.arctan2(q.z, q.w), self.ahead + self.ahead_speed * v
+        path, blocked = self.avoid(p.x, p.y, yaw)
+        d = np.hypot(path[:, 0] - p.x, path[:, 1] - p.y)
         k = int(np.argmax(d >= far)) if (d >= far).any() else len(d) - 1
-        turn = np.arctan2(self.path[k, 1] - p.y, self.path[k, 0] - p.x) - 2 * np.arctan2(q.z, q.w)
+        turn = np.arctan2(path[k, 1] - p.y, path[k, 0] - p.x) - yaw
         speed = self.path[min(len(d) - 1, int(v * 2)), 2]                       # 속도가 늦게 따라오니 0.2초 앞의 속도를 명령한다
-        if self.front < self.stop:
-            speed = 0.8
-            self.get_logger().warn(f'앞이 {self.front:.2f} m 로 가깝다', throttle_duration_sec=1.0)
+        if blocked:
+            speed = min(speed, self.slow)
         msg = AckermannDriveStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.drive.speed, msg.drive.steering_angle = float(speed), float(np.arctan(0.324 * 2 * np.sin(turn) / far))
