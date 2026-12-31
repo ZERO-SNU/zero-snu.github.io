@@ -206,14 +206,14 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark .hextra-code-block pre{background:#0c0f14!important}.dark .hextra-code-block .filename,.dark .hextra-code-block>.hextra-code-filename{background:#1b2029!important;color:#fff}.dark .hextra-code-block :is(.c,.c1,.cm,.cs,.cp){color:#a3adbb!important}.dark .hextra-code-block :is(.nb,.k,.kn){color:#8cc4ff!important}
 /* 버튼은 모두 이 모양: 흰 판이 먼저 누를 것, 테두리만 있는 것이 그다음. Race 의 .btn 과 같은 값 */
 :is(.hm-links,.hm-tools,.hm-parts) :is(a,button),.ab .ab-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 1.6rem;border:1px solid #6b7c99;border-radius:6px;background:none;color:#1b2b4d;font-size:1rem;font-weight:700;text-decoration:none}
-:is(.hm-tools,.hm-parts) button{min-height:44px;padding:0 1rem}.hm-tools button{background:#fff}
+:is(.hm-tools,.hm-parts) button{min-height:44px;padding:0 1rem}.hm-tools button{min-height:34px;padding:0 .8rem;font-size:.875rem;background:#fff}
 :is(.hm-links,.hm-tools) :is(a,button):hover{background:#dbe8f8;color:#1b2b4d}
 :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#1b2b4d;color:#fff}
 .hm-parts button,.dark :is(.hm-links a,.hm-tools button){border-color:#a5b6d2;color:#fff}.dark .hm-tools button{background:#141d34}
 .hm-parts button:hover,.dark :is(.hm-links a,.hm-tools button):hover{background:#2f4270;color:#fff}
 .ab .ab-btn,.hm-parts button[aria-pressed=true],.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#fff;border-color:#fff;color:#1b2b4d}
 .ab .ab-btn:hover,.hm-parts button[aria-pressed=true]:hover,.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]):hover{background:#dbe8f8;color:#1b2b4d;text-decoration:none}
-@media(max-width:700px){.hm-tools button{padding:0 .6rem;font-size:.85rem;white-space:nowrap}}
+@media(max-width:700px){.hm-tools button{padding:0 .6rem;min-height:40px;font-size:.8125rem;white-space:nowrap}}
 /* 글자 크기: 대표 제목 / 페이지 제목 36 / 구역 24 / 항목 18 / 본문 16 / 작은 글 15. 굵기: 800 / 700 / 600 / 400. 색: 흰색, 설명 #c9d6e8, 링크 #8ab8f0 */
 #content>h1,#content h1.hx\:mb-0,.zp .zp-title h1,.hm-car .hm-cartext h2{font-size:clamp(1.75rem,3.6vw,2.25rem)!important;font-weight:800;line-height:1.2;letter-spacing:-.02em}#content>h1,#content h1.hx\:mb-0{margin:0}.zh>.zh-lead{margin:.5rem 0 1.5rem;font-size:1rem;color:var(--zm)}
 .zh .zn-year h2{font-size:1.5rem;font-weight:700}.ab-facts dd{font-size:1rem;font-weight:600}
