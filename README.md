@@ -22,6 +22,11 @@
 5. 다른 글 링크는 `[글자]({{< relref "/projects/rr29/raceline" >}})`로 씁니다.
 6. 브랜치에서 작업한 뒤 Pull Request를 보내 주세요. 합치면 1~2분 뒤 사이트에 반영됩니다.
 
+## 홈 화면
+
+`static/home/`에 있습니다. `sim.js`는 주행 로직, `home.js`는 3D 화면, `car.js`는 차 모델, `track.json`은 트랙입니다.
+주행 로직을 고치면 `node tools/test_sim.mjs`로 벽과 장애물에 부딪히지 않는지 확인합니다. 트랙은 `tools/make_track.py`로 만듭니다.
+
 ## 공개 전에 꼭 확인할 것
 
 이 사이트는 전체 공개입니다.

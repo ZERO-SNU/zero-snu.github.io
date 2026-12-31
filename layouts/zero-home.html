@@ -1,25 +1,57 @@
 {{ define "main" }}
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
-<main id="content" class="zh">
-  <section class="zh-hero">
-    <div>
+{{- $rr := "/projects/rr29/" -}}
+<main id="content" class="hm">
+  <section class="hm-hero hm-loading" id="hm-hero" aria-label="장애물을 놓아 보는 자율주행 시연">
+    <canvas id="hm-track" role="img" aria-label="실제 대회장 맵 위를 달리는 레이싱카. 장애물을 놓으면 경로를 바꿔 피해 간다."></canvas>
+    {{ partial "zh-track.svg" . }}
+    <img class="hm-still" src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" loading="lazy" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
+    <div class="hm-title">
       <h1>SNU ZERO</h1>
-      <p class="zh-lead">서울대학교 기계공학부 소속<br>자율주행 동아리 ZERO</p>
-      <p><a class="zh-btn" href="{{ (site.GetPage "/about").RelPermalink }}">동아리 소개</a><a class="zh-btn zh-ghost" href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a class="zh-btn zh-ghost" href="https://github.com/ZERO-SNU" target="_blank" rel="noopener">GitHub</a></p>
+      <p>서울대학교 기계공학부 소속<br>자율주행 동아리 ZERO</p>
+      <p class="hm-links"><a class="hm-main" href="{{ (site.GetPage "/about").RelPermalink }}">동아리 소개</a><a href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/ZERO-SNU" target="_blank" rel="noopener">GitHub</a></p>
     </div>
-    <img src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
-  </section>
-  <section>
-    <h2><a href="{{ (site.GetPage "/projects").RelPermalink }}">Projects</a></h2>
-    <div class="zh-grid2">
-      {{ range (site.GetPage "/projects").Sections.ByWeight }}
-      <a class="zh-post" href="{{ .RelPermalink }}"><img src="{{ strings.TrimPrefix "/" .Params.cover | relURL }}" alt="" loading="lazy"><b>{{ .LinkTitle }}</b><span>{{ .Description }} · 글 {{ len .RegularPages }}개</span></a>
-      {{ end }}
+    <p class="hm-msg" id="hm-msg" role="status">트랙을 불러오는 중이다.</p>
+    <div class="hm-tools">
+      <button id="hm-cam" aria-pressed="false">차 따라가기</button><button id="hm-add">장애물 놓기</button><button id="hm-clear">모두 치우기</button><button id="hm-play">멈추기</button>
     </div>
   </section>
-  <section>
-    <h2><a href="{{ (site.GetPage "/news").RelPermalink }}">News</a></h2>
-    <div class="zh-grid3">{{ range first 3 (sort hugo.Data.news "date" "desc") }}{{ partial "zh-news.html" . }}{{ end }}</div>
+  <section class="hm-layers" id="hm-layers" aria-label="차가 보는 것">
+    <button data-k="lidar" aria-pressed="false"><b>LiDAR</b><span>레이저로 주위까지의 거리를 잰다.</span></button>
+    <button data-k="pf" aria-pressed="false"><b>위치 추정</b><span>LiDAR와 맞는 위치 후보만 남긴다.</span></button>
+    <button data-k="plan" aria-pressed="true"><b>경로 계획</b><span>지나갈 수 있는 점을 이어 피할 길을 고른다.</span></button>
+    <button data-k="pp" aria-pressed="false"><b>조향</b><span>조금 앞의 목표점을 향해 핸들을 꺾는다.</span></button>
+    <p><a id="hm-more" href="{{ (site.GetPage (print $rr "lattice-planner")).RelPermalink }}"
+      data-lidar="{{ (site.GetPage (print $rr "lidar-slam")).RelPermalink }}" data-pf="{{ (site.GetPage (print $rr "particle-filter")).RelPermalink }}"
+      data-plan="{{ (site.GetPage (print $rr "lattice-planner")).RelPermalink }}" data-pp="{{ (site.GetPage (print $rr "pure-pursuit")).RelPermalink }}">경로 계획 글 읽기</a>
+      <small>실제 대회장 Map 위에서 원리를 단순하게 옮긴 시연이다. 차와 장애물은 보기 쉽게 조금 키웠다.</small></p>
   </section>
+  <section class="hm-car hm-loading" id="hm-car">
+    <div class="hm-cartext">
+      <h2>직접 만드는 차</h2>
+      <p id="hm-info">1/10 크기 차에 센서와 컴퓨터를 얹는다. 끌어서 돌리고, 부품을 눌러 본다.</p>
+      <div class="hm-parts" id="hm-parts"></div>
+      <label for="hm-ex">분해하기<input id="hm-ex" type="range" min="0" max="1" step=".01" value="0"></label>
+    </div>
+    <div class="hm-stage"><p>차를 조립하는 중이다.</p><canvas id="hm-model" role="img" aria-label="ZERO 레이싱카 3D 모델"></canvas></div>
+  </section>
+  <div class="zh hm-rest">
+    <section>
+      <h2><a href="{{ (site.GetPage "/projects").RelPermalink }}">Projects</a></h2>
+      <div class="zh-grid2">
+        {{ range (site.GetPage "/projects").Sections.ByWeight }}
+        <a class="zh-post" href="{{ .RelPermalink }}"><img src="{{ strings.TrimPrefix "/" .Params.cover | relURL }}" alt="" loading="lazy"><b>{{ .LinkTitle }}</b><span>{{ .Description }} · 글 {{ len .RegularPages }}개</span></a>
+        {{ end }}
+      </div>
+    </section>
+    <section>
+      <h2><a href="{{ (site.GetPage "/news").RelPermalink }}">News</a></h2>
+      <div class="zh-grid3">{{ range first 3 (sort hugo.Data.news "date" "desc") }}{{ partial "zh-news.html" . }}{{ end }}</div>
+    </section>
+  </div>
 </main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"><link rel="modulepreload" href="{{ "home/sim.js" | relURL }}">
+<link rel="preload" as="fetch" crossorigin href="{{ "home/track.json" | relURL }}"><link rel="preload" as="fetch" crossorigin href="{{ "home/car.bin" | relURL }}">
+<script type="module" onerror="document.getElementById('hm-hero').classList.replace('hm-loading','hm-off');document.getElementById('hm-car').hidden=true" src="{{ "home/home.js" | relURL }}"></script>
 {{ end }}
