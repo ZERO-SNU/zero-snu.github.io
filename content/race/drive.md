@@ -1,9 +1,10 @@
 ---
-title: ZERO Race Query
-linkTitle: Query
+title: ZERO Race Drive
+linkTitle: Drive
 description: 우리 팀 코드를 대회장에서 달린다
 layout: zero-race
-page: query
+page: drive
+aliases: [/race/query/]
 weight: 1
 toc: false
 ---

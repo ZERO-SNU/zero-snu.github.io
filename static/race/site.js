@@ -1,4 +1,4 @@
-// Race 페이지들이 함께 쓰는 것(로그인, 순위 자료, 팀 코드)과 Home, Query, My Page, Leaderboard 화면
+// Race 페이지들이 함께 쓰는 것(로그인, 순위 자료, 팀 코드)과 Home, Drive, Garage, Ranking 화면
 import { map } from './view.js'; import { rank } from './engine.js';
 export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
 export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
@@ -7,8 +7,8 @@ export const COND = ['장애물 없음', '장애물 적음', '장애물 많음']
 const when = s => new Date(s).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 // raw 주소는 5분 동안 옛 파일을 줄 수 있어서 API 로 먼저 묻는다(한 시간에 60번까지).
 const official = () => LOCAL ? get(RAW + 'teams/board.json') : get(`https://api.github.com/repos/${REPO}/contents/teams/board.json`, 'json', { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-cache' }).catch(() => get(`${RAW}main/teams/board.json`));
-// Query 를 마치면 채점을 기다리지 않고 내 화면의 순위에 먼저 넣는다. 같은 시뮬레이터라 결과가 같다. 채점이 끝나면 그 결과를 쓴다.
-const WAIT = 'zero-race-wait', done = r => r.map(q => q.time).filter(Boolean);
+// Drive 를 마치면 채점을 기다리지 않고 내 화면의 순위에 먼저 넣는다. 같은 시뮬레이터라 결과가 같다. 채점이 끝나면 그 결과를 쓴다.
+const WAIT = 'zero-race-wait', RUNS = 'zero-race-runs-', past = () => { try { return JSON.parse(localStorage[RUNS + me]); } catch { return []; } }, done = r => r.map(q => q.time).filter(Boolean);
 const score = runs => { const d = done(runs); return { runs, done: d.length, time: d.length ? d.reduce((a, c) => a + c) / d.length : null, best: d.length ? Math.min(...runs.flatMap(r => r.split || [])) : null, dist: runs.reduce((a, r) => a + Math.max(0, r.dist || 0), 0) / 3 }; };
 export async function board() {
   const b = await official(); let w; try { w = JSON.parse(localStorage[WAIT]); } catch { return b; }
@@ -48,8 +48,8 @@ const PAGE = {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show(at(lap[0])); const N = lap.length, t0 = performance.now();
     const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))], scan: p[3].map((d, j) => d + f * (q[3][j] - d)) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   },
-  async query(app) {
-    const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 맵에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), key = el('div', '', 'rk'), li = COND.map(n => el('li', '', '', el('button', n), el('span', '-'), el('small'))), runs = [], got = [];
+  async drive(app) {
+    const p = page(app, 'Drive', `GitHub 의 teams/${me} 에 올린 코드를 세 맵에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', '주행 시작', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), key = el('div', '', 'rk'), li = COND.map(n => el('li', '', '', el('button', n), el('span', '-'), el('small'))), runs = [], got = [];
     p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right), key), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat), log)); log.hidden = true; const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw, { all: true }); let w;
     // RViz 의 Displays 처럼 그리는 것을 켜고 끈다. 노드가 길을 보내면 토픽이 하나씩 늘어난다.
     const item = (k, color, name) => { const b = el('input'), n = el('small'), s = el('label', '', '', b, el('i'), el('span', name), n); b.type = 'checkbox'; b.checked = !v.off.has(k); b.onchange = () => v.toggle(k); s.children[1].style.background = color; key.append(s); return n; };
@@ -67,22 +67,23 @@ const PAGE = {
     go.onclick = async () => {
       go.disabled = true; go.textContent = '달리는 중'; for (const q of li) q.firstChild.disabled = true; runs.length = got.length = 0; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => { q.children[1].textContent = '-'; q.lastChild.textContent = ''; }); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
       try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; runs[i] = v.save(); got[i] = r; q.children[1].textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; q.lastChild.textContent = more(r).join('\n'); if (r.error) { err.textContent = r.error; for (let j = i + 1; j < 3; j++) runs[j] = null; break; } }
-        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, dist } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, dist }; }); localStorage[WAIT] = JSON.stringify({ team: me, at: new Date().toISOString(), runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); if (mine) stat.textContent = `지금 ${mine.rank}위다. Leaderboard 에 바로 나온다.`;
+        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, dist } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, dist }; }); const at = new Date().toISOString(); localStorage[WAIT] = JSON.stringify({ team: me, at, runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); localStorage[RUNS + me] = JSON.stringify([...past(), { at, runs: R, time: score(R).time, rank: mine?.rank }].slice(-30)); if (mine) stat.textContent = `지금 ${mine.rank}위다. Ranking 과 Garage 에 바로 나온다.`;
         left.textContent = '끝났다. 맵 이름을 누르면 그때 달린 길을 다시 본다.'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
       li.forEach((q, i) => q.firstChild.disabled = !runs[i]); go.disabled = false; go.textContent = '다시 달리기';
     };
     stat.textContent = '순위는 GitHub 에 코드를 올리면 자동으로 다시 매겨진다.';
     if (!LOCAL) get(`https://api.github.com/repos/${REPO}/actions/workflows/race-grade.yml/runs?per_page=1`).then(({ workflow_runs: [r] }) => { if (r) stat.prepend(r.status === 'completed' ? `마지막 채점 ${when(r.updated_at)}${r.conclusion === 'success' ? '' : ' (실패)'}. ` : '지금 채점하고 있다. '); }).catch(() => { });
   },
-  async mypage(app) {
-    const p = page(app, 'My Page', `${me} 이 올린 코드의 채점 결과. 위가 가장 최근이다.`), b = await board(), H = b.history.flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me], wait: h.wait }))).reverse();
-    p.append(H.length ? table(['올린 때', ...COND, '평균', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), ...h.runs.map(cell), el('td', sec(h.time)), el('td', h.rank + '위', '', ...(h.wait ? [el('small', '채점 중')] : []))))) : el('p', '아직 채점한 코드가 없다.'));
+  // 채점 기록(모두에게 같음)과 Drive 에서 직접 달린 기록(이 브라우저에 30개까지)을 시간 순서로 섞는다
+  async garage(app) {
+    const p = page(app, 'Garage', `${me} 의 기록. 직접 달린 기록은 이 브라우저에만 남는다.`), b = await board().catch(() => ({ history: [] })), H = [...b.history.filter(h => !h.wait).flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me], kind: '채점' }))), ...past().map(r => ({ ...r, kind: '직접 달림' }))].sort((x, y) => new Date(y.at) - new Date(x.at));
+    p.append(H.length ? table(['달린 때', '구분', ...COND, '평균', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), el('td', h.kind), ...h.runs.map(cell), el('td', sec(h.time)), el('td', h.rank ? h.rank + '위' : '-')))) : el('p', '아직 달린 기록이 없다.'));
   },
-  async leaderboard(app) {
-    const b = await board(), G = el('button', 'Graph'), T = el('button', 'Table'), seg = el('div', '', 'seg', G, T), p = page(app, 'Leaderboard', '시간에 따른 순위', seg), chart = graph(b);
+  async ranking(app) {
+    const b = await board(), G = el('button', '그래프'), T = el('button', '표'), seg = el('div', '', 'seg', G, T), p = page(app, 'Ranking', '시간에 따른 순위', seg), chart = graph(b);
     const tbl = table(['순위', '팀', '완주', '평균 기록', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team)), ...(r.wait ? [el('small', '채점 중')] : [])), el('td', r.done + ' / 3'), el('td', r.time ? sec(r.time) : r.runs.find(q => q.state !== '완주').state), el('td', sec(r.best)), el('td', when(r.at)))));
     const show = t => { chart.hidden = t; tbl.hidden = !t; G.setAttribute('aria-pressed', !t); T.setAttribute('aria-pressed', t); }; G.onclick = () => show(false); T.onclick = () => show(true); p.append(chart, tbl); show(false);
-    if (b.wait) { p.querySelector('header p').textContent = '방금 Query 로 달린 결과를 먼저 넣었다. 채점이 끝나면 모두에게 보인다.'; setTimeout(() => { if (app.isConnected) { app.replaceChildren(); PAGE.leaderboard(app).catch(() => { }); } }, 60000); }
+    if (b.wait) { p.querySelector('header p').textContent = '방금 Drive 에서 달린 결과를 먼저 넣었다. 채점이 끝나면 모두에게 보인다.'; setTimeout(() => { if (app.isConnected) { app.replaceChildren(); PAGE.ranking(app).catch(() => { }); } }, 60000); }
   },
 };
 function graph(b) {
@@ -103,4 +104,4 @@ function graph(b) {
   box.append(plot, el('div', '', 'key', ...ids.map(i => { const s = el('span'), k = el('i'); k.style.background = COLOR[i] || '#c9d6e8'; s.append(k, label(i)); return s; }))); return box;
 }
 const app = document.getElementById('app'), name = app?.dataset.page;
-if (app) { if (['query', 'mypage'].includes(name) && !me) login(app); else PAGE[name](app).catch(e => app.append(el('p', '불러오지 못했다. 잠시 뒤 새로고침한다.', 'pg'))); }
+if (app) { if (['drive', 'garage'].includes(name) && !me) login(app); else PAGE[name](app).catch(e => app.append(el('p', '불러오지 못했다. 잠시 뒤 새로고침한다.', 'pg'))); }

@@ -1,6 +1,6 @@
 ---
-title: ZERO Race 지시서
-linkTitle: 지시서
+title: ZERO Race Guide
+linkTitle: Guide
 description: 코드를 받아 채우고, 올리고, 순위에 오르기까지
 type: docs
 weight: 4
@@ -11,7 +11,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 **목표**: 차가 대회장을 스스로 세 바퀴 도는 코드를 만든다. 벽과 장애물에 닿지 않고 빨리 돌수록 순위가 높다.
 
-<strong><a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 지시서 내려받기 (PDF, 6쪽)</a></strong>: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
+<strong><a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 Guide 내려받기 (PDF, 6쪽)</a></strong>: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
 
 **준비물**: 브라우저, GitHub 계정, 팀 이름과 비밀번호(운영진이 알려 준다). 설치할 것은 없다.
 
@@ -69,7 +69,7 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 ## 4. 달리기
 
-{{< fig src="/assets/img/posts/race/screen.webp" alt="Query 화면. 지도 위에서 차가 달리고 아래에 로그가 나온다" width="1000" >}}[Query]({{< relref "/race/query" >}})에 로그인하고 **Query 실행**을 누르면 방금 올린 코드가 달린다.{{< /fig >}}
+{{< fig src="/assets/img/posts/race/screen.webp" alt="Drive 화면. 지도 위에서 차가 달리고 아래에 로그가 나온다" width="1000" >}}[Drive]({{< relref "/race/drive" >}})에 로그인하고 **주행 시작**을 누르면 방금 올린 코드가 달린다.{{< /fig >}}
 
 노드가 갈 길을 `nav_msgs/Path`나 `f110_msgs/WpntArray`로 보내면 **계획한 길**과 **실제로 달린 길**이 지도에 겹쳐 보이고, 차가 몇 cm 벗어났는지도 나온다. 계획한 길이 벽에 닿으면 계획을, 차가 길을 벗어나면 제어를 고친다. 다 달린 뒤 맵 이름을 누르면 다시 볼 수 있다.
 
@@ -89,4 +89,4 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 같은 코드로 세 맵을 세 바퀴씩 달린다. **완주한 맵이 많은 팀**이 위이고, 같으면 **평균 기록이 빠른 팀**이 위다. 벽이나 상자에 닿거나 3분이 지나면 그 맵은 실패다.
 
-Query를 끝내면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 [My Page]({{< relref "/race/mypage" >}})와 [Leaderboard]({{< relref "/race/leaderboard" >}})에 보인다.
+Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 [Garage]({{< relref "/race/garage" >}})와 [Ranking]({{< relref "/race/ranking" >}})에 보인다.

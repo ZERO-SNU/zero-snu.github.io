@@ -1,9 +1,10 @@
 ---
-title: ZERO Race Leaderboard
-linkTitle: Leaderboard
+title: ZERO Race Ranking
+linkTitle: Ranking
 description: 시간에 따른 팀 순위
 layout: zero-race
-page: leaderboard
+page: ranking
+aliases: [/race/leaderboard/]
 weight: 3
 toc: false
 ---

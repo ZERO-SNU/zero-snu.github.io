@@ -27,6 +27,6 @@ const now = new Date().toISOString(), avg = a => a.length ? a.reduce((x, y) => x
   const solo = [0, 1, 2].map(c => cache[`${t.key} ${c}`]), done = solo.map(r => r.cars[0]?.time).filter(Boolean), prev = old.teams.find(q => q.team === t.team), same = prev?.key === t.key;
   return { team: t.team, done: done.length, time: avg(done), best: done.length ? Math.min(...solo.flatMap(r => r.cars[0]?.split || [])) : null, dist: avg(solo.map(r => r.cars[0]?.dist || 0)), runs: solo.map(r => ({ state: r.error || r.cars[0]?.state || '실행 실패', laps: r.cars[0]?.laps || 0, time: r.cars[0]?.time || null, split: r.cars[0]?.split, gap: r.cars[0]?.gap, top: r.cars[0]?.top })), at: same ? prev.at : now, fresh: !same, key: t.key, files: Object.keys(t.files) };
 }));
-// 순위 그래프와 My Page 가 읽는 기록. 코드가 바뀐 팀이 있을 때만 한 줄 늘어난다.
+// 순위 그래프와 Garage 가 읽는 기록. 코드가 바뀐 팀이 있을 때만 한 줄 늘어난다.
 const history = old.history || [], fresh = rows.filter(r => r.fresh); if (fresh.length) history.push({ at: now, rank: Object.fromEntries(rows.map(r => [r.team, r.rank])), new: fresh.map(({ team, time, runs }) => ({ team, time, runs })) }); for (const r of rows) delete r.fresh;
 fs.writeFileSync(boardFile, JSON.stringify({ commit: process.env.GITHUB_SHA || '', updated: now, teams: rows, history, cache }, null, 1)); console.table(rows.map(({ team, rank, done, time, best, dist }) => ({ team, rank, done, time, best, dist })));

@@ -20,7 +20,7 @@ class Tracker(Node):
         self.path = self.hits = None
         self.side = 0.0                                                         # 지금 길을 옮긴 거리 (m, 왼쪽이 +)
         self.pub = self.create_publisher(AckermannDriveStamped, '/drive', 1)
-        self.pub_path = self.create_publisher(Path, '/tracker/path', 1)              # 실제로 따라가는 길. Query 지도에 보인다
+        self.pub_path = self.create_publisher(Path, '/tracker/path', 1)              # 실제로 따라가는 길. Drive 지도에 보인다
         self.create_subscription(LaserScan, '/scan', self.on_scan, 1)
         self.create_subscription(WpntArray, '/planner/waypoints', self.on_path, 1)
         self.create_subscription(Odometry, '/car_state/odom', self.on_odom, 1)

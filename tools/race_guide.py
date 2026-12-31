@@ -1,4 +1,4 @@
-"""자세한 지시서 PDF 를 만든다: python tools/race_guide.py  ->  static/race/zero_race_guide.pdf
+"""자세한 Guide PDF 를 만든다: python tools/race_guide.py  ->  static/race/zero_race_guide.pdf
 글은 이 파일의 BODY 에 있다. 나눔스퀘어 네오와 Edge(또는 EDGE 환경 변수의 크롬)가 필요하다."""
 import json, math, os, pathlib, re, subprocess, tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -83,11 +83,11 @@ git commit -m "team1: 코너 속도 수정"
 git pull --rebase
 git push</pre>
 <p>git이 처음이면 GitHub의 팀 폴더 화면에서 <b>Add file → Upload files</b>를 누르고 폴더를 끌어다 놓은 뒤 <b>Commit changes</b>를 누른다.</p>
-<h3>5.2 Query</h3>
-<p><a href="{SITE}query/">Query 페이지</a>에 로그인하고 <b>Query 실행</b>을 누르면 방금 올린 코드가 맵 세 개를 차례로 달린다. 붉은 점은 LiDAR가 본 곳이다. 아래 검은 칸에는 코드가 남긴 로그와 오류가 나온다. 값을 보고 싶으면 노드에 한 줄을 더한다.</p>
+<h3>5.2 Drive에서 달리기</h3>
+<p><a href="{SITE}drive/">Drive 페이지</a>에 로그인하고 <b>주행 시작</b>을 누르면 방금 올린 코드가 맵 세 개를 차례로 달린다. 붉은 점은 LiDAR가 본 곳이다. 아래 검은 칸에는 코드가 남긴 로그와 오류가 나온다. 값을 보고 싶으면 노드에 한 줄을 더한다.</p>
 <pre>self.get_logger().info(f'목표 {{target:.2f}}, 속도 {{speed:.1f}}')</pre>
 <h3>5.3 계획한 길과 달린 길 비교하기</h3>
-<p>노드가 갈 길을 토픽으로 보내면 Query 지도에 함께 그려진다. 파란 선은 실제로 달린 길, 다른 색은 계획한 길이다. 길마다 차가 평균 몇 cm, 최대 몇 cm 벗어났는지도 나온다. 지도 아래의 체크로 하나씩 끄고 켠다. 다 달린 뒤 맵 이름을 누르면 그때의 길을 다시 본다.</p>
+<p>노드가 갈 길을 토픽으로 보내면 Drive 지도에 함께 그려진다. 파란 선은 실제로 달린 길, 다른 색은 계획한 길이다. 길마다 차가 평균 몇 cm, 최대 몇 cm 벗어났는지도 나온다. 지도 아래의 체크로 하나씩 끄고 켠다. 다 달린 뒤 맵 이름을 누르면 그때의 길을 다시 본다.</p>
 <table><tr><th>보이는 모습</th><th>살펴볼 곳</th></tr><tr><td>계획한 길이 벽이나 상자에 닿는다</td><td>길을 만드는 코드(계획)</td></tr><tr><td>계획한 길은 괜찮은데 차가 벗어난다</td><td>길을 따라가는 코드(제어)나 너무 빠른 속도</td></tr></table>
 <p>토픽 이름은 자유이고 자료형은 <code>nav_msgs/Path</code>나 <code>f110_msgs/WpntArray</code>면 된다. <code>frame_id</code>는 지도 기준이면 <code>map</code>, 차 기준이면 <code>base_link</code>로 적는다.</p>
 <pre>from geometry_msgs.msg import PoseStamped
@@ -104,14 +104,14 @@ for x, y in points:
 self.path_pub.publish(path)</pre>
 
 <h2>6. 채점</h2>
-<p>Query를 끝내면 결과가 내 화면의 Leaderboard와 My Page에 바로 나온다. 다른 팀에게는 자동 채점이 끝난 뒤(코드를 올리고 1~2분) 보인다. 두 곳은 같은 시뮬레이터를 쓴다. 순위는 다음 순서로 정한다.</p>
+<p>Drive에서 달리면 결과가 내 화면의 Ranking과 Garage에 바로 나온다. 다른 팀에게는 자동 채점이 끝난 뒤(코드를 올리고 1~2분) 보인다. 두 곳은 같은 시뮬레이터를 쓴다. 순위는 다음 순서로 정한다.</p>
 <ol><li><b>완주한 맵의 수</b>가 많은 팀이 위다.</li><li>같으면 <b>완주한 맵의 평균 기록</b>이 빠른 팀이 위다.</li><li>완주한 맵이 없으면 멀리 간 팀이 위다.</li></ol>
-<p>예를 들어 세 맵을 모두 60초에 돈 팀은 두 맵을 40초에 돈 팀보다 위다. 벽이나 상자에 닿거나, 한 맵에서 3분이 지나거나, 코드가 멈추면 그 맵은 실패다. My Page의 바퀴별 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다.</p>
+<p>예를 들어 세 맵을 모두 60초에 돈 팀은 두 맵을 40초에 돈 팀보다 위다. 벽이나 상자에 닿거나, 한 맵에서 3분이 지나거나, 코드가 멈추면 그 맵은 실패다. Garage의 바퀴별 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다.</p>
 <p>순위는 마지막에 올린 코드로 정한다. 더 느려졌다면 전의 코드를 다시 올린다.</p>
 
 <h2>7. 더 해 보기</h2>
 <p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵을 완주한다.</p>
-<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 길을 옆으로 옮긴다. Query에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
+<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 길을 옆으로 옮긴다. Drive에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
 <p>노드를 둘로 나누려면 <code>setup.py</code>의 <code>console_scripts</code>와 <code>launch/race.launch.py</code>에 새 노드를 더한다.</p>
 
 <h2 class="warn">8. 주의</h2>
