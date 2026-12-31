@@ -1,0 +1,274 @@
+{
+ "commit": "693543d864fbc3e2095a5eea709dfa23168ee2f6",
+ "updated": "2026-12-31T12:32:08.870Z",
+ "teams": [
+  {
+   "team": "fast",
+   "done": 3,
+   "time": 49.18333333333334,
+   "best": 15.774999999999999,
+   "win": 4,
+   "lose": 0,
+   "note": "",
+   "at": "2026-12-31T12:29:27.317Z",
+   "key": "6f111a53ebc804c2",
+   "files": [
+    "fast_drive/config/race.yaml",
+    "fast_drive/fast_drive/fast_node.py",
+    "fast_drive/fast_drive/__init__.py",
+    "fast_drive/launch/race.launch.py",
+    "fast_drive/package.xml",
+    "fast_drive/setup.cfg",
+    "fast_drive/setup.py"
+   ]
+  },
+  {
+   "team": "map",
+   "done": 3,
+   "time": 53.10833333333333,
+   "best": 17.425000000000004,
+   "win": 2,
+   "lose": 2,
+   "note": "",
+   "at": "2026-12-31T12:29:27.317Z",
+   "key": "206ba41f1c4cb9d1",
+   "files": [
+    "path_planner/config/race.yaml",
+    "path_planner/launch/race.launch.py",
+    "path_planner/package.xml",
+    "path_planner/path_planner/planner_node.py",
+    "path_planner/path_planner/__init__.py",
+    "path_planner/setup.cfg",
+    "path_planner/setup.py",
+    "path_tracker/package.xml",
+    "path_tracker/path_tracker/tracker_node.py",
+    "path_tracker/path_tracker/__init__.py",
+    "path_tracker/setup.cfg",
+    "path_tracker/setup.py"
+   ]
+  },
+  {
+   "team": "easy",
+   "done": 3,
+   "time": 61.458333333333336,
+   "best": 20.174999999999997,
+   "win": 0,
+   "lose": 4,
+   "note": "",
+   "at": "2026-12-31T12:29:27.317Z",
+   "key": "4f847f000ff03c3a",
+   "files": [
+    "easy_drive/config/race.yaml",
+    "easy_drive/easy_drive/gap_node.py",
+    "easy_drive/easy_drive/__init__.py",
+    "easy_drive/launch/race.launch.py",
+    "easy_drive/package.xml",
+    "easy_drive/setup.cfg",
+    "easy_drive/setup.py"
+   ]
+  }
+ ],
+ "cache": {
+  "4f847f000ff03c3a 0": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 61.225,
+     "best": 20.174999999999997
+    }
+   ]
+  },
+  "4f847f000ff03c3a 1": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 61.775,
+     "best": 20.349999999999994
+    }
+   ]
+  },
+  "4f847f000ff03c3a 2": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 61.375,
+     "best": 20.225
+    }
+   ]
+  },
+  "6f111a53ebc804c2 0": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 48.375,
+     "best": 16.025
+    }
+   ]
+  },
+  "6f111a53ebc804c2 1": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 51.300000000000004,
+     "best": 16.875000000000007
+    }
+   ]
+  },
+  "6f111a53ebc804c2 2": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 47.875,
+     "best": 15.774999999999999
+    }
+   ]
+  },
+  "206ba41f1c4cb9d1 0": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 52.95,
+     "best": 17.425000000000004
+    }
+   ]
+  },
+  "206ba41f1c4cb9d1 1": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 53.275,
+     "best": 17.5
+    }
+   ]
+  },
+  "206ba41f1c4cb9d1 2": {
+   "winner": -1,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 53.1,
+     "best": 17.475
+    }
+   ]
+  },
+  "4f847f000ff03c3a 6f111a53ebc804c2": {
+   "winner": 1,
+   "cars": [
+    {
+     "state": "달리는 중",
+     "laps": 2,
+     "time": null,
+     "best": 20.275000000000006
+    },
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 52.075,
+     "best": 15.224999999999998
+    }
+   ]
+  },
+  "6f111a53ebc804c2 4f847f000ff03c3a": {
+   "winner": 0,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 52.050000000000004,
+     "best": 16.175
+    },
+    {
+     "state": "달리는 중",
+     "laps": 2,
+     "time": null,
+     "best": 20.325
+    }
+   ]
+  },
+  "4f847f000ff03c3a 206ba41f1c4cb9d1": {
+   "winner": 1,
+   "cars": [
+    {
+     "state": "달리는 중",
+     "laps": 2,
+     "time": null,
+     "best": 20.300000000000004
+    },
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 53.2,
+     "best": 17.425000000000004
+    }
+   ]
+  },
+  "206ba41f1c4cb9d1 4f847f000ff03c3a": {
+   "winner": 0,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 52.800000000000004,
+     "best": 17.4
+    },
+    {
+     "state": "달리는 중",
+     "laps": 2,
+     "time": null,
+     "best": 20.3
+    }
+   ]
+  },
+  "6f111a53ebc804c2 206ba41f1c4cb9d1": {
+   "winner": 0,
+   "cars": [
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 48.050000000000004,
+     "best": 15.775000000000006
+    },
+    {
+     "state": "달리는 중",
+     "laps": 2,
+     "time": null,
+     "best": 17.475000000000005
+    }
+   ]
+  },
+  "206ba41f1c4cb9d1 6f111a53ebc804c2": {
+   "winner": 1,
+   "cars": [
+    {
+     "state": "달리는 중",
+     "laps": 2,
+     "time": null,
+     "best": 17.400000000000002
+    },
+    {
+     "state": "완주",
+     "laps": 3,
+     "time": 48.675000000000004,
+     "best": 15.975000000000001
+    }
+   ]
+  }
+ }
+}
