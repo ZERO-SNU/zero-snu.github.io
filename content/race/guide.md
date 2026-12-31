@@ -91,7 +91,32 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 [Garage]({{< relref "/race/garage" >}})와 [Ranking]({{< relref "/race/ranking" >}})에 보인다.
 
-## 6. 대회 다음, 실차까지
+## 6. 추가 Tip
+
+스켈레톤은 간단한 예제다. 함수와 노드의 구조까지 자유롭게 바꿔도 된다. 받는 토픽과 `/drive`만 지키면 된다. 아래에서 하나씩 골라 더해 본다.
+
+| 단계 | 스켈레톤 | 더 해 볼 방법 |
+|---|---|---|
+| **장애물 보기** | 가까운 물체를 넓게 본다 | **클러스터링**: 이웃한 점을 묶어 물체 하나로 본다. **지도와 비교**: `/map`의 벽을 빼고 남은 점만 장애물로 본다 |
+| **레이스라인** | 없다 | **최소 곡률**: 코너를 가장 완만하게 도는 길. **최소 시간**: 가장 빨리 도는 길. 노트북에서 미리 만들어 파일로 넣는다 |
+| **속도 프로파일** | 코너와 직선, 두 속도 | 길의 점마다 미끄러지지 않는 속도를 구하고, 뒤에서부터 제동 거리만큼 줄인다 |
+| **회피 경로** | 가장 넓게 열린 쪽 | **Frenet**: 레이스라인 옆으로 후보 길을 여러 개 그려 고른다. **Lattice**: 점을 이어 가장 좋은 길을 찾는다. **SQP**: 벽과 상자 조건을 지키는 길을 계산으로 찾는다 |
+| **조향** | 목표 방향만큼 꺾는다 | **Pure Pursuit**: 앞의 한 점을 향한다. **Stanley**: 길에서 벗어난 거리도 본다. **MAP**: 타이어가 미끄러지는 만큼 더 꺾는다. **MPC**: 조금 앞까지 미리 굴려 보고 핸들과 속도를 함께 정한다 |
+
+미리 만든 레이스라인은 `my_drive/config/raceline.csv`로 넣고 노드에서 읽는다.
+
+```python
+from ament_index_python.packages import get_package_share_directory
+
+folder = get_package_share_directory('my_drive')
+line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속도
+```
+
+SQP와 MPC는 `scipy.optimize`로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 `numpy`, `scipy`, `cv2`만 쓸 수 있다. 계산이 무거우면 실차에서는 늦을 수 있다.
+
+참고: [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}}), [레이스라인]({{< relref "/projects/rr29/raceline" >}}), [Lattice]({{< relref "/projects/rr29/lattice-planner" >}}), [레이스라인 만들기 (TUM)](https://github.com/TUMFTM/global_racetrajectory_optimization), [레이스 코드 전체 (ForzaETH)](https://github.com/ForzaETH/race_stack), [MAP 조향 논문](https://arxiv.org/abs/2209.04346), [scipy.optimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html)
+
+## 7. 대회 다음, 실차까지
 
 시뮬레이터에서 완주했다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.
 
