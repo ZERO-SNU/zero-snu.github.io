@@ -107,7 +107,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-msg{background:color-mix(in srgb,var(--g) 88%,transparent);border-radius:8px;padding:0 .9rem;margin-left:-.9rem}
 @media(max-width:700px){.hm-msg{margin:0 auto;width:fit-content;max-width:calc(100% - 2rem);line-height:36px}}
 .hextra-footer a[href="https://github.com/GangHeeJo"]{font-weight:600}.hextra-footer a[href="https://github.com/GangHeeJo"]:hover{text-decoration:underline}
-.hm-stage canvas{position:relative;transition:opacity .5s}.hm-stage p{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0f3}.hm-car:not(.hm-loading) .hm-stage p{display:none}
+.hm-stage canvas{position:relative;transition:opacity .5s}.hm-car .hm-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s}.hm-car:not(.hm-loading) .hm-stage img{opacity:0}.hm-car.hm-loading :is(.hm-parts,label){visibility:hidden}
 /* 동아리 소개: 구분선으로 나눈 안내판 */
 .ab{--ln:#c5ced9;--ink:#14181f;--sub:#4d5663;--b:#255690;--v:#8fb4dd;--fl:#eef0f2;width:100%;max-width:80rem;margin:0 auto;padding:0 1.5rem 3rem;color:var(--ink)}
 .dark .ab{--ln:#38424f;--ink:#f2f4f7;--sub:#aab3bf;--b:#6fa8e6;--v:#3d6a9c;--fl:#1a2028}
@@ -222,3 +222,8 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark :is(.hm-car .hm-info,.hm-stage>p){color:#c9d6e8}
 #content>.hx\:text-sm:has(>:only-child):not(:has(a)){visibility:hidden}
 .zn-card small,.zp-up span a,.zp-by,.hextra-code-filename{font-size:.9375rem!important}.dark #content h1{color:#fff!important}
+/* 글 안의 그림: 흰 판의 너비와 여백, 가장 큰 높이를 모두 같게 한다. 차 부품 그림(car-)과 영상은 그대로 둔다 */
+.zero-fig img:not([src*="/car-"]),.zero-flow{width:100%;max-width:60rem!important;padding:1rem 1.25rem;background:#fff;border-radius:8px}
+.zero-fig img:not([src*="/car-"]){max-height:32rem;object-fit:contain}
+.zero-flow{margin:1.75rem auto;text-align:center}.zero-flow pre.mermaid{margin:0;padding:0;background:none;overflow-x:auto}.zero-flow svg{display:block;margin:auto;max-height:30rem}.zero-flow .node *{filter:none!important}.mermaid,.mermaid *{font-family:"Pretendard Variable",Pretendard,sans-serif!important}
+@media(max-width:700px){.zero-fig img:not([src*="/car-"]),.zero-flow{padding:.6rem}}

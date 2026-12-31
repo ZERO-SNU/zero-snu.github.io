@@ -170,5 +170,6 @@ async function track() {
 
 try {
   await track();
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); import('./viewer.js').then(m => m.viewer($('hm-car'))).catch(e => { console.error(e); $('hm-car').hidden = true; }); } }, { rootMargin: '0px' }).observe($('hm-car'));
+  // 3D 차는 첫 화면이 자리를 잡은 뒤(5초) 미리 만들어 둔다. 그 전에 내려오면 바로 만든다. 그동안은 같은 모습의 그림(car.webp)이 보인다
+  const io = new IntersectionObserver(([e]) => e.isIntersecting && build()), t = setTimeout(() => build(), 5000), build = () => { io.disconnect(); clearTimeout(t); import('./viewer.js').then(m => m.viewer($('hm-car'))).catch(e => { console.error(e); $('hm-car').hidden = true; }); }; io.observe($('hm-car'));
 } catch (e) { console.error(e); $('hm-hero').classList.replace('hm-loading', 'hm-off'); $('hm-car').hidden = true; }

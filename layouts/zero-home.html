@@ -32,7 +32,7 @@
       <div class="hm-parts">{{ range split "라이다,컴퓨터,VESC,전원 보드,모터,배터리,조향 서보" "," }}<button aria-pressed="false">{{ . }}</button>{{ end }}</div>
       <label for="hm-ex">분해하기<input id="hm-ex" type="range" min="0" max="1" step=".01" value="0"></label>
     </div>
-    <div class="hm-stage"><p>차를 조립하는 중이다.</p><canvas id="hm-model" role="img" aria-label="ZERO 레이싱카 3D 모델"></canvas></div>
+    <div class="hm-stage"><img src="{{ "home/car.webp" | relURL }}" alt="" width="1160" height="800"><canvas id="hm-model" role="img" aria-label="ZERO 레이싱카 3D 모델"></canvas></div>
   </section>
   <div class="zh hm-rest">
     <section>
@@ -51,6 +51,8 @@
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"><link rel="modulepreload" href="{{ "home/sim.js" | relURL }}">
+{{- range slice "kit.js" "viewer.js" "car.js" }}<link rel="modulepreload" href="{{ print "home/" . | relURL }}">{{ end }}
+{{- range slice "geometries/RoundedBoxGeometry" "controls/OrbitControls" "environments/RoomEnvironment" "utils/BufferGeometryUtils" "modifiers/TessellateModifier" }}<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/{{ . }}.js">{{ end }}
 <link rel="preload" as="fetch" crossorigin href="{{ "home/track.json" | relURL }}"><link rel="preload" as="fetch" crossorigin href="{{ "home/car.bin" | relURL }}">
 <script type="module" onerror="document.getElementById('hm-hero').classList.replace('hm-loading','hm-off');document.getElementById('hm-car').hidden=true" src="{{ "home/home.js" | relURL }}"></script>
 {{ end }}
