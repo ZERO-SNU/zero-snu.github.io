@@ -74,8 +74,8 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-title h1{font-size:clamp(2.5rem,4.6vw,4.25rem);line-height:1;font-weight:850;letter-spacing:-.035em}
 .hm-title p{font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.5;color:var(--sub);margin-top:.9rem}
 .hm-links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center}.hm-links a{pointer-events:auto;font-size:1rem;font-weight:650;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
-/* 소개 한 줄 옆으로 트랙의 중앙선 같은 점선이 이어지고, 버튼 세 칸은 한 띠로 붙어 살짝 기울어 있다 */
-.hm-title .hm-say{display:flex;align-items:center;gap:1rem;font-size:1.125rem;font-weight:600;letter-spacing:-.005em;color:var(--sub);margin-top:1.25rem}.hm-say::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--b) 0 14px,transparent 14px 26px);opacity:.75}
+/* 버튼 세 칸은 한 띠로 붙어 살짝 기울어 있다 */
+.hm-title .hm-say{font-size:1.125rem;font-weight:600;letter-spacing:-.005em;color:var(--sub);margin-top:1.25rem}
 .hm-title .hm-links{display:inline-flex;flex-wrap:nowrap;gap:0;margin:1.5rem 0 0 .35rem;transform:skewX(-14deg);border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--g) 70%,transparent)}
 .hm-links a{min-height:46px;padding:0 1.5rem;font-size:1rem;font-weight:600;transition:background .15s,color .15s}.hm-links a+a{border-left:1px solid color-mix(in srgb,var(--ink) 45%,transparent)}.hm-links span{transform:skewX(14deg)}.hm-links a:hover{background:var(--b);color:#141d34}.hm-links .hm-main{background:#255690;color:#fff!important}.hm-links .hm-main:hover{background:var(--b)!important}
 @media(max-width:700px){.hm-links a{padding:0 1.1rem}.hm-title .hm-say{font-size:1.05rem;margin-top:1rem}}
