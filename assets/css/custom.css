@@ -95,13 +95,13 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark .hm-car{background:#1b3f6b}
 .hm-cartext{padding:clamp(2rem,5vw,4.5rem) 0;align-self:center;min-width:0}
 .hm-car h2{font-size:clamp(2rem,3.6vw,3rem);line-height:1.1;font-weight:800;letter-spacing:-.025em}
-.hm-car #hm-info{margin-top:1rem;font-size:1.0625rem;line-height:1.65;min-height:6.7em;color:#e6eef8}.hm-car #hm-info b{display:block;color:#fff;font-size:1.25rem}
+.hm-car .hm-info{margin-top:1rem;font-size:1.0625rem;line-height:1.65;min-height:6.7em;color:#e6eef8}.hm-car .hm-info b{display:block;color:#fff;font-size:1.25rem}
 .hm-parts{display:flex;flex-wrap:wrap;gap:.5rem}.hm-parts button{min-height:44px;padding:0 .95rem;border-radius:8px;background:#ffffff1f;font-weight:600;font-size:.95rem}
 .hm-parts button:hover{background:#ffffff38}.hm-parts button[aria-pressed=true]{background:#fff;color:#1b3f6b}
 .hm-car label{display:flex;align-items:center;gap:1rem;margin-top:1.25rem;min-height:44px;font-weight:600}.hm-car input{flex:1;max-width:14rem}
 .hm-stage{position:relative;height:clamp(420px,62vh,680px)}.hm-stage canvas{width:100%;height:100%;display:block;cursor:grab}
 .zh.hm-rest{max-width:80rem;padding-top:0}
-@media(max-width:900px){.hm-layers{grid-template-columns:1fr 1fr}.hm-layers button:nth-child(n){border-radius:0}.hm-car{grid-template-columns:minmax(0,1fr);padding:0 1.5rem}.hm-stage{order:-1;margin:0 -1.5rem;height:clamp(300px,82vw,460px)}.hm-cartext{padding:0 0 2.5rem}.hm-car #hm-info{min-height:5em}}
+@media(max-width:900px){.hm-layers{grid-template-columns:1fr 1fr}.hm-layers button:nth-child(n){border-radius:0}.hm-car{grid-template-columns:minmax(0,1fr);padding:0 1.5rem}.hm-stage{order:-1;margin:0 -1.5rem;height:clamp(300px,82vw,460px)}.hm-cartext{padding:0 0 2.5rem}.hm-car .hm-info{min-height:5em}}
 @media(max-width:700px){.hm-hero{height:clamp(620px,calc(100svh - 90px),820px)}.hm-title h1{font-size:2.75rem}.hm-title p{margin-top:.5rem}.hm-msg{bottom:3.9rem;left:1rem;right:1rem;text-align:center;font-size:.95rem}.hm-tools{left:1rem;right:1rem;bottom:.75rem;justify-content:center;flex-wrap:nowrap;gap:.35rem}.hm-tools button{padding:0 .6rem;font-size:.85rem;white-space:nowrap}.hm-layers{padding-inline:1rem}.hm-layers button{padding:.8rem .9rem}.hm-layers span{font-size:.875rem}}
 .hm-car[hidden]{display:none}
 .hm-car input{appearance:none;-webkit-appearance:none;height:44px;background:linear-gradient(#ffffff59,#ffffff59) center/100% 6px no-repeat;cursor:pointer}
@@ -186,3 +186,16 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zero-fig img{height:auto}.zp-body .katex-display{overflow-x:auto;overflow-y:hidden}.zp-body section{scroll-margin-top:var(--hextra-navbar-height,4rem)}
 /* 코드 속 한글: 굴림체 대신 본문 글꼴, 기울이지 않는다 */
 .zp-body pre,.zp-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Pretendard Variable",Pretendard,"Malgun Gothic",monospace}.zp-body pre span{font-style:normal!important}
+/* 서울대 정장과 ZERO 로고 */
+.hm-title h1{display:flex;align-items:center;gap:.24em}.hm-title h1 img{width:auto}.hm-title .hm-snu{height:1.02em;padding-right:.24em;border-right:1px solid #b3bdc9;box-sizing:content-box}.hm-title .hm-zero{height:.7em}
+.zn-snu{height:26px;width:auto;margin-right:.6rem;padding-right:.6rem;border-right:1px solid #c5ced8;box-sizing:content-box}
+.dark .hm-title h1 img,.dark .zn-snu{filter:brightness(0) invert(1)}
+/* 남색 종이 질감: 파란 배경은 모두 이것을 쓴다 */
+.zh-btn,.zn-quote,.hm-links .hm-main,.hm-tools button[aria-pressed=true],.hm-layers button[aria-pressed=true],.hm-car,.dark .hm-car,.ab .ab-join,.zp-up span a[aria-current]{background:#273657 url(/images/navy-paper.webp)}
+.hm-car .hm-info{min-height:8.6em;margin-bottom:.75rem}.hm-info a{display:block;width:fit-content;margin-top:.5rem;color:#fff;font-weight:650;text-decoration:underline;text-underline-offset:.25em}
+/* 글 속 3D 차: 정지 그림이 먼저 보이고, 준비되면 3D 로 바뀐다 */
+.zp-car{--o:#f26a1b;grid-template-columns:minmax(15rem,21rem) minmax(0,1fr);gap:1rem;padding:0 0 0 1.5rem;border-radius:12px;overflow:hidden;margin:1.5rem 0}.zp-car .hm-cartext{padding:1.5rem 0}
+.zp-car .hm-info{margin:0 0 1rem;font-size:1rem;min-height:5em}.zp-car .hm-stage{height:auto;aspect-ratio:3/2}.zp-car .hm-stage>*{position:absolute;inset:0;width:100%;height:100%;margin:0;max-width:none;object-fit:contain;transition:opacity .4s}
+.zp-car:not(.hm-loading) .hm-stage img,.zp-car.hm-loading canvas{opacity:0;pointer-events:none}.zp-car.hm-loading .hm-parts,.zp-car.hm-loading label{visibility:hidden}
+.zero-fig img[src*="/car-"]{background:#273657 url(/images/navy-paper.webp);border-radius:8px}
+@media(max-width:900px){.zp-car{grid-template-columns:minmax(0,1fr);padding:0 1.25rem;gap:0}.zp-car .hm-stage{margin:0 -1.25rem}}

@@ -7,7 +7,7 @@
     {{ partial "zh-track.svg" . }}
     <img class="hm-still" src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" loading="lazy" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
     <div class="hm-title">
-      <h1>SNU ZERO</h1>
+      <h1><img class="hm-snu" src="{{ "images/snu-emblem.svg" | relURL }}" alt="서울대학교" width="60" height="62"><span>SNU</span><img class="hm-zero" src="{{ "images/zero-wordmark.svg" | relURL }}" alt="ZERO" width="180" height="46"></h1>
       <p>서울대학교 기계공학부 소속<br>자율주행 동아리 ZERO</p>
       <p class="hm-links"><a class="hm-main" href="{{ (site.GetPage "/about").RelPermalink }}">동아리 소개</a><a href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/ZERO-SNU" target="_blank" rel="noopener">GitHub</a></p>
     </div>
@@ -26,11 +26,11 @@
       data-plan="{{ (site.GetPage (print $rr "lattice-planner")).RelPermalink }}" data-pp="{{ (site.GetPage (print $rr "pure-pursuit")).RelPermalink }}">경로 계획 글 읽기</a>
       <small>실제 대회장 Map 위에서 원리를 단순하게 옮긴 시연이다. 차와 장애물은 보기 쉽게 조금 키웠다.</small></p>
   </section>
-  <section class="hm-car hm-loading" id="hm-car">
+  <section class="hm-car hm-loading" id="hm-car" data-post="{{ "posts/build-" | relURL }}">
     <div class="hm-cartext">
       <h2>직접 만드는 차</h2>
-      <p id="hm-info">1/10 크기 차에 센서와 컴퓨터를 얹는다. 끌어서 돌리고, 부품을 눌러 본다.</p>
-      <div class="hm-parts" id="hm-parts"></div>
+      <p class="hm-info">1/10 크기 차에 센서와 컴퓨터를 얹는다. 끌어서 돌리고, 부품을 눌러 본다.</p>
+      <div class="hm-parts">{{ range split "라이다,컴퓨터,VESC,전원 보드,모터,배터리,조향 서보" "," }}<button aria-pressed="false">{{ . }}</button>{{ end }}</div>
       <label for="hm-ex">분해하기<input id="hm-ex" type="range" min="0" max="1" step=".01" value="0"></label>
     </div>
     <div class="hm-stage"><p>차를 조립하는 중이다.</p><canvas id="hm-model" role="img" aria-label="ZERO 레이싱카 3D 모델"></canvas></div>
