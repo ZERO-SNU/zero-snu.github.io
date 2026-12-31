@@ -41,3 +41,21 @@
 [Hugo](https://gohugo.io/installation/) extended 버전을 설치한 뒤 `hugo server`를 실행하면 http://localhost:1313/ 에서 볼 수 있습니다.
 
 테마: [Hextra](https://github.com/imfing/hextra) v0.13.1 (MIT, `themes/hextra`)
+
+## 글 틀과 칸 나누기
+
+모든 글은 `layouts/_partials/zp-post.html` 틀을 쓴다. 왼쪽 트랙과 목차는 `## 제목`에서 자동으로 만들어지고, 제목은 그 절을 읽는 동안 위에 붙어 있는다.
+
+본문은 구분선이 있는 칸으로 나눈다. `||`만 있는 줄이 칸을 가른다. 앞의 숫자는 칸 너비의 비율이고, 빼면 똑같이 나눈다. 휴대폰에서는 위아래로 쌓인다.
+
+```
+{{% cells "2fr 3fr" %}}
+**1단계. 카메라를 켠다**
+
+설명을 짧게 적는다.
+||
+명령, 그림, 코드
+{{% /cells %}}
+```
+
+동아리 소개의 내용은 `content/about.md`의 앞부분에서 고친다. 1년 일정 그림은 `tools/make_year.py`를 고쳐 다시 만든다.
