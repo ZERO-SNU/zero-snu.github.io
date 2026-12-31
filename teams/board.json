@@ -1,6 +1,6 @@
 {
- "commit": "",
- "updated": "2026-12-31T14:50:39.889Z",
+ "commit": "e1040e434ba8b110185d3c0ceeff0e1f00b5a986",
+ "updated": "2026-12-31T14:51:39.220Z",
  "teams": [
   {
    "team": "easy",
@@ -46,12 +46,12 @@
      "top": 2.499978201275233
     }
    ],
-   "at": "2026-12-31T14:50:39.889Z",
-   "key": "e782bfc587646a37",
+   "at": "2026-12-31T14:51:39.220Z",
+   "key": "8b46737510406b6a",
    "files": [
     "easy_drive/config/race.yaml",
-    "easy_drive/easy_drive/gap_node.py",
     "easy_drive/easy_drive/__init__.py",
+    "easy_drive/easy_drive/gap_node.py",
     "easy_drive/launch/race.launch.py",
     "easy_drive/package.xml",
     "easy_drive/resource/easy_drive",
@@ -92,13 +92,13 @@
      "top": 0.999999999769048
     }
    ],
-   "at": "2026-12-31T14:50:39.889Z",
-   "key": "7d9dd7aab0029a66",
+   "at": "2026-12-31T14:51:39.220Z",
+   "key": "8281809136f576ef",
    "files": [
     "my_drive/config/race.yaml",
     "my_drive/launch/race.launch.py",
-    "my_drive/my_drive/drive_node.py",
     "my_drive/my_drive/__init__.py",
+    "my_drive/my_drive/drive_node.py",
     "my_drive/package.xml",
     "my_drive/resource/my_drive",
     "my_drive/setup.cfg",
@@ -138,13 +138,13 @@
      "top": 0.999999999769048
     }
    ],
-   "at": "2026-12-31T14:50:39.889Z",
-   "key": "7d9dd7aab0029a66",
+   "at": "2026-12-31T14:51:39.220Z",
+   "key": "8281809136f576ef",
    "files": [
     "my_drive/config/race.yaml",
     "my_drive/launch/race.launch.py",
-    "my_drive/my_drive/drive_node.py",
     "my_drive/my_drive/__init__.py",
+    "my_drive/my_drive/drive_node.py",
     "my_drive/package.xml",
     "my_drive/resource/my_drive",
     "my_drive/setup.cfg",
@@ -184,13 +184,13 @@
      "top": 0.999999999769048
     }
    ],
-   "at": "2026-12-31T14:50:39.889Z",
-   "key": "7d9dd7aab0029a66",
+   "at": "2026-12-31T14:51:39.220Z",
+   "key": "8281809136f576ef",
    "files": [
     "my_drive/config/race.yaml",
     "my_drive/launch/race.launch.py",
-    "my_drive/my_drive/drive_node.py",
     "my_drive/my_drive/__init__.py",
+    "my_drive/my_drive/drive_node.py",
     "my_drive/package.xml",
     "my_drive/resource/my_drive",
     "my_drive/setup.cfg",
@@ -342,10 +342,153 @@
      ]
     }
    ]
+  },
+  {
+   "at": "2026-12-31T14:51:39.220Z",
+   "rank": {
+    "easy": 1,
+    "team1": 2,
+    "team2": 2,
+    "team3": 2
+   },
+   "new": [
+    {
+     "team": "easy",
+     "time": 78.74166666666669,
+     "runs": [
+      {
+       "state": "완주",
+       "laps": 3,
+       "time": 78.80000000000001,
+       "split": [
+        26.575,
+        26.125000000000004,
+        26.10000000000001
+       ],
+       "gap": 0.1388077735900879,
+       "top": 2.4999999933198254
+      },
+      {
+       "state": "완주",
+       "laps": 3,
+       "time": 78.22500000000001,
+       "split": [
+        26.075,
+        26.075,
+        26.07500000000001
+       ],
+       "gap": 0.15147441625595093,
+       "top": 2.499994963324491
+      },
+      {
+       "state": "완주",
+       "laps": 3,
+       "time": 79.20000000000002,
+       "split": [
+        26.65,
+        26.325000000000003,
+        26.225000000000016
+       ],
+       "gap": 0.12804101407527924,
+       "top": 2.499978201275233
+      }
+     ]
+    },
+    {
+     "team": "team1",
+     "time": null,
+     "runs": [
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      },
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      },
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      }
+     ]
+    },
+    {
+     "team": "team2",
+     "time": null,
+     "runs": [
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      },
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      },
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      }
+     ]
+    },
+    {
+     "team": "team3",
+     "time": null,
+     "runs": [
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      },
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      },
+      {
+       "state": "벽 충돌",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.0016923173097893596,
+       "top": 0.999999999769048
+      }
+     ]
+    }
+   ]
   }
  ],
  "cache": {
-  "e782bfc587646a37 0": {
+  "8b46737510406b6a 0": {
    "cars": [
     {
      "state": "완주",
@@ -362,7 +505,7 @@
     }
    ]
   },
-  "e782bfc587646a37 1": {
+  "8b46737510406b6a 1": {
    "cars": [
     {
      "state": "완주",
@@ -379,7 +522,7 @@
     }
    ]
   },
-  "e782bfc587646a37 2": {
+  "8b46737510406b6a 2": {
    "cars": [
     {
      "state": "완주",
@@ -396,7 +539,7 @@
     }
    ]
   },
-  "7d9dd7aab0029a66 0": {
+  "8281809136f576ef 0": {
    "cars": [
     {
      "state": "벽 충돌",
@@ -409,7 +552,7 @@
     }
    ]
   },
-  "7d9dd7aab0029a66 1": {
+  "8281809136f576ef 1": {
    "cars": [
     {
      "state": "벽 충돌",
@@ -422,7 +565,7 @@
     }
    ]
   },
-  "7d9dd7aab0029a66 2": {
+  "8281809136f576ef 2": {
    "cars": [
     {
      "state": "벽 충돌",
