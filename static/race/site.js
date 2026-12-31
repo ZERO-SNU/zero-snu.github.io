@@ -1,5 +1,5 @@
 // Race 페이지들이 함께 쓰는 것(로그인, 순위 자료, 팀 코드)과 Home, Drive, Garage, Ranking 화면
-import { map } from './view.js'; import { rank } from './engine.js';
+import { map, edges, beams } from './view.js'; import { rank } from './engine.js';
 export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
 export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
 export const get = async (u, k = 'json', o) => { const r = await fetch(u, o); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
@@ -42,11 +42,11 @@ const more = r => r.split?.length ? [r.split.map(t => t.toFixed(1)).join(' / ') 
 const cell = r => el('td', '', '', el('b', r.state === '완주' ? '성공' : '실패'), el('small', r.state === '완주' ? sec(r.time) : `${r.state} (${r.laps} / 3)`), ...more(r).map(s => el('small', s)));
 
 const PAGE = {
-  // 예제 코드 fast 가 '장애물 많음'에서 실제로 달린 한 바퀴를 되풀이한다. lap: 0.1초마다 [x, y, 방향, LiDAR 거리들]
+  // 예제 코드 fast 가 '장애물 많음'에서 실제로 달린 한 바퀴를 되풀이한다. lap: 0.1초마다 [x, y, 방향]
   async home(app) {
-    const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도를 도는 차'); app.append(c); const [raw, lap] = await Promise.all([get(HERE + 'maps/venue.json'), get(HERE + 'maps/lap.json')]), v = map(c, raw, { road: '#0a101e', edge: '#dbe8f8', car: '#8ab8f0', line: '#fff', fan: 'rgba(138,184,240,.22)' }); v.boxes(raw.rounds[2]); const at = p => ({ pose: p.slice(0, 3), scan: p[3] });
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show(at(lap[0])); const N = lap.length, t0 = performance.now();
-    const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))], scan: p[3].map((d, j) => d + f * (q[3][j] - d)) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도를 도는 차'); app.append(c); const [raw, lap] = await Promise.all([get(HERE + 'maps/venue.json'), get(HERE + 'maps/lap.json')]), v = map(c, raw, { road: '#0a101e', edge: '#dbe8f8', car: '#8ab8f0', line: '#fff', fan: '#8ab8f0' }); v.boxes(raw.rounds[2]); const S = edges(raw, raw.rounds[2]); 
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show({ pose: lap[0], scan: beams(S, lap[0]) }); const N = lap.length, t0 = performance.now();
+    const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; const pose = [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))]; v.show({ pose, scan: beams(S, pose) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   },
   async drive(app) {
     const p = page(app, 'Drive', `GitHub 의 teams/${me} 에 올린 코드를 세 맵에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', '주행 시작', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), key = el('div', '', 'rk'), li = COND.map(n => el('li', '', '', el('button', n), el('span', '-'), el('small'))), runs = [], got = [];
