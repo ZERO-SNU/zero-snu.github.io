@@ -6,3 +6,5 @@ cascade: {type: docs}
 ---
 
 {{< tree >}}
+
+부원 시뮬레이터 대회는 [ZERO Race]({{< relref "/race" >}})에서 바로 달려 볼 수 있다.
