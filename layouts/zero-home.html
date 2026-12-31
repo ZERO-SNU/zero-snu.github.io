@@ -2,15 +2,18 @@
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
 {{- $rr := "/projects/rr29/" -}}
 <main id="content" class="hm">
-  <section class="hm-hero hm-loading" id="hm-hero" aria-label="장애물을 놓아 보는 자율주행 시연">
-    <canvas id="hm-track" role="img" aria-label="실제 대회장 맵 위를 달리는 레이싱카. 장애물을 놓으면 경로를 바꿔 피해 간다."></canvas>
-    {{ partial "zh-track.svg" . }}
-    <img class="hm-still" src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" loading="lazy" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
+  <section class="hm-top" aria-label="SNU ZERO">
     <div class="hm-title">
       <h1><img class="hm-snu" src="{{ "images/snu-emblem.svg" | relURL }}" alt="서울대학교" width="60" height="62"><img class="hm-zero" src="{{ "images/zero-wordmark.svg" | relURL }}" alt="ZERO" width="180" height="46"></h1>
       <p class="hm-say">서울대학교 자율주행 동아리</p>
       <p class="hm-links"><a class="hm-main" href="{{ (site.GetPage "/about").RelPermalink }}">동아리 소개</a><a href="https://www.instagram.com/snu.zero/" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/ZERO-SNU" target="_blank" rel="noopener">GitHub</a></p>
     </div>
+    <a class="hm-down" href="#hm-hero" aria-label="아래로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></a>
+  </section>
+  <section class="hm-hero hm-loading" id="hm-hero" aria-label="장애물을 놓아 보는 자율주행 시연">
+    <canvas id="hm-track" role="img" aria-label="실제 대회장 맵 위를 달리는 레이싱카. 장애물을 놓으면 경로를 바꿔 피해 간다."></canvas>
+    {{ partial "zh-track.svg" . }}
+    <img class="hm-still" src="{{ "assets/img/posts/rr29-overview/ov-hero.png" | relURL }}" loading="lazy" alt="LiDAR로 위치를 찾고 장애물을 피해 가는 경로">
     <p class="hm-msg" id="hm-msg" role="status">트랙을 불러오는 중이다.</p>
     <div class="hm-tools">
       <button id="hm-cam" aria-pressed="false">차 따라가기</button><button id="hm-add">장애물 놓기</button><button id="hm-clear">모두 치우기</button><button id="hm-play">멈추기</button>

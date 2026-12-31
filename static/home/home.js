@@ -92,15 +92,15 @@ async function track() {
   const fit = () => {
     W = canvas.clientWidth; H = canvas.clientHeight; re.setSize(W, H, false); cam.aspect = W / H; tall = W / H < 1;
     const az = tall ? PI / 2 : -.1, el = tall ? 1.12 : .86, dir = new T.Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el));
-    const ti = hero.querySelector('.hm-title'), top = min(tall ? .52 : .62, 1 - 2 * (ti.offsetTop + ti.offsetHeight + 14) / H);      // 트랙은 제목과 버튼 아래에 놓는다
+    const top = tall ? .94 : .9;
     const box = tall ? [-.95, .95, -.7, top] : [-.93, .93, -.74, top], c = new T.PerspectiveCamera(26, W / H, .05, 200), v = new T.Vector3(); let lo = 5, hi = 120, b;
     for (let i = 0; i < 24; i++) { const d = (lo + hi) / 2; c.position.copy(dir).multiplyScalar(d); c.lookAt(0, 0, 0); c.updateMatrixWorld(); c.updateProjectionMatrix(); b = [9, -9, 9, -9]; for (const p of pts) { v.copy(p).project(c); b = [min(b[0], v.x), max(b[1], v.x), min(b[2], v.y), max(b[3], v.y)]; } b[1] - b[0] < box[1] - box[0] && b[3] - b[2] < box[3] - box[2] ? hi = d : lo = d; }
-    over = { p: dir.multiplyScalar(hi), sx: (box[0] + box[1] - b[0] - b[1]) / 2, sy: (tall ? (box[2] + box[3]) / 2 : box[2] + (b[3] - b[2]) / 2) - (b[2] + b[3]) / 2 };
+    over = { p: dir.multiplyScalar(hi), sx: (box[0] + box[1] - b[0] - b[1]) / 2, sy: (box[2] + box[3] - b[2] - b[3]) / 2 };
   };
   new ResizeObserver(fit).observe(canvas); fit();
   let intro = calm ? 0 : 2.4, mix = calm ? 0 : 1, mx = 0, my = 0; const chaseP = new T.Vector3(), chaseL = new T.Vector3(); let ready = false;
   const view = dt => {
-    intro -= dt; hero.classList.toggle('hm-intro', mix > .35 && !chase); const to = chase || intro > 0 ? 1 : 0;                // 처음에는 차를 가까이 보여 주고 전체로 빠진다
+    intro -= dt; const to = chase || intro > 0 ? 1 : 0;                // 처음에는 차를 가까이 보여 주고 전체로 빠진다
     mix = calm ? to : max(0, min(1, mix + Math.sign(to - mix) * dt / 1.6)); if (abs(mix - to) < .012) mix = to;
     const back = 2.5, tp = V(car.x - cos(car.h) * back, car.y - sin(car.h) * back, 1.25), tl = V(car.x + cos(car.h) * 1.3, car.y + sin(car.h) * 1.3, .1), k = ready ? min(1, dt * 4) : 1; ready = true;
     chaseP.lerp(tp, k); chaseL.lerp(tl, min(1, k * 1.6));
@@ -129,7 +129,7 @@ async function track() {
   canvas.onpointercancel = () => { down = drag = null; }; canvas.onpointerleave = () => { ghost.visible = false; mx = my = 0; };
 
   // 버튼
-  $('hm-cam').onclick = e => { chase = !chase; hero.classList.toggle('hm-chase', chase); e.currentTarget.setAttribute('aria-pressed', chase); e.currentTarget.textContent = chase ? '전체 보기' : '차 따라가기'; };
+  $('hm-cam').onclick = e => { chase = !chase; e.currentTarget.setAttribute('aria-pressed', chase); e.currentTarget.textContent = chase ? '전체 보기' : '차 따라가기'; };
   $('hm-add').onclick = () => { for (let k = 0; k < 40; k++) if (put(...beside(car.i + 30 + k * 4, (Math.random() - .5) * .7), true)) { obs.at(-1).t = calm ? 1 : 0; return say('차 앞에 장애물을 놓았다.'); } say('놓을 자리가 없다. 장애물을 치워 본다.', true); };
   $('hm-clear').onclick = () => { [...obs].forEach(drop); say('트랙이 비었다.'); };
   const label = () => $('hm-play').textContent = play ? '멈추기' : '달리기'; $('hm-play').onclick = () => { play = !play; label(); }; label();
