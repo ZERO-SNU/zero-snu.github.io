@@ -178,7 +178,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-body pre,.zp-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Pretendard Variable",Pretendard,"Malgun Gothic",monospace}.zp-body pre span{font-style:normal!important}
 /* 서울대 정장과 ZERO 로고 */
 .hm-title h1{display:flex;align-items:center;gap:.24em}.hm-title h1 img{width:auto}.hm-title .hm-snu{height:1.02em;padding-right:.24em;border-right:1px solid #b3bdc9;box-sizing:content-box}.hm-title .hm-zero{height:.7em}
-.zn-snu{height:26px;width:auto;margin-right:.6rem;padding-right:.6rem;border-right:1px solid #c5ced8;box-sizing:content-box}
+.zn-zero{height:21px;width:auto}.zn-snu{height:30px;width:auto;margin-right:.7rem;padding-right:.7rem;border-right:1px solid #c5ced8;box-sizing:content-box}
 .dark .hm-title .hm-snu,.dark .zn-snu{filter:brightness(0) invert(1)}
 /* 남색 종이 질감: 파란 배경은 모두 이것을 쓴다 */
 .zn-quote,.hm-layers button[aria-pressed=true],.hm-car,.dark .hm-car,.ab .ab-join,.zp-up span a[aria-current]{background:#141d34 url(/images/navy-night.webp)}
@@ -251,3 +251,16 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 @media(max-width:700px){.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{padding:0 1rem;font-size:1rem}.hm .hm-title .hm-links a+a::before{margin:0 1rem 0 -1rem}}
 /* 첫 화면의 아래 화살표를 누르면 부드럽게 내려간다 */
 @media(prefers-reduced-motion:no-preference){html:has(.hm-top){scroll-behavior:smooth}}
+/* 보기를 바꾸는 버튼도 첫 화면의 링크처럼 상자 없이 글자와 얇은 세로선만. 줄이 바뀌면 줄 맨 앞의 선은 clip-path 로 가린다 */
+.dark .hm :is(.hm-tools,.hm-parts),.dark .hm-parts{gap:.1rem 0;clip-path:inset(0 0 0 2px)}
+.dark .hm-parts{margin-left:-1rem}.dark .hm .hm-tools{margin-right:-1rem}
+.dark :is(.hm-tools,.hm-parts) button,.dark :is(.hm-tools,.hm-parts) button:hover{position:relative;min-height:42px;padding:0 1rem;border:0;border-radius:0;background:none;color:#fff;font-size:1rem;font-weight:600;white-space:nowrap}
+.dark :is(.hm-tools,.hm-parts) button::before{content:"";position:absolute;left:0;top:calc(50% - .5em);width:1px;height:1em;background:#6b7c99}
+.dark .hm-tools button{text-shadow:0 0 6px #0d1426,0 0 2px #0d1426}
+.dark :is(.hm-tools,.hm-parts) button:hover,.dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{color:#8ab8f0}
+.dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:.4em}
+.dark :is(.hm-tools,.hm-parts) button:focus-visible{outline-offset:-4px}
+.dark .ab .ab-btn,.dark .ab .ab-btn:hover{min-height:44px;padding:0;border:0;background:none;color:#fff;font-weight:600}.dark .ab .ab-btn:hover{color:#8ab8f0}
+.dark .zp-up span a,.dark .zp-up span a[aria-current]{border:0;background:none}.dark .zp-up span a[aria-current]{color:#8ab8f0!important;font-weight:800;text-decoration:underline 2px;text-underline-offset:.4em}
+@media(max-width:700px){.dark .hm .hm-tools{margin-right:0}.dark .hm-tools button,.dark .hm-tools button:hover{padding:0 .7rem;font-size:.875rem}}
+.dark .hm-tools button:first-child::before{content:none}
