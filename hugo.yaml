@@ -26,6 +26,7 @@ menu:
     - {name: Build, pageRef: /build, weight: 2}
     - {name: Lab, pageRef: /lab, weight: 3}
     - {name: News, pageRef: /news, weight: 4}
+    - {name: Race, pageRef: /race, weight: 5}
     - {name: Search, weight: 7, params: {type: search}}
     - {name: GitHub, weight: 8, url: "https://github.com/ZERO-SNU/zero-snu.github.io", params: {icon: github}}
 params:
