@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
 <main id="content" class="zh">
-  <h1 class="zn-title">{{ .Title }}</h1>
+  <h1>{{ .Title }}</h1>
   <p class="zh-lead">{{ .Description }}</p>
   {{ $years := dict }}
   {{ range hugo.Data.news }}{{ $years = merge $years (dict (substr .date 0 4) true) }}{{ end }}
