@@ -1,0 +1,36 @@
+name: "Race 채점"
+on:
+  push:
+    branches: [main]
+    paths: ['teams/**', 'static/race/**', 'tools/grade.mjs']
+  workflow_dispatch:
+concurrency: {group: race-grade}
+permissions: {contents: read}
+jobs:
+  grade:            # 팀 코드를 돌리는 곳. 저장소에 쓸 권한이 없다.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm i --silent --no-save --prefix tools pyodide@0.29.5
+      - run: node tools/grade.mjs teams teams/board.json
+      - uses: actions/upload-artifact@v4
+        with: {name: board, path: teams/board.json}
+  publish:          # 순위표만 저장한다. 이 커밋은 채점과 배포를 다시 부르지 않는다.
+    needs: grade
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: {name: board, path: teams}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teams/board.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Race 순위표 갱신"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 3; done; exit 1

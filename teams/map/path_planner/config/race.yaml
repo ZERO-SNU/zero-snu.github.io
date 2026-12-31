@@ -1,0 +1,11 @@
+path_planner:
+  ros__parameters:
+    max_speed: 4.0
+    grip: 2.8
+    brake: 2.0
+
+path_tracker:
+  ros__parameters:
+    ahead: 0.9
+    ahead_speed: 0.18
+    stop: 0.6

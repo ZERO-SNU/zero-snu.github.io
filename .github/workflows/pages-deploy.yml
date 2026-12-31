@@ -2,7 +2,7 @@ name: "Build and Deploy"
 on:
   push:
     branches: [main]
-    paths-ignore: [README.md, LICENSE]
+    paths-ignore: [README.md, LICENSE, 'teams/**']
   workflow_dispatch:
 permissions:
   contents: read

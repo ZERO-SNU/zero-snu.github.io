@@ -1,0 +1,5 @@
+gap_node:
+  ros__parameters:
+    max_speed: 2.5
+    corner_speed: 1.6
+    look: 2.5
