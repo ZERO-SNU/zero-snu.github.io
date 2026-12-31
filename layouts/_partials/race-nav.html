@@ -1,0 +1,7 @@
+{{- $home := site.GetPage "/race" -}}
+<link rel="stylesheet" href="{{ "race/race.css" | relURL }}">
+<nav class="rn" aria-label="Race 메뉴"><div>
+  <a href="{{ $home.RelPermalink }}"{{ if eq . $home }} aria-current="page"{{ end }}>Home</a>
+  {{- range $home.RegularPages.ByWeight }}<a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end -}}
+  <span id="who" data-login="{{ (site.GetPage "/race/query").RelPermalink }}"></span></div></nav>
+<script type="module" src="{{ "race/site.js" | relURL }}"></script>

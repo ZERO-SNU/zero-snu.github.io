@@ -1,36 +1,19 @@
 {{ define "main" }}
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
-<style>
-@font-face{font-family:"Ubuntu Mono";src:url(https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono@5/files/ubuntu-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
-.zr{width:100%;color:#fff;line-height:1.5;
-*{min-width:0}[hidden]{display:none!important}
-button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid #f26a1b;outline-offset:1px}
-.top{display:flex;align-items:center;justify-content:space-between;background:#000;padding:0 1rem;min-height:34px;font-size:.9rem;font-weight:600}.top h1{font-size:1rem;font-weight:750}.top a{margin-left:1.25rem;display:inline-flex;align-items:center;min-height:34px}.top a:hover{text-decoration:underline}
-.desk{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:14px;height:calc(100svh - 98px);min-height:640px}
-.win{display:flex;flex-direction:column;border-radius:12px 12px 6px 6px;overflow:hidden;background:#303030;box-shadow:0 12px 34px #0009,0 0 0 1px #0006}
-.win>header{display:flex;align-items:center;gap:.5rem;background:#2b2b2b;min-height:40px;padding:0 .6rem;font-size:.9rem;font-weight:650}.win>header h2{flex:1;text-align:center;font-size:.9rem;font-weight:700}
-#term{grid-row:1/3;position:relative;background:#300a24}#term.over{outline:4px solid #f26a1b}
-#tabs{flex:1;display:flex;gap:4px;overflow-x:auto;align-self:end}.tab{flex:0 1 19rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.35rem .8rem;min-height:34px;border-radius:8px 8px 0 0;color:#cfcfcf;font-size:.875rem}.tab[aria-selected=true]{background:#300a24;color:#fff}#plus,#stop{min-width:34px;min-height:34px;border-radius:8px;flex:none}#plus:hover{background:#444}#stop{background:#c01c28;padding:0 .8rem;font-size:.875rem}
-#scroll{flex:1;overflow:auto;padding:.6rem .8rem;font:16px/1.4 "Ubuntu Mono",Consolas,"Pretendard Variable",Pretendard,"Malgun Gothic",monospace;scrollbar-color:#7a5a70 transparent}
-.out>div{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;min-height:1.4em}.ps b{color:#8ae234}.ps i,.dir{color:#739fcf;font-style:normal;font-weight:700}
-.info{color:#8ae234}.warn{color:#fce94f}.bad,.error,.fatal{color:#ff7b72}.debug,.dim{color:#b5a3b0}.cmd{color:#fff;background:#5e2750;border-radius:4px;padding:0 .5em;min-height:28px;margin:1px 0;text-align:left}.cmd:hover{background:#7a3a69}
-#line{display:flex;white-space:pre}#in{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;padding:0;caret-color:#fff}
-#nano{position:absolute;inset:40px 0 0;display:flex;flex-direction:column;background:#300a24;font:15px/1.45 "Ubuntu Mono",Consolas,"Pretendard Variable",Pretendard,"Malgun Gothic",monospace}#nano p{background:#eeeeec;color:#2e3436;padding:.1rem .8rem;display:flex;gap:1rem;justify-content:space-between}#text{flex:1;resize:none;background:none;color:#fff;border:0;outline:0;padding:.6rem .8rem;font:inherit;white-space:pre;tab-size:4}#nano footer{display:flex;gap:.5rem;padding:.4rem .8rem;align-items:center}#nano footer button{background:#5e2750;border-radius:4px;padding:0 .7rem;min-height:32px}
-#map{flex:1;width:100%;min-height:0;display:block}#hud{display:flex;flex-wrap:wrap;gap:.1rem 1.25rem;padding:.45rem .8rem;background:#242424;font-size:.95rem;font-variant-numeric:tabular-nums;min-height:38px}#hud span{white-space:pre}#hud span::before{content:"";display:inline-block;width:.75em;height:.75em;background:var(--c);margin-right:.5em}#hud b{margin-left:auto}
-.tbl{flex:1;overflow:auto}table{width:100%;border-collapse:collapse;font-size:.975rem;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.45rem .7rem;border-bottom:1px solid #454545;white-space:nowrap}th{position:sticky;top:0;background:#303030;color:#c0c0c0;font-weight:600;font-size:.875rem}tbody tr:hover{background:#3b3b3b}td:first-child{font-weight:800;width:2.5rem}td button{font-weight:700;text-decoration:underline;text-underline-offset:.2em;min-height:32px}td small{display:block;white-space:normal;color:#ffb38a;font-size:.8125rem;max-width:22rem}
-.rule{padding:.5rem .8rem;background:#242424;font-size:.875rem;color:#d0d0d0}
-}
-@media(max-width:900px){.zr .desk{display:flex;flex-direction:column;height:auto;min-height:0;padding:8px;gap:10px}.zr #term{height:62svh;order:1}.zr #map{height:44vw;flex:none}.zr .win:has(#rows){order:2}.zr #clock{display:none}.zr #in{font-size:16px}}
-.hextra-footer{display:none}
-</style>
-<main id="content" class="zr">
-<div class="top"><h1>ZERO Race</h1><span id="clock"></span><span><a href="{{ (site.GetPage "/race/guide").RelPermalink }}">지시서</a><a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams" target="_blank" rel="noopener">코드 올리기</a></span></div>
-<div class="desk">
-<section class="win" id="term" aria-label="터미널"><header><div id="tabs" role="tablist"><button id="plus" aria-label="새 탭">+</button></div><button id="stop" hidden>멈추기</button></header>
-<div id="scroll"><form id="line" autocomplete="off"><span id="ps"></span><input id="in" aria-label="명령" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></div>
-<div id="nano" hidden><p><span>GNU nano</span><b id="nname"></b><span id="nmsg"></span></p><textarea id="text" spellcheck="false" aria-label="파일 내용"></textarea><footer><button id="nsave">^S 저장</button><button id="nexit">^X 나가기</button></footer></div><input type="file" id="pick" webkitdirectory multiple hidden></section>
-<section class="win"><header><h2>RViz</h2></header><canvas id="map" role="img" aria-label="대회장 지도와 달리는 차의 위치"></canvas><div id="hud" role="status"></div></section>
-<section class="win"><header><h2>리더보드</h2></header><div class="tbl"><table><thead><tr><th>순위<th>팀<th>완주<th>평균 기록<th>빠른 바퀴<th>대결<th>제출</thead><tbody id="rows"></tbody></table></div><p class="rule">바닥 조건 3개로 세 바퀴씩 달린다. 완주한 횟수, 평균 기록 순서로 순위를 매긴다. 팀을 누르면 그 코드가 달린다.</p></section>
-</div></main>
-<script type="module" src="{{ "race/race.js" | relURL }}"></script>
+{{- $u := dict -}}{{- range slice "query" "mypage" "leaderboard" "terminal" "guide" -}}{{- $u = merge $u (dict . (site.GetPage (print "/race/" .)).RelPermalink) -}}{{- end }}
+<main id="content" class="zr p-{{ .Params.page | default "home" }}">
+{{ partial "race-nav.html" . }}
+{{ if .Params.page }}<div id="app" data-page="{{ .Params.page }}"><noscript>자바스크립트를 켜야 볼 수 있다.</noscript></div>
+{{ else }}<section class="home"><div>
+  <h1>ZERO Race</h1>
+  <p class="lead">팀마다 ROS 2 코드를 만들어 대회장 시뮬레이터에서 겨룬다.</p>
+  <p class="go"><a class="btn" href="{{ $u.query }}">시작하기</a><a href="{{ $u.guide }}">지시서</a><a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples" target="_blank" rel="noopener">예제 코드</a></p></div>
+  <div id="app" data-page="home"></div>
+  <ol class="steps">
+    <li><a href="{{ $u.guide }}"><b>지시서</b><span>무엇을 만드는지 읽는다</span></a></li>
+    <li><a href="{{ $u.terminal }}"><b>Terminal</b><span>고치고, 빌드하고, 달린다</span></a></li>
+    <li><a href="{{ $u.query }}"><b>Query</b><span>올린 코드를 대회 조건으로 달린다</span></a></li>
+    <li><a href="{{ $u.leaderboard }}"><b>Leaderboard</b><span>순위가 바뀐 흐름을 본다</span></a></li>
+  </ol></section>{{ end }}
+</main>
 {{ end }}

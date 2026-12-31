@@ -1,0 +1,14 @@
+// 대회장 지도 위에 차를 그린다. Home, Query, Terminal 의 RViz 가 함께 쓴다.
+export function map(canvas, raw, { road = '#d5d5d5', edge = '#000', car = '#f26a1b' } = {}) {
+  const g = canvas.getContext('2d'), P = raw.walls.flat(), xs = P.map(p => p[0]), ys = P.map(p => p[1]), a = Math.min(...xs) - .5, top = Math.max(...ys) + .5, w = Math.max(...xs) + .5 - a, h = top - Math.min(...ys) + .5; let M, trail = [], now = null;
+  const rect = (x, y, r, l, k, c) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = c; g.fillRect(-l, -k, 2 * l, 2 * k); g.restore(); };
+  function draw() {
+    if (!M) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(...M); g.fillStyle = road; g.strokeStyle = edge; g.lineWidth = .08; g.beginPath(); for (const W of raw.walls) { W.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); } g.fill('evenodd'); g.stroke();
+    const [s, , , e] = raw.line; rect(...s, Math.atan2(e[1] - s[1], e[0] - s[0]), .05, .5, '#fff'); if (!now) return;
+    const [x, y, r] = now.pose, n = now.scan?.length; g.fillStyle = '#e01b24'; now.scan?.forEach((d, i) => { if (d >= 10) return; const q = r + (2 * i / (n - 1) - 1) * .75 * Math.PI; g.fillRect(x + .106 * Math.cos(r) + d * Math.cos(q) - .04, y + .106 * Math.sin(r) + d * Math.sin(q) - .04, .08, .08); });
+    g.strokeStyle = car; g.lineWidth = .06; g.beginPath(); trail.forEach(p => g.lineTo(p[0], p[1])); g.stroke(); rect(x, y, r, .25, .155, car); rect(x + .15 * Math.cos(r), y + .15 * Math.sin(r), r, .04, .13, '#fff');
+  }
+  const size = () => { const s = getComputedStyle(canvas), W = canvas.clientWidth - parseFloat(s.paddingLeft) * 2, H = canvas.clientHeight - parseFloat(s.paddingTop) * 2, k = devicePixelRatio || 1; if (W < 20 || H < 20) return; const z = Math.min(W / w, H / h); canvas.width = W * k; canvas.height = H * k; M = [z * k, 0, 0, -z * k, ((W - w * z) / 2 - a * z) * k, ((H - h * z) / 2 + top * z) * k]; draw(); };
+  new ResizeObserver(size).observe(canvas); size();
+  return { clear() { trail = []; now = null; draw(); }, show(c) { now = c; trail.push(c.pose); if (trail.length > 90) trail.shift(); draw(); } };
+}

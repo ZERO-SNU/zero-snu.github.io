@@ -1,13 +1,9 @@
-# ZERO Race
+# ZERO Race 팀 코드
 
-ZERO 부원 시뮬레이터 대회의 코드를 모으는 곳이다. 순위와 주행은 **https://zero-snu.github.io/race/** 에서 본다.
+[대회 페이지](https://zero-snu.github.io/race/) · [지시서](https://zero-snu.github.io/race/guide/)
 
-만드는 법, 토픽, 채점 규칙은 **[지시서](https://zero-snu.github.io/race/guide/)** 에 있다.
+1. 우리 팀 폴더(`team1`, `team2`, `team3`)로 들어간다.
+2. **Add file → Upload files** 를 누르고 `my_drive` 폴더를 끌어다 놓은 뒤 **Commit changes** 를 누른다. `git push` 도 된다.
+3. 몇 분 뒤 [Leaderboard](https://zero-snu.github.io/race/leaderboard/) 가 바뀐다.
 
-## 코드 올리기
-
-1. 패키지를 우리 팀 이름 폴더(영어와 숫자, 예: `team1`)에 담는다.
-2. [코드 올리는 화면](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams)에 그 폴더를 끌어다 놓고 **Commit changes** 를 누른다.
-3. 몇 분 뒤 대회 페이지의 리더보드가 바뀐다.
-
-우리 팀 폴더만 고친다. 올린 코드는 누구나 볼 수 있다. `board.json` 은 채점 프로그램이 쓰는 파일이다.
+우리 팀 폴더만 고친다. `easy` 는 비교용 기본 코드이고, `board.json` 은 채점 프로그램이 쓴다.

@@ -1,0 +1,83 @@
+// Race 페이지들이 함께 쓰는 것(로그인, 순위 자료, 팀 코드)과 Home, Query, My Page, Leaderboard 화면
+import { map } from './view.js';
+export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
+export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
+export const get = async (u, k = 'json') => { const r = await fetch(u); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
+export const COND = ['조건 1', '조건 2', '조건 3'], sec = t => t ? t.toFixed(2) + '초' : '-', label = t => t === 'easy' ? '기본 코드' : t, COLOR = { team1: '#3987e5', team2: '#d95926', team3: '#199e70', easy: '#c98500' };
+const when = s => new Date(s).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+export const board = () => get(LOCAL ? RAW + 'teams/board.json' : `${RAW}main/teams/board.json`);
+// 팀이 마지막으로 올린 코드. GitHub 에 바로 묻고, 답이 없으면 순위표에 적힌 버전을 쓴다.
+export async function code(team) {
+  let at = '', files; const top = `teams/${team}/`;
+  try { if (LOCAL) throw 0; const A = `https://api.github.com/repos/${REPO}/`, c = await get(A + 'commits/main'), t = await get(`${A}git/trees/${c.commit.tree.sha}?recursive=1`); at = c.sha + '/'; files = t.tree.filter(f => f.type === 'blob' && f.path.startsWith(top) && /\.(py|yaml|yml|xml|csv|json|cfg|txt)$|\/resource\//.test(f.path)).map(f => f.path.slice(top.length)); }
+  catch { const b = await board(), t = b.teams.find(q => q.team === team); if (!t) throw Error('아직 올린 코드가 없다.'); at = LOCAL ? '' : b.commit + '/'; files = t.files; }
+  if (!files.length) throw Error('아직 올린 코드가 없다.'); return Object.fromEntries(await Promise.all(files.map(async f => [f, await get(RAW + at + top + f.split('/').map(encodeURIComponent).join('/'), 'text')])));
+}
+// 로그인은 화면을 우리 팀 것으로 맞추는 용도다. 저장소가 공개라서 코드를 숨기지는 못한다.
+const KEY = 'zero-race-team', PASS = { team1: '86bf7a45f5ec2e5b', team2: 'b0a7e2e73b63e23c', team3: 'd9b4fc612069ae55' };
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('zero-race ' + s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+export const me = PASS[localStorage[KEY]] ? localStorage[KEY] : null;
+{
+  const w = document.getElementById('who'), bar = w.parentNode, on = bar.querySelector('[aria-current]'); if (on) bar.scrollLeft = on.offsetLeft - 60; if (me) { const b = el('button', '로그아웃'); b.onclick = () => { localStorage.removeItem(KEY); location.reload(); }; w.append(el('span', me), b); } else { const a = el('a', '로그인'); a.href = w.dataset.login; w.append(a); }
+}
+function login(app) {
+  const f = el('form', '', 'login card'), id = el('input'), pw = el('input'), msg = el('p'); id.autocomplete = 'username'; id.autocapitalize = 'off'; pw.type = 'password'; pw.autocomplete = 'current-password'; id.required = pw.required = true; msg.setAttribute('role', 'alert');
+  f.append(el('h1', '팀 로그인'), el('label', '팀 이름', '', id), el('label', '비밀번호', '', pw), el('button', '로그인', 'btn'), msg); app.append(f); id.focus();
+  f.onsubmit = async e => { e.preventDefault(); const t = id.value.trim().toLowerCase(); if (Object.hasOwn(PASS, t) && await hash(t + ' ' + pw.value) === PASS[t]) { localStorage[KEY] = t; location.reload(); } else { msg.textContent = '팀 이름이나 비밀번호가 다르다.'; pw.value = ''; pw.focus(); } };
+}
+const page = (app, title, text, ...right) => { const p = el('div', '', 'pg'), h = el('header', '', '', el('div', '', '', el('h1', title), el('p', text)), ...right); p.append(h); app.append(p); return p; };
+const table = (head, rows) => el('div', '', 'card scroll', el('table', '', '', el('thead', '', '', el('tr', '', '', ...head.map(h => el('th', h)))), el('tbody', '', '', ...rows)));
+const cell = r => el('td', '', '', el('b', r.state === '완주' ? '성공' : '실패'), el('small', r.state === '완주' ? sec(r.time) : r.state), el('small', `${r.laps} / 3 바퀴`));
+
+const PAGE = {
+  async home(app) { const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도'); app.append(c); map(c, await get(HERE + 'maps/venue.json'), { road: '#1d2945', edge: '#a5cbf5' }); },
+  async query(app) {
+    const p = page(app, 'Query', `${me} 폴더에 올라온 코드를 세 조건에서 달린다.`), c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-')));
+    p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right)), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat))); const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw); let w;
+    const boot = () => { w = new Worker(HERE + 'worker.js', { type: 'module' }); w.postMessage({ type: 'warm' }); }; boot();
+    const one = (files, cond) => new Promise(done => {
+      let last = '', guard; const live = s => { clearTimeout(guard); guard = setTimeout(() => { w.terminate(); boot(); done({ state: '코드가 답하지 않는다', laps: 0 }); }, s * 1000); }; live(90); v.clear();
+      w.onmessage = ({ data: d }) => {
+        if (d.type === 'log') for (const [, s, k] of d.lines) { if (k === 'bad') last = s; } if (d.type === 'start' || d.type === 'state') live(10);
+        if (d.type === 'state') { const q = d.cars[0]; v.show(q); left.textContent = `${COND[cond]}   ${Math.min(3, q.laps.length + 1)} / 3 바퀴   ${q.v.toFixed(1)} m/s`; right.textContent = d.t.toFixed(1) + '초'; }
+        if (d.type === 'fail') { clearTimeout(guard); done({ state: '실행 실패', laps: 0, error: d.text }); } if (d.type === 'end') { clearTimeout(guard); const q = d.result.cars[0]; done({ ...q, error: q.state === '코드 오류' ? last : '' }); }
+      }; w.onerror = () => { clearTimeout(guard); boot(); done({ state: '실행 실패', laps: 0, error: '인터넷 연결을 확인한다.' }); }; w.postMessage({ type: 'run', raw, teams: [{ team: me, files, cmd: { kind: 'auto', args: {} } }], rate: 4, cond });
+    });
+    go.onclick = async () => {
+      go.disabled = true; go.textContent = '달리는 중'; err.textContent = ''; li.forEach(q => q.lastChild.textContent = '-'); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
+      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; q.lastChild.textContent = '달리는 중'; const r = await one(files, i); q.className = ''; q.lastChild.textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; if (r.error) { err.textContent = r.error; break; } } left.textContent = '끝났다'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
+      go.disabled = false; go.textContent = '다시 달리기';
+    };
+    stat.textContent = '순위는 GitHub 에 코드를 올리면 자동으로 다시 매겨진다.';
+    if (!LOCAL) get(`https://api.github.com/repos/${REPO}/actions/workflows/race-grade.yml/runs?per_page=1`).then(({ workflow_runs: [r] }) => { if (r) stat.prepend(r.status === 'completed' ? `마지막 채점 ${when(r.updated_at)}${r.conclusion === 'success' ? '' : ' (실패)'}. ` : '지금 채점하고 있다. '); }).catch(() => { });
+  },
+  async mypage(app) {
+    const p = page(app, 'My Page', `${me} 이 올린 코드의 채점 결과. 위가 가장 최근이다.`), b = await board(), H = b.history.flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me] }))).reverse();
+    p.append(H.length ? table(['올린 때', ...COND, '평균', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), ...h.runs.map(cell), el('td', sec(h.time)), el('td', h.rank + '위')))) : el('p', '아직 채점한 코드가 없다.'));
+  },
+  async leaderboard(app) {
+    const b = await board(), G = el('button', 'Graph'), T = el('button', 'Table'), seg = el('div', '', 'seg', G, T), p = page(app, 'Leaderboard', '시간에 따른 순위', seg), chart = graph(b);
+    const tbl = table(['순위', '팀', '완주', '평균 기록', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team))), el('td', r.done + ' / 3'), el('td', r.time ? sec(r.time) : r.runs.find(q => q.state !== '완주').state), el('td', sec(r.best)), el('td', when(r.at)))));
+    const show = t => { chart.hidden = t; tbl.hidden = !t; G.setAttribute('aria-pressed', !t); T.setAttribute('aria-pressed', t); }; G.onclick = () => show(false); T.onclick = () => show(true); p.append(chart, tbl); show(false);
+  },
+  async terminal(app) { (await import('./desk.js')).default(app); },
+};
+function graph(b) {
+  const small = innerWidth < 700, W = small ? 520 : 1200, Ht = small ? 440 : 520, L = 46, R = small ? 92 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
+  const X = t => L + 14 + (t - t0) / (t1 - t0) * (W - L - R - 28), Y = r => top + 14 + (r - 1) / Math.max(1, n - 1) * (Ht - top - bot - 28), S = (t, a, x = '') => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); e.textContent = x; return e; };
+  const svg = S('svg', { viewBox: `0 0 ${W} ${Ht}`, role: 'img', 'aria-label': '팀별 순위의 변화. 같은 내용이 Table 에 있다.' }), box = el('div', '', 'card'), plot = el('div', '', 'plot', svg), tip = el('div', '', 'tip'); tip.hidden = true;
+  for (let r = 1; r <= n; r++) svg.append(S('line', { x1: L, x2: W - R, y1: Y(r), y2: Y(r), stroke: '#3d4d6e' }), S('text', { x: L - 14, y: Y(r) + 5, 'text-anchor': 'end' }, r));
+  const pts = [...H.map(h => ({ t: +new Date(h.at), rank: h.rank })), { t: t1, rank: H.at(-1).rank }], same = (q, id) => { const g = ids.filter(i => q.rank[i] === q.rank[id]); return g.indexOf(id) - (g.length - 1) / 2; };
+  const marks = pts.length > 3 ? [pts[0], pts[pts.length >> 1], pts.at(-1)] : [pts[0], pts.at(-1)]; marks.forEach((q, i) => svg.append(S('text', { x: X(q.t), y: Ht - 10, 'text-anchor': i ? i === marks.length - 1 ? 'end' : 'middle' : 'start' }, when(q.t))));
+  const cross = S('line', { y1: top, y2: Ht - bot, stroke: '#c9d6e8', visibility: 'hidden' }); svg.append(cross);
+  for (const id of ids) {      // 순위가 같은 팀의 선은 조금씩 벌려 그린다
+    const Q = pts.filter(q => q.rank[id]), y = q => Y(q.rank[id]) + same(q, id) * 7, c = COLOR[id] || '#c9d6e8', z = Q.at(-1);
+    svg.append(S('polyline', { points: Q.map(q => `${X(q.t)},${y(q)}`).join(' '), fill: 'none', stroke: c, 'stroke-width': id === me ? 4 : 2.5, 'stroke-linejoin': 'round' })); for (const q of Q.slice(0, -1)) if (H.find(h => +new Date(h.at) === q.t)?.new.some(k => k.team === id)) svg.append(S('circle', { cx: X(q.t), cy: y(q), r: 5, fill: c, stroke: '#1d2945', 'stroke-width': 2 }));
+    svg.append(S('text', { x: W - R + 2, y: Y(z.rank[id]) + same(z, id) * 20 + 5, class: 'nm' }, label(id)));
+  }
+  svg.onpointermove = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, q = pts.reduce((a, c) => Math.abs(X(c.t) - x) < Math.abs(X(a.t) - x) ? c : a); cross.setAttribute('x1', X(q.t)); cross.setAttribute('x2', X(q.t)); cross.setAttribute('visibility', 'visible'); tip.replaceChildren(el('time', when(q.t)), ...ids.filter(i => q.rank[i]).sort((i, j) => q.rank[i] - q.rank[j]).map(i => { const d = el('div'), k = el('i'); k.style.background = COLOR[i] || '#c9d6e8'; d.append(k, `${q.rank[i]}위  ${label(i)}`); return d; })); tip.hidden = false; const px = X(q.t) / W * r.width; tip.style.top = '2rem'; tip.style.left = (px > r.width / 2 ? px - tip.offsetWidth - 4 : px + 28) + 'px'; };
+  svg.onpointerleave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); }; plot.append(tip);
+  box.append(plot, el('div', '', 'key', ...ids.map(i => { const s = el('span'), k = el('i'); k.style.background = COLOR[i] || '#c9d6e8'; s.append(k, label(i)); return s; }))); return box;
+}
+const app = document.getElementById('app'), name = app?.dataset.page;
+if (app) { if (['query', 'mypage', 'terminal'].includes(name) && !me) login(app); else PAGE[name](app).catch(e => app.append(el('p', '불러오지 못했다. 잠시 뒤 새로고침한다.', 'pg'))); }

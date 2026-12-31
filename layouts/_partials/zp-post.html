@@ -1,7 +1,8 @@
 {{- /* 모든 글의 틀. layouts/docs/single.html 과 layouts/blog/single.html 이 함께 쓴다. */ -}}
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
 {{- $heads := slice -}}{{- range .Fragments.Headings }}{{ range .Headings }}{{ if .Title }}{{ $heads = $heads | append . }}{{ end }}{{ end }}{{ end -}}
-{{- $up := .Parent -}}{{- $series := where $up.RegularPages "Weight" "gt" 0 -}}
+{{- $up := .Parent -}}{{- $series := where $up.RegularPages "Weight" "gt" 0 -}}{{- if eq .Section "race" }}{{ $series = slice }}{{ end -}}
+{{ if eq .Section "race" }}<div class="rn-wrap">{{ partial "race-nav.html" . }}</div>{{ end }}
 <main id="content" class="zp">
   <header class="zp-head">
     <div class="zp-title">

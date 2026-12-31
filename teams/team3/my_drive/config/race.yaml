@@ -1,0 +1,6 @@
+drive_node:
+  ros__parameters:
+    max_speed: 1.5      # 직선에서의 속도 (m/s)
+    min_speed: 1.0      # 코너에서의 속도 (m/s)
+    margin: 0.3         # 장애물을 넓게 볼 거리 (m). 차의 절반 폭은 0.155
+    steer_gain: 0.7     # 목표 방향으로 꺾는 세기
