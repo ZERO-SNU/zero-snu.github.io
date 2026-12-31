@@ -23,6 +23,16 @@ flowchart LR
 
 ## 앞으로 올릴 글
 
-- Map에서 Raceline을 자동으로 만드는 파이프라인
-- 주행 기록(rosbag)으로 문제 원인을 찾는 진단 도구
-- 규칙 기반 Control 위에 얹은 강화학습(속도 residual PPO)
+{{% cells %}}
+**Raceline 파이프라인**
+
+Map에서 Raceline을 자동으로 만든다.
+||
+**진단 도구**
+
+주행 기록(rosbag)으로 문제 원인을 찾는다.
+||
+**강화학습**
+
+규칙 기반 Control 위에 얹은 속도 residual PPO
+{{% /cells %}}

@@ -8,9 +8,13 @@ weight: 3
 aliases: [/fmtc/univ-camp/]
 ---
 
-2027년 1월에 열릴 캠프. 끝난 뒤 다룬 내용을 정리해 올릴 예정이다.
+{{% cells %}}
+**일정**
 
-먼저 읽어 두면 좋은 글:
+2027년 1월에 열릴 캠프. 끝난 뒤 다룬 내용을 정리해 올릴 예정이다.
+||
+**먼저 읽어 두면 좋은 글**
 
 - [LiDAR와 SLAM]({{< relref "/projects/rr29/lidar-slam" >}}): Scan으로 Map 만들기
 - [Particle Filter]({{< relref "/projects/rr29/particle-filter" >}}): Map에서 위치 찾기
+{{% /cells %}}
