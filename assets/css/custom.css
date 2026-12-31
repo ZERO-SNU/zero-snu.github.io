@@ -211,3 +211,4 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark .hm-car,.dark .hm-race,.dark .ab .ab-join,.dark .zn-quote{background:#1d2945}.dark .hm-links .hm-main,.dark .zh-btn:not(.zh-ghost),.dark .zp-up span a[aria-current]{background:#fff;color:#1b3f6b!important}
 .dark .zp-body section>h2{background:#273657 url(/images/navy-paper.webp)}.dark .zp-map circle{fill:#1d2945}.dark .zp-map circle.on{fill:#f26a1b;stroke:#f26a1b}
 .dark .hextra-footer,.dark .hextra-nav-container-blur{background:#16203a!important}
+@media(max-width:767px){.dark .hextra-sidebar-container,.dark .hextra-sidebar-container *{background-color:transparent}.dark .hextra-sidebar-container{background:#273657 url(/images/navy-paper.webp)!important}}
