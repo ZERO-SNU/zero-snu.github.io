@@ -181,7 +181,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-foot{border-top:2px solid var(--ink)}
 @media(max-width:800px){.zp{padding-inline:1rem}.cells{grid-template-columns:minmax(0,1fr)}.cell{padding:1rem 0}.cell+.cell{border-left:0;border-top:1px solid var(--ln)}}
 /* 왼쪽 트랙: 읽은 만큼 차가 나아간다 */
-@media(min-width:1001px){.zp{display:grid;grid-template-columns:17rem minmax(0,1fr);column-gap:2.5rem}.zp-head{display:contents}.zp-title{grid-column:2;padding:1.75rem 0}.zp-toc{grid-column:1;grid-row:1/span 3;position:sticky;top:4rem;align-self:start;height:calc(100svh - 4rem);overflow:auto;padding:1.75rem 1.5rem 1rem 0;border-right:1px solid var(--ln)}.zp-body,.zp-foot{grid-column:2}}
+@media(min-width:1001px){.zp{display:grid;grid-template-columns:17rem minmax(0,1fr);column-gap:2.5rem}.zp-head{display:contents}.zp-title{grid-column:2;padding:1.75rem 0}.zp-toc{grid-column:1;grid-row:1/span 3;position:sticky;top:3.5rem;align-self:start;height:calc(100svh - 3.5rem);overflow:auto;padding:1.75rem 1.5rem 1rem 0;border-right:1px solid var(--ln)}.zp-body,.zp-foot{grid-column:2}}
 @media(max-width:1000px){.zp-head{padding-top:1.5rem}.zp-toc{padding:1rem 0}}
 @media(min-width:801px){.zp-body table{display:table;width:100%}}.zp-body .cell .katex-display{font-size:.95em}
 .zero-fig img{height:auto}.zp-body .katex-display{overflow-x:auto;overflow-y:hidden}.zp-body section{scroll-margin-top:var(--hextra-navbar-height,4rem)}
@@ -190,27 +190,27 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 /* 서울대 정장과 ZERO 로고 */
 .hm-title h1{display:flex;align-items:center;gap:.24em}.hm-title h1 img{width:auto}.hm-title .hm-snu{height:1.02em;padding-right:.24em;border-right:1px solid #b3bdc9;box-sizing:content-box}.hm-title .hm-zero{height:.7em}
 .zn-snu{height:26px;width:auto;margin-right:.6rem;padding-right:.6rem;border-right:1px solid #c5ced8;box-sizing:content-box}
-.dark .hm-title h1 img,.dark .zn-snu{filter:brightness(0) invert(1)}
+.dark .hm-title .hm-snu,.dark .zn-snu{filter:brightness(0) invert(1)}
 /* 남색 종이 질감: 파란 배경은 모두 이것을 쓴다 */
-.zh-btn,.zn-quote,.hm-links .hm-main,.hm-tools button[aria-pressed=true],.hm-layers button[aria-pressed=true],.hm-car,.dark .hm-car,.ab .ab-join,.zp-up span a[aria-current]{background:#273657 url(/images/navy-paper.webp)}
+.zh-btn,.zn-quote,.hm-links .hm-main,.hm-tools button[aria-pressed=true],.hm-layers button[aria-pressed=true],.hm-car,.dark .hm-car,.ab .ab-join,.zp-up span a[aria-current]{background:#141d34 url(/images/navy-night.webp)}
 .hm-car .hm-info{min-height:8.6em;margin-bottom:.75rem}.hm-info a{display:block;width:fit-content;margin-top:.5rem;color:#fff;font-weight:650;text-decoration:underline;text-underline-offset:.25em}
 /* 글 속 3D 차: 정지 그림이 먼저 보이고, 준비되면 3D 로 바뀐다 */
 .zp-car{--o:#f26a1b;grid-template-columns:minmax(15rem,21rem) minmax(0,1fr);gap:1rem;padding:0 0 0 1.5rem;border-radius:12px;overflow:hidden;margin:1.5rem 0}.zp-car .hm-cartext{padding:1.5rem 0}
 .zp-car .hm-info{margin:0 0 1rem;font-size:1rem;min-height:5em}.zp-car .hm-stage{height:auto;aspect-ratio:3/2}.zp-car .hm-stage>*{position:absolute;inset:0;width:100%;height:100%;margin:0;max-width:none;object-fit:contain;transition:opacity .4s}
 .zp-car:not(.hm-loading) .hm-stage img,.zp-car.hm-loading canvas{opacity:0;pointer-events:none}.zp-car.hm-loading .hm-parts,.zp-car.hm-loading label{visibility:hidden}
-.zero-fig img[src*="/car-"]{background:#273657 url(/images/navy-paper.webp);border-radius:8px}
+.zero-fig img[src*="/car-"]{background:#141d34 url(/images/navy-night.webp);border-radius:8px}
 @media(max-width:900px){.zp-car{grid-template-columns:minmax(0,1fr);padding:0 1.25rem;gap:0}.zp-car .hm-stage{margin:0 -1.25rem}}
 /* 홈: 대회로 가는 띠 */
-.hm-race{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;max-width:80rem;margin:2rem auto 0;padding:1.5rem;border-radius:8px;color:#fff;background:#273657 url(/images/navy-paper.webp)}.hm-race b{font-size:1.5rem;font-weight:850;letter-spacing:-.02em}.hm-race span{flex:1 1 18rem}.hm-race strong{background:#fff;color:#1b3f6b;border-radius:8px;min-height:44px;padding:0 1.25rem;display:inline-flex;align-items:center}.hm-race:hover strong{text-decoration:underline}.hm-race:focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
+.hm-race{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;max-width:80rem;margin:2rem auto 0;padding:1.5rem;border-radius:8px;color:#fff;background:#141d34 url(/images/navy-night.webp)}.hm-race b{font-size:1.5rem;font-weight:850;letter-spacing:-.02em}.hm-race span{flex:1 1 18rem}.hm-race strong{background:#fff;color:#1b3f6b;border-radius:8px;min-height:44px;padding:0 1.25rem;display:inline-flex;align-items:center}.hm-race:hover strong{text-decoration:underline}.hm-race:focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
 /* 홈페이지 전체 배경: 남색 종이 질감. 판은 그보다 어둡게 */
-.dark body{background:#273657 url(/images/navy-paper.webp);color:#eef2f8}
-.dark{--zl:#5a6b8c;--zm:#c9d6e8;--zs:#1d2945;--primary-lightness:74%}
-.dark :is(.hm,.ab,.zp){--ln:#5a6b8c;--ink:#fff;--sub:#c9d6e8;--b:#a5cbf5;--fl:#1d2945}.dark .hm{--g:#1d2945}.dark .hm-hero,.dark .hm-layers{background:none}
-.dark :is(.zh-eyebrow,.zh-post small,.zt-row b,.zn-card small){color:#a5cbf5}
+.dark body{background:#141d34 url(/images/navy-night.webp);color:#eef2f8}
+.dark{--zl:#475878;--zm:#c9d6e8;--zs:#1d2945;--primary-lightness:74%}
+.dark :is(.hm,.ab,.zp){--ln:#475878;--ink:#fff;--sub:#c9d6e8;--b:#8ab8f0;--fl:#1d2945}.dark .hm{--g:#1d2945}.dark .hm-hero,.dark .hm-layers{background:none}
+.dark :is(.zh-eyebrow,.zh-post small,.zt-row b,.zn-card small){color:#8ab8f0}
 .dark :is(.hm-tools,.hm-layers) button{background:#1d2945}.dark :is(.hm-tools,.hm-layers) button[aria-pressed=true]{background:#fff;color:#1b3f6b}.dark .hm-layers button[aria-pressed=true] :is(b,span){color:#1b3f6b}
 .dark .hm-car,.dark .hm-race,.dark .ab .ab-join,.dark .zn-quote{background:#1d2945}.dark .hm-links .hm-main,.dark .zh-btn:not(.zh-ghost),.dark .zp-up span a[aria-current]{background:#fff;color:#1b3f6b!important}
-.dark .zp-body section>h2{background:#273657 url(/images/navy-paper.webp)}.dark .zp-map circle{fill:#1d2945}.dark .zp-map circle.on{fill:#f26a1b;stroke:#f26a1b}
-.dark .hextra-footer,.dark .hextra-nav-container-blur{background:#16203a!important}
-@media(max-width:767px){.dark .hextra-sidebar-container,.dark .hextra-sidebar-container *{background-color:transparent}.dark .hextra-sidebar-container{background:#273657 url(/images/navy-paper.webp)!important}}
+.dark .zp-body section>h2{background:#141d34 url(/images/navy-night.webp)}.dark .zp-map circle{fill:#1d2945}.dark .zp-map circle.on{fill:#f26a1b;stroke:#f26a1b}
+.dark .hextra-footer,.dark .hextra-nav-container-blur{background:#0d1426!important}
+@media(max-width:767px){.dark .hextra-sidebar-container,.dark .hextra-sidebar-container *{background-color:transparent}.dark .hextra-sidebar-container{background:#141d34 url(/images/navy-night.webp)!important}}
 /* 코드 상자는 터미널처럼 검은 배경 */
 .dark .hextra-code-block pre{background:#0c0f14!important}.dark .hextra-code-block .filename,.dark .hextra-code-block>.hextra-code-filename{background:#1b2029!important;color:#fff}.dark .hextra-code-block :is(.c,.c1,.cm,.cs,.cp){color:#a3adbb!important}.dark .hextra-code-block :is(.nb,.k,.kn){color:#8cc4ff!important}
