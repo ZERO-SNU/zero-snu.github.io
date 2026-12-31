@@ -77,7 +77,7 @@ VXL 모델에는 Velineon 3500 모터가 달려 나온다. 모터를 따로 사�
 
 ## 3. 무엇이 무엇에 연결되는가
 
-{{< fig src="/assets/img/posts/build/wiring.png" alt="배터리, 전원 보드, Jetson, LiDAR, VESC, 모터, 서보의 연결" width="1200" >}}주황은 전기, 파랑은 신호가 가는 길이다.{{< /fig >}}
+{{< fig src="/assets/img/posts/build/wiring.png" alt="배터리, 전원 보드, Jetson, LiDAR, VESC, 모터, 서보의 연결" width="1200" >}}주황은 전기, 남색은 신호가 가는 길이다.{{< /fig >}}
 
 {{% cells %}}
 **명령이 가는 길**

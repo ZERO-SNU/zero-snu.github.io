@@ -401,7 +401,7 @@ $$
 {{% /cells %}}
 
 {{% cells "3fr 2fr" %}}
-{{< fig src="/assets/img/posts/rr29-particle-filter/pf-converge.png" alt="Particle이 모이는 과정" >}}Map 위에서 계산한 예시다. 보라색 화살표가 Particle, 주황색 차가 실제 위치다.{{< /fig >}}
+{{< fig src="/assets/img/posts/rr29-particle-filter/pf-converge.png" alt="Particle이 모이는 과정" >}}Map 위에서 계산한 예시다. 파란 화살표가 Particle, 주황색 차가 실제 위치다.{{< /fig >}}
 ||
 **반복하면 한곳으로 모인다**
 

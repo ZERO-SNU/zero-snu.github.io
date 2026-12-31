@@ -35,7 +35,7 @@ LiDAR와 작은 컴퓨터
 
 ## 1. 세 가지 질문
 
-{{< fig src="/assets/img/posts/rr29-overview/ov-three.png" alt="Perception, Planning, Control" >}}같은 순간을 세 단계로 나눠 본 모습. 파란 선은 LiDAR Beam, 보라색 점은 위치 후보, 주황색 선은 계획한 경로, 초록색 점은 Control Goal Point이다.{{< /fig >}}
+{{< fig src="/assets/img/posts/rr29-overview/ov-three.png" alt="Perception, Planning, Control" >}}같은 순간을 세 단계로 나눠 본 모습. 파란 선은 LiDAR Beam, 하늘색 점은 위치 후보, 주황색 선은 계획한 경로, 남색 점은 Control Goal Point이다.{{< /fig >}}
 
 | 단계 | 답해야 할 질문 | 입력 | 출력 |
 | --- | --- | --- | --- |
