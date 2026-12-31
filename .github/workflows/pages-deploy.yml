@@ -28,6 +28,8 @@ jobs:
         run: cd examples/skeleton && zip -qr ../../static/race/my_drive.zip my_drive
       - name: Build site
         run: hugo --gc --minify --panicOnWarning -b "${{ steps.pages.outputs.base_url }}/"
+      - name: Version the race files    # 브라우저가 저장해 둔 옛 파일과 새 파일이 섞이지 않게
+        run: sed -i -E "s#('(\./)?(maps/)?[a-z]+\.(js|py|json))'#\1?v=${GITHUB_SHA::8}'#g" public/race/*.js
       - name: Check internal links
         run: python3 tools/check_links.py public
       - uses: actions/upload-pages-artifact@v5

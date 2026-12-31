@@ -3,7 +3,7 @@ import { map } from './view.js';
 export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
 export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
 export const get = async (u, k = 'json') => { const r = await fetch(u); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
-export const COND = ['조건 1', '조건 2', '조건 3'], sec = t => t ? t.toFixed(2) + '초' : '-', label = t => t === 'easy' ? '기본 코드' : t, COLOR = { team1: '#3987e5', team2: '#d95926', team3: '#199e70', easy: '#c98500' };
+export const COND = ['장애물 없음', '장애물 적음', '장애물 많음'], sec = t => t ? t.toFixed(2) + '초' : '-', label = t => t === 'easy' ? '기본 코드' : t, COLOR = { team1: '#3987e5', team2: '#d95926', team3: '#199e70', easy: '#c98500' };
 const when = s => new Date(s).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 export const board = () => get(LOCAL ? RAW + 'teams/board.json' : `${RAW}main/teams/board.json`);
 // 팀이 마지막으로 올린 코드. GitHub 에 바로 묻고, 답이 없으면 순위표에 적힌 버전을 쓴다.
@@ -27,21 +27,23 @@ function login(app) {
 }
 const page = (app, title, text, ...right) => { const p = el('div', '', 'pg'), h = el('header', '', '', el('div', '', '', el('h1', title), el('p', text)), ...right); p.append(h); app.append(p); return p; };
 const table = (head, rows) => el('div', '', 'card scroll', el('table', '', '', el('thead', '', '', el('tr', '', '', ...head.map(h => el('th', h)))), el('tbody', '', '', ...rows)));
-const cell = r => el('td', '', '', el('b', r.state === '완주' ? '성공' : '실패'), el('small', r.state === '완주' ? sec(r.time) : r.state), el('small', `${r.laps} / 3 바퀴`));
+// 순위에는 쓰지 않는 참고 값: 바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도
+const more = r => r.split?.length ? [r.split.map(t => t.toFixed(1)).join(' / ') + '초', (r.state === '완주' ? `벽까지 ${Math.round(r.gap * 100)} cm, ` : '') + `최고 ${r.top.toFixed(1)} m/s`] : [];
+const cell = r => el('td', '', '', el('b', r.state === '완주' ? '성공' : '실패'), el('small', r.state === '완주' ? sec(r.time) : `${r.state} (${r.laps} / 3)`), ...more(r).map(s => el('small', s)));
 
 const PAGE = {
-  // 예제 코드 fast 가 시뮬레이터에서 달린 한 바퀴(0.1초 간격)를 되풀이한다.
+  // 예제 코드 fast 가 '장애물 많음'에서 실제로 달린 한 바퀴를 되풀이한다. lap: 0.1초마다 [x, y, 방향, LiDAR 거리들]
   async home(app) {
-    const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도를 도는 차'); app.append(c); const [raw, lap] = await Promise.all([get(HERE + 'maps/venue.json'), get(HERE + 'maps/lap.json')]), v = map(c, raw, { road: '#1a2540', edge: '#dbe8f8', car: '#a5cbf5', line: '#fff' });
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show({ pose: lap[0] }); const N = lap.length, t0 = performance.now();
-    const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))] }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도를 도는 차'); app.append(c); const [raw, lap] = await Promise.all([get(HERE + 'maps/venue.json'), get(HERE + 'maps/lap.json')]), v = map(c, raw, { road: '#0a101e', edge: '#dbe8f8', car: '#8ab8f0', line: '#fff', fan: 'rgba(138,184,240,.22)' }); v.boxes(raw.rounds[2]); const at = p => ({ pose: p.slice(0, 3), scan: p[3] });
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show(at(lap[0])); const N = lap.length, t0 = performance.now();
+    const tick = t => { const k = Math.max(0, t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))], scan: p[3].map((d, j) => d + f * (q[3][j] - d)) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   },
   async query(app) {
-    const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 조건에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-')));
+    const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 맵에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-'), el('small')));
     p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right)), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat), log)); log.hidden = true; const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw); let w;
     const boot = () => { w = new Worker(HERE + 'worker.js', { type: 'module' }); w.postMessage({ type: 'warm' }); }; boot();
     const one = (files, cond) => new Promise(done => {
-      let last = '', guard; const live = s => { clearTimeout(guard); guard = setTimeout(() => { w.terminate(); boot(); done({ state: '코드가 답하지 않는다', laps: 0 }); }, s * 1000); }; live(90); v.clear();
+      let last = '', guard; const live = s => { clearTimeout(guard); guard = setTimeout(() => { w.terminate(); boot(); done({ state: '코드가 답하지 않는다', laps: 0 }); }, s * 1000); }; live(90); v.clear(); v.boxes(raw.rounds[cond]);
       w.onmessage = ({ data: d }) => {
         if (d.type === 'log') for (const [, s, k] of d.lines) { if (k === 'bad') last = s; say(s, k); } if (d.type === 'start' || d.type === 'state') live(10);
         if (d.type === 'state') { const q = d.cars[0]; v.show(q); left.textContent = [COND[cond], `${Math.min(3, q.laps.length + 1)} / 3 바퀴`, `${q.v.toFixed(1)} m/s`].join(" · "); right.textContent = d.t.toFixed(1) + '초'; }
@@ -49,8 +51,8 @@ const PAGE = {
       }; w.onerror = () => { clearTimeout(guard); boot(); done({ state: '실행 실패', laps: 0, error: '인터넷 연결을 확인한다.' }); }; w.postMessage({ type: 'run', raw, teams: [{ team: me, files, cmd: { kind: 'auto', args: { log_level: 'debug' } } }], rate: 4, cond });
     });
     go.onclick = async () => {
-      go.disabled = true; go.textContent = '달리는 중'; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => q.lastChild.textContent = '-'); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
-      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.lastChild.textContent = '달리는 중'; const r = await one(files, i); q.className = ''; q.lastChild.textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; if (r.error) { err.textContent = r.error; break; } } left.textContent = '끝났다'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
+      go.disabled = true; go.textContent = '달리는 중'; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => { q.children[1].textContent = '-'; q.lastChild.textContent = ''; }); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
+      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; q.children[1].textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; q.lastChild.textContent = more(r).join('\n'); if (r.error) { err.textContent = r.error; break; } } left.textContent = '끝났다'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
       go.disabled = false; go.textContent = '다시 달리기';
     };
     stat.textContent = '순위는 GitHub 에 코드를 올리면 자동으로 다시 매겨진다.';
@@ -70,7 +72,7 @@ function graph(b) {
   const small = innerWidth < 700, W = small ? 520 : 1200, Ht = small ? 440 : 520, L = 46, R = small ? 92 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
   const X = t => L + 14 + (t - t0) / (t1 - t0) * (W - L - R - 28), Y = r => top + 14 + (r - 1) / Math.max(1, n - 1) * (Ht - top - bot - 28), S = (t, a, x = '') => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); e.textContent = x; return e; };
   const svg = S('svg', { viewBox: `0 0 ${W} ${Ht}`, role: 'img', 'aria-label': '팀별 순위의 변화. 같은 내용이 Table 에 있다.' }), box = el('div', '', 'card'), plot = el('div', '', 'plot', svg), tip = el('div', '', 'tip'); tip.hidden = true;
-  for (let r = 1; r <= n; r++) svg.append(S('line', { x1: L, x2: W - R, y1: Y(r), y2: Y(r), stroke: '#3d4d6e' }), S('text', { x: L - 14, y: Y(r) + 5, 'text-anchor': 'end' }, r));
+  for (let r = 1; r <= n; r++) svg.append(S('line', { x1: L, x2: W - R, y1: Y(r), y2: Y(r), stroke: '#33425f' }), S('text', { x: L - 14, y: Y(r) + 5, 'text-anchor': 'end' }, r));
   const pts = [...H.map(h => ({ t: +new Date(h.at), rank: h.rank })), { t: t1, rank: H.at(-1).rank }], same = (q, id) => { const g = ids.filter(i => q.rank[i] === q.rank[id]); return g.indexOf(id) - (g.length - 1) / 2; };
   const marks = pts.length > 3 ? [pts[0], pts[pts.length >> 1], pts.at(-1)] : [pts[0], pts.at(-1)]; marks.forEach((q, i) => svg.append(S('text', { x: X(q.t), y: Ht - 10, 'text-anchor': i ? i === marks.length - 1 ? 'end' : 'middle' : 'start' }, when(q.t))));
   const cross = S('line', { y1: top, y2: Ht - bot, stroke: '#c9d6e8', visibility: 'hidden' }); svg.append(cross);

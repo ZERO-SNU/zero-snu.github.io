@@ -9,7 +9,9 @@ images: [/assets/img/posts/race/screen.webp]
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 ---
 
-**목표**: 차가 대회장을 스스로 세 바퀴 도는 코드를 만든다. 벽에 닿지 않고 빨리 돌수록 순위가 높다.
+**목표**: 차가 대회장을 스스로 세 바퀴 도는 코드를 만든다. 벽과 장애물에 닿지 않고 빨리 돌수록 순위가 높다.
+
+**[자세한 지시서 내려받기 (PDF, 5쪽)](/race/zero_race_guide.pdf)**: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
 
 **준비물**: 브라우저, GitHub 계정, 팀 이름과 비밀번호(운영진이 알려 준다). 설치할 것은 없다.
 
@@ -37,7 +39,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 | 3 | `steer` | 그쪽으로 핸들을 꺾는다 |
 | 4 | `speed` | 많이 꺾을수록 천천히 간다 |
 
-힌트대로 채우면 느리지만 세 바퀴를 돈다. 최고 속도 같은 숫자는 `config/race.yaml`에 있다.
+힌트대로 채우면 느리지만 장애물이 적은 맵까지 완주한다. 장애물이 많은 맵은 방법을 더 다듬어야 한다. 최고 속도 같은 숫자는 `config/race.yaml`에 있다.
 
 막히면 완성된 [예제 코드](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples)를 참고한다. `fast`는 앞이 빈 만큼 빨리 가고, `map`은 지도에서 길을 만들어 [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}})로 따라간다.
 
@@ -79,6 +81,8 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 ## 5. 순위
 
-바닥의 미끄러움이 다른 세 조건에서 세 바퀴씩 달린다. **완주한 횟수가 많은 팀**이 위이고, 같으면 **평균 기록이 빠른 팀**이 위다. 벽에 닿거나 3분이 지나면 그 조건은 실패다.
+{{< fig src="/assets/img/posts/race/maps.webp" alt="맵 세 개. 장애물 없음, 상자 3개, 상자 7개" width="1200" >}}트랙은 같고 상자만 다르다. 상자는 LiDAR에만 보인다.{{< /fig >}}
+
+같은 코드로 세 맵을 세 바퀴씩 달린다. **완주한 맵이 많은 팀**이 위이고, 같으면 **평균 기록이 빠른 팀**이 위다. 벽이나 상자에 닿거나 3분이 지나면 그 맵은 실패다.
 
 채점은 코드를 올리면 자동으로 되고, 몇 분 뒤 [My Page]({{< relref "/race/mypage" >}})와 [Leaderboard]({{< relref "/race/leaderboard" >}})에 나온다.

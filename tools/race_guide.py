@@ -1,0 +1,124 @@
+"""자세한 지시서 PDF 를 만든다: python tools/race_guide.py  ->  static/race/zero_race_guide.pdf
+글은 이 파일의 BODY 에 있다. 나눔스퀘어 네오와 Edge(또는 EDGE 환경 변수의 크롬)가 필요하다."""
+import json, math, os, pathlib, re, subprocess, tempfile
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+V = json.loads((ROOT / 'static/race/maps/venue.json').read_text())
+UNTIL = re.search(r'until: "(.*?)"', (ROOT / 'content/race/_index.md').read_text(encoding='utf8'))[1]
+SITE = 'https://zero-snu.github.io/race/'
+
+X = [p[0] for w in V['walls'] for p in w]; Y = [p[1] for w in V['walls'] for p in w]
+def track(boxes):
+    a, b, w, h = min(X) - .2, -max(Y) - .2, max(X) - min(X) + .4, max(Y) - min(Y) + .4
+    d = ' '.join('M' + 'L'.join(f'{x:.2f} {-y:.2f}' for x, y in W) + 'Z' for W in V['walls'])
+    (x0, y0), (x1, y1) = V['line'][0], V['line'][3]; t = math.degrees(math.atan2(-(y1 - y0), x1 - x0))
+    sq = ''.join(f'<rect x="-.18" y="-.18" width=".36" height=".36" fill="#d9534f" transform="translate({x} {-y}) rotate({-math.degrees(r):.1f})"/>' for x, y, r in boxes)
+    return f'<svg viewBox="{a:.2f} {b:.2f} {w:.2f} {h:.2f}"><path d="{d}" fill="#e6edf7" fill-rule="evenodd" stroke="#1b2b4d" stroke-width=".09"/><rect x="-.06" y="-.5" width=".12" height="1" fill="#1d5fc4" transform="translate({x0} {-y0}) rotate({t:.1f})"/>{sq}</svg>'
+MAPS = ''.join(f'<figure>{track(b)}<figcaption><b>맵 {i + 1}. {n}</b>상자 {len(b)}개</figcaption></figure>' for i, (n, b) in enumerate(zip(('장애물 없음', '장애물 적음', '장애물 많음'), V['rounds'])))
+
+FLOW = '''<svg viewBox="0 0 720 150" class="wide"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1b2b4d"/></marker></defs>
+<g fill="#e6edf7" stroke="#1b2b4d" stroke-width="1.5"><rect x="1" y="35" width="170" height="80" rx="6"/><rect x="549" y="35" width="170" height="80" rx="6"/></g><rect x="265" y="20" width="190" height="110" rx="6" fill="#1d5fc4"/>
+<g stroke="#1b2b4d" stroke-width="2" marker-end="url(#a)"><path d="M173 75H262"/><path d="M457 75H546"/></g>
+<g text-anchor="middle" font-size="16"><text x="86" y="70" font-weight="800">시뮬레이터</text><text x="86" y="94" font-size="13">LiDAR가 거리를 잰다</text><g fill="#fff"><text x="360" y="68" font-weight="800">drive_node</text><text x="360" y="92" font-size="13">우리가 만드는 노드</text></g><text x="634" y="70" font-weight="800">시뮬레이터</text><text x="634" y="94" font-size="13">차가 움직인다</text><text x="217" y="64" font-size="14" font-weight="700">/scan</text><text x="501" y="64" font-size="14" font-weight="700">/drive</text></g></svg>'''
+PIPE = '''<svg viewBox="0 0 720 78" class="wide"><g stroke="#1b2b4d" stroke-width="2" marker-end="url(#a)"><path d="M116 32H147"/><path d="M266 32H297"/><path d="M416 32H447"/><path d="M566 32H597"/></g>''' + ''.join(f'<rect x="{x}" y="8" width="115" height="48" rx="6" fill="{c}" stroke="#1b2b4d"/><text x="{x + 57}" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="{t}">{n}</text><text x="{x + 57}" y="73" text-anchor="middle" font-size="12">{d}</text>' for x, n, d, c, t in ((1, 'look', '완성', '#e6edf7', '#111'), (151, 'avoid', 'TODO 1', '#1d5fc4', '#fff'), (301, 'choose', 'TODO 2', '#1d5fc4', '#fff'), (451, 'steer', 'TODO 3', '#1d5fc4', '#fff'), (601, 'speed', 'TODO 4', '#1d5fc4', '#fff'))) + '</svg>'
+AVOID = '''<svg viewBox="0 0 330 190"><path d="M60 95L262 38A210 210 0 0 1 262 152Z" fill="#fbe3e2"/><g stroke="#1b2b4d" stroke-dasharray="5 4" fill="none"><path d="M60 95L262 38"/><path d="M60 95L262 152"/><circle cx="235" cy="95" r="49"/></g><path d="M60 95H222M235 95V46" stroke="#1b2b4d" stroke-width="1.6"/><rect x="224" y="84" width="22" height="22" fill="#d9534f"/><rect x="14" y="83" width="46" height="24" rx="4" fill="#1d5fc4"/><path d="M118 95A58 58 0 0 0 116 79" stroke="#1b2b4d" fill="none" stroke-width="1.6"/><g font-size="14" font-weight="700"><text x="140" y="112">dist[i]</text><text x="240" y="66">margin</text><text x="123" y="87">w</text></g></svg>'''
+PP = '''<svg viewBox="0 0 330 190"><path d="M50 165C50 95 105 52 215 42" fill="none" stroke="#1d5fc4" stroke-width="3"/><path d="M50 165L215 42" stroke="#1b2b4d" stroke-dasharray="5 4"/><path d="M50 150V30" stroke="#1b2b4d" stroke-dasharray="2 4"/><rect x="38" y="142" width="24" height="46" rx="4" fill="#1d5fc4"/><circle cx="215" cy="42" r="6" fill="#d9534f"/><path d="M50 105A60 60 0 0 1 98 129" fill="none" stroke="#1b2b4d" stroke-width="1.6"/><g font-size="14" font-weight="700"><text x="72" y="94">α</text><text x="146" y="114">L_d (목표점까지)</text><text x="226" y="40">목표점</text></g></svg>'''
+
+BODY = f'''
+<h1>ZERO Race 지시서</h1><p class="sub">장애물을 피해 세 바퀴를 도는 자율주행 코드</p>
+
+<h2>1. 소개</h2>
+<p>ZERO Race는 부원끼리 겨루는 시뮬레이터 대회다. 팀마다 차를 모는 코드를 하나 만들고, 그 코드가 대회장 맵 세 개를 <b>벽과 상자에 닿지 않고 세 바퀴씩</b> 돌면 된다. 필요한 것은 브라우저와 GitHub 계정, 운영진이 알려 주는 팀 이름과 비밀번호뿐이다. ROS 2를 설치하지 않아도 된다.</p>
+<p>여기서 쓰는 코드는 실제 차에서 쓰는 ROS 2 Python 노드와 같은 모양이다. 시뮬레이터의 차도 실제 1/10 차(car1)를 달리게 하고 잰 값으로 움직인다. 그래서 바퀴가 미끄러지고, 핸들과 속도가 명령보다 조금 늦게 따라온다.</p>
+
+<h2>2. 맵</h2>
+<p>같은 트랙에 상자만 다르게 놓는다. 한 바퀴는 약 42 m이고 길의 폭은 대부분 1.7~2.3 m다. 파란 줄이 출발선이며 차는 시계 반대 방향으로 돈다. 상자는 한 변이 30 cm이고, 상자의 한쪽 옆은 늘 1.1 m 넘게 비어 있다.</p>
+<div class="maps">{MAPS}</div>
+<p>세 맵을 <b>같은 코드</b>로 달린다. 상자는 LiDAR에만 보이고 <code>/map</code>으로 받는 지도에는 없다.</p>
+
+<h2>3. 코드의 구조</h2>
+<h3>3.1 노드와 토픽</h3>
+<p>ROS 2에서는 프로그램 하나를 <b>노드</b>, 노드끼리 주고받는 통로를 <b>토픽</b>이라고 부른다. 우리 노드는 <code>/scan</code>으로 거리를 받고 <code>/drive</code>로 속도와 핸들 각도를 보낸다. 이 일을 1초에 40번 되풀이한다.</p>
+{FLOW}
+<table><tr><th>토픽</th><th>자료형</th><th>내용</th></tr>
+<tr><td><code>/scan</code></td><td>LaserScan</td><td>앞쪽 270도를 1081개로 나눠 잰 거리(m). 오른쪽에서 왼쪽 순서이고 최대 10 m</td></tr>
+<tr><td><code>/drive</code></td><td>AckermannDriveStamped</td><td>보내는 명령. <code>speed</code>는 0~6 m/s, <code>steering_angle</code>은 ±0.33 rad(약 19도)이며 왼쪽이 +</td></tr>
+<tr><td><code>/car_state/odom</code></td><td>Odometry</td><td>지도에서 차의 위치와 방향, 속도. 위치에는 몇 cm의 오차가 있다</td></tr>
+<tr><td><code>/map</code></td><td>OccupancyGrid</td><td>5 cm 칸으로 나눈 지도. 0은 빈 곳, 100은 벽</td></tr></table>
+<p>처음에는 <code>/scan</code>과 <code>/drive</code>만 쓰면 된다. 명령이 0.3초 동안 오지 않으면 차가 선다.</p>
+<h3>3.2 폴더</h3>
+<p><a href="{SITE}my_drive.zip">스켈레톤 코드(my_drive.zip)</a>를 받아 압축을 풀면 아래와 같다. 보통 앞의 두 파일만 고친다.</p>
+<table><tr><th>파일</th><th>하는 일</th></tr>
+<tr><td><code>my_drive/drive_node.py</code></td><td><b>TODO 네 곳이 있는 노드.</b> 우리가 채운다</td></tr>
+<tr><td><code>config/race.yaml</code></td><td><b>최고 속도 같은 숫자.</b> 코드를 고치지 않고 바꾼다</td></tr>
+<tr><td><code>launch/race.launch.py</code></td><td>어떤 노드를 켤지 적는다. 노드를 새로 만들면 여기에 더한다</td></tr>
+<tr><td><code>setup.py</code>, <code>package.xml</code></td><td>ROS 2 패키지의 이름과 실행할 노드의 목록</td></tr></table>
+
+<h2>4. 코드 채우기 (TODO)</h2>
+<p><code>drive_node.py</code>의 <code>on_scan</code>이 거리를 받을 때마다 아래 함수를 차례로 부른다. <code>look</code>은 완성되어 있고 나머지 넷을 채운다.</p>
+{PIPE}
+<h3>4.1 avoid: 장애물을 차 폭만큼 넓게 보기</h3>
+<div class="two"><div><p>LiDAR가 잰 거리에는 차의 폭이 들어 있지 않다. 그대로 쓰면 모서리를 스칠 때 옆구리가 닿는다. 그래서 물체마다 <code>margin</code>만큼 넓게 가려 둔다. 거리가 <code>dist[i]</code>인 물체가 가리는 각도는 다음과 같다.</p><p class="eq">w = arcsin( margin / dist[i] )</p><p>i번째에서 양옆으로 w도 안에 있는 칸은 <code>dist[i]</code>보다 멀 수 없다. 한 칸이 1도다.</p></div>{AVOID}</div>
+<ul><li><code>margin</code>은 차의 절반 폭 0.155 m보다 커야 한다. 0.3 정도에서 시작한다.</li><li><code>margin</code>이 <code>dist[i]</code>보다 크면 arcsin을 계산할 수 없다. 나눈 값이 1을 넘지 않게 한다.</li><li><code>np.minimum</code>을 쓰면 한 구간을 한 번에 줄일 수 있다.</li></ul>
+<h3>4.2 choose: 갈 방향 고르기</h3>
+<p>가장 멀리 열린 쪽을 찾는다. 가장 먼 거리의 90%보다 먼 칸을 열린 칸으로 보고, 열린 칸이 가장 길게 이어진 구간의 가운데를 목표로 삼는다. 3 m보다 먼 거리를 모두 3 m로 보면 방향이 덜 흔들린다.</p>
+<p>상자가 많은 맵에서는 이 방법만으로 부족할 수 있다. 좌우로 자주 바뀌면 방금 가던 방향과 가까운 쪽에 점수를 더 주고, 급하게 꺾이면 정면에 가까운 쪽에 점수를 더 준다.</p>
+<h3>4.3 steer: 핸들 각도 정하기</h3>
+<div class="two"><div><p>목표 방향에 <code>steer_gain</code>을 곱하는 것으로 시작한다. 그다음에는 Pure Pursuit를 써 본다. 목표점을 지나는 원을 그리고 그 원을 따라가는 핸들 각도를 구하는 방법이다.</p><p class="eq">δ = arctan( 2 L sin α / L<sub>d</sub> )</p><p>L은 앞바퀴와 뒷바퀴 사이의 거리 0.324 m, α는 목표 방향, L<sub>d</sub>는 목표점까지의 거리다. L<sub>d</sub>가 짧으면 바짝 따라가지만 흔들리고, 길면 부드럽지만 코너를 가로지른다.</p></div>{PP}</div>
+<h3>4.4 speed: 속도 정하기</h3>
+<p>많이 꺾을 때는 <code>min_speed</code>, 거의 곧을 때는 <code>max_speed</code>로 시작한다. 더 빨리 달리려면 두 가지를 넘지 않게 정한다.</p>
+<table><tr><th>한계</th><th>식</th><th>이 차의 값</th></tr>
+<tr><td>멈출 수 있는 속도</td><td class="eq">v = √( 2 · a · 앞의 빈 거리 )</td><td>감속 a는 최대 약 2.2 m/s². 가속보다 훨씬 약하다</td></tr>
+<tr><td>코너에서 미끄러지지 않는 속도</td><td class="eq">v = √( a<sub>y</sub> · L / |tan δ| )</td><td>옆으로 버티는 힘 a<sub>y</sub>은 최대 약 5 m/s². 3 정도로 시작한다</td></tr></table>
+<p>핸들은 명령을 보내고 약 0.1초 뒤에 움직인다. 3 m/s면 그동안 30 cm를 간다. 한계에 딱 맞추지 말고 남겨 둔다.</p>
+
+<h2>5. 올리고 달리기</h2>
+<h3>5.1 올리기</h3>
+<p>GitHub 저장소의 우리 팀 폴더(<code>teams/team1</code>, <code>team2</code>, <code>team3</code>)에 <code>my_drive</code> 폴더를 올린다. <code>team1</code> 자리에 우리 팀 이름을 쓴다.</p>
+<pre>git clone https://github.com/ZERO-SNU/zero-snu.github.io
+cd zero-snu.github.io
+# 고친 my_drive 를 teams/team1 에 덮어쓴다
+git add teams/team1
+git commit -m "team1: 코너 속도 수정"
+git pull --rebase
+git push</pre>
+<p>git이 처음이면 GitHub의 팀 폴더 화면에서 <b>Add file → Upload files</b>를 누르고 폴더를 끌어다 놓은 뒤 <b>Commit changes</b>를 누른다.</p>
+<h3>5.2 Query</h3>
+<p><a href="{SITE}query/">Query 페이지</a>에 로그인하고 <b>Query 실행</b>을 누르면 방금 올린 코드가 맵 세 개를 차례로 달린다. 붉은 점은 LiDAR가 본 곳이다. 아래 검은 칸에는 코드가 남긴 로그와 오류가 나온다. 값을 보고 싶으면 노드에 한 줄을 더한다.</p>
+<pre>self.get_logger().info(f'목표 {{target:.2f}}, 속도 {{speed:.1f}}')</pre>
+
+<h2>6. 채점</h2>
+<p>코드를 올리면 자동으로 채점되고 몇 분 뒤 Leaderboard와 My Page에 나온다. 순위는 다음 순서로 정한다.</p>
+<ol><li><b>완주한 맵의 수</b>가 많은 팀이 위다.</li><li>같으면 <b>완주한 맵의 평균 기록</b>이 빠른 팀이 위다.</li><li>완주한 맵이 없으면 멀리 간 팀이 위다.</li></ol>
+<p>예를 들어 세 맵을 모두 60초에 돈 팀은 두 맵을 40초에 돈 팀보다 위다. 벽이나 상자에 닿거나, 한 맵에서 3분이 지나거나, 코드가 멈추면 그 맵은 실패다. My Page의 바퀴별 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다.</p>
+<p>순위는 마지막에 올린 코드로 정한다. 더 느려졌다면 전의 코드를 다시 올린다.</p>
+
+<h2>7. 더 해 보기</h2>
+<p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵을 완주한다.</p>
+<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 길을 옆으로 옮긴다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
+<p>노드를 둘로 나누려면 <code>setup.py</code>의 <code>console_scripts</code>와 <code>launch/race.launch.py</code>에 새 노드를 더한다.</p>
+
+<h2 class="warn">8. 주의</h2>
+<ul><li>Python 노드만 된다. <code>numpy</code>, <code>scipy</code>, <code>cv2</code>를 쓸 수 있고 C++ 노드, 스레드, 서비스는 쓸 수 없다.</li>
+<li>팀 폴더에 <code>race.launch.py</code>는 하나만 둔다.</li><li>우리 팀 폴더만 고친다. 저장소가 공개라서 누구나 코드를 볼 수 있다. 개인정보나 비밀번호를 넣지 않는다.</li></ul>
+<table><tr><th>로그에 나온 말</th><th>고치는 법</th></tr>
+<tr><td><code>must be of type 'float'</code></td><td>보내는 값을 <code>float(...)</code>로 감싼다</td></tr>
+<tr><td><code>No executable ... found</code></td><td>새로 만든 노드를 <code>setup.py</code>에 적는다</td></tr>
+<tr><td>코드가 답하지 않는다</td><td>끝나지 않는 반복문을 찾는다</td></tr>
+<tr><td>벽 충돌이 코너에서만 난다</td><td><code>min_speed</code>를 낮추거나 더 일찍 줄인다</td></tr>
+<tr><td>장애물 충돌이 난다</td><td><code>margin</code>을 늘리고 상자 앞에서 속도를 줄인다</td></tr></table>
+
+<h2>9. 마감</h2>
+<p><b class="red">{UNTIL}</b>까지 팀 폴더에 올린 코드로 정한다.</p>
+'''
+CSS = '''@page{size:A4;margin:20mm 19mm 18mm}*{box-sizing:border-box}body{margin:0;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
+h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
+p{margin:0 0 2.4mm}ul,ol{margin:0 0 3mm;padding-left:6mm}b{font-weight:800}a{color:#1d5fc4}code{font:9.6pt Consolas,"Malgun Gothic",monospace;background:#eef2f8;padding:0 .3em;border-radius:3px}
+pre{font:9.6pt/1.6 Consolas,"Malgun Gothic",monospace;background:#e8eff8;border:1px solid #1b2b4d;padding:3mm 4mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:10pt;line-height:1.55;break-inside:avoid}th,td{border:1px solid #9aa9c2;padding:1.4mm 2.4mm;text-align:left;vertical-align:top}th{background:#e6edf7;font-weight:800}td code{background:none;padding:0}
+td:first-child{white-space:nowrap}svg{display:block}.wide{width:100%;margin:2mm 0 4mm;break-inside:avoid}.eq{font-weight:700;text-align:center;font-size:11.5pt}td.eq{text-align:left;font-size:10pt;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 66mm;gap:6mm;align-items:center;break-inside:avoid}.two svg{width:100%}.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:2mm 0 4mm;break-inside:avoid}figure{margin:0;text-align:center;font-size:9.5pt}figure svg{width:100%}figcaption b{display:block}'''
+if __name__ == '__main__':
+    out = ROOT / 'static/race/zero_race_guide.pdf'; edge = os.environ.get('EDGE', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        page = pathlib.Path(d, 'g.html'); page.write_text(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>ZERO Race 지시서</title><style>{CSS}</style>{BODY}', encoding='utf8')
+        subprocess.run([edge, '--headless', '--disable-gpu', '--no-pdf-header-footer', f'--user-data-dir={d}/u', f'--print-to-pdf={out}', page.as_uri()], check=True, timeout=60, capture_output=True)
+    print(out, out.stat().st_size)
