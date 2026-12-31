@@ -24,6 +24,8 @@ jobs:
         run: |
           curl -fsSL -o /tmp/hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
           sudo dpkg -i /tmp/hugo.deb
+      - name: Pack the race skeleton
+        run: cd examples/skeleton && zip -qr ../../static/race/my_drive.zip my_drive
       - name: Build site
         run: hugo --gc --minify --panicOnWarning -b "${{ steps.pages.outputs.base_url }}/"
       - name: Check internal links

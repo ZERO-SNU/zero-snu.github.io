@@ -30,22 +30,27 @@ const table = (head, rows) => el('div', '', 'card scroll', el('table', '', '', e
 const cell = r => el('td', '', '', el('b', r.state === '완주' ? '성공' : '실패'), el('small', r.state === '완주' ? sec(r.time) : r.state), el('small', `${r.laps} / 3 바퀴`));
 
 const PAGE = {
-  async home(app) { const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도'); app.append(c); map(c, await get(HERE + 'maps/venue.json'), { road: '#1d2945', edge: '#a5cbf5' }); },
+  // 예제 코드 fast 가 시뮬레이터에서 달린 한 바퀴(0.1초 간격)를 되풀이한다.
+  async home(app) {
+    const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '대회장 지도를 도는 차'); app.append(c); const [raw, lap] = await Promise.all([get(HERE + 'maps/venue.json'), get(HERE + 'maps/lap.json')]), v = map(c, raw, { road: '#1a2540', edge: '#dbe8f8', car: '#a5cbf5', line: '#fff' });
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return v.show({ pose: lap[0] }); const N = lap.length, t0 = performance.now();
+    const tick = t => { const k = (t - t0) / 100 % N, i = Math.floor(k), f = k - i, p = lap[i], q = lap[(i + 1) % N]; v.show({ pose: [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), p[2] + f * Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))] }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  },
   async query(app) {
-    const p = page(app, 'Query', `${me} 폴더에 올라온 코드를 세 조건에서 달린다.`), c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-')));
-    p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right)), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat))); const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw); let w;
+    const p = page(app, 'Query', `GitHub 의 teams/${me} 에 올린 코드를 세 조건에서 달린다.`), log = el('div', '', 'log'), say = (s, c) => { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.append(el('div', s, c)); while (log.childNodes.length > 400) log.firstChild.remove(); if (end) log.scrollTop = 1e9; }, c = el('canvas'), left = el('span', '버튼을 누르면 달린다'), right = el('b'), go = el('button', 'Query 실행', 'btn'), err = el('p', '', 'err'), stat = el('p', '', 'stat'), li = COND.map(n => el('li', '', '', el('b', n), el('span', '-')));
+    p.append(el('div', '', 'q', el('section', '', 'card', c, el('div', '', 'hud', left, right)), el('aside', '', 'card', go, el('ol', '', '', ...li), err, stat), log)); log.hidden = true; const raw = await get(HERE + 'maps/venue.json'), v = map(c, raw); let w;
     const boot = () => { w = new Worker(HERE + 'worker.js', { type: 'module' }); w.postMessage({ type: 'warm' }); }; boot();
     const one = (files, cond) => new Promise(done => {
       let last = '', guard; const live = s => { clearTimeout(guard); guard = setTimeout(() => { w.terminate(); boot(); done({ state: '코드가 답하지 않는다', laps: 0 }); }, s * 1000); }; live(90); v.clear();
       w.onmessage = ({ data: d }) => {
-        if (d.type === 'log') for (const [, s, k] of d.lines) { if (k === 'bad') last = s; } if (d.type === 'start' || d.type === 'state') live(10);
-        if (d.type === 'state') { const q = d.cars[0]; v.show(q); left.textContent = `${COND[cond]}   ${Math.min(3, q.laps.length + 1)} / 3 바퀴   ${q.v.toFixed(1)} m/s`; right.textContent = d.t.toFixed(1) + '초'; }
+        if (d.type === 'log') for (const [, s, k] of d.lines) { if (k === 'bad') last = s; say(s, k); } if (d.type === 'start' || d.type === 'state') live(10);
+        if (d.type === 'state') { const q = d.cars[0]; v.show(q); left.textContent = [COND[cond], `${Math.min(3, q.laps.length + 1)} / 3 바퀴`, `${q.v.toFixed(1)} m/s`].join(" · "); right.textContent = d.t.toFixed(1) + '초'; }
         if (d.type === 'fail') { clearTimeout(guard); done({ state: '실행 실패', laps: 0, error: d.text }); } if (d.type === 'end') { clearTimeout(guard); const q = d.result.cars[0]; done({ ...q, error: q.state === '코드 오류' ? last : '' }); }
-      }; w.onerror = () => { clearTimeout(guard); boot(); done({ state: '실행 실패', laps: 0, error: '인터넷 연결을 확인한다.' }); }; w.postMessage({ type: 'run', raw, teams: [{ team: me, files, cmd: { kind: 'auto', args: {} } }], rate: 4, cond });
+      }; w.onerror = () => { clearTimeout(guard); boot(); done({ state: '실행 실패', laps: 0, error: '인터넷 연결을 확인한다.' }); }; w.postMessage({ type: 'run', raw, teams: [{ team: me, files, cmd: { kind: 'auto', args: { log_level: 'debug' } } }], rate: 4, cond });
     });
     go.onclick = async () => {
-      go.disabled = true; go.textContent = '달리는 중'; err.textContent = ''; li.forEach(q => q.lastChild.textContent = '-'); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
-      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; q.lastChild.textContent = '달리는 중'; const r = await one(files, i); q.className = ''; q.lastChild.textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; if (r.error) { err.textContent = r.error; break; } } left.textContent = '끝났다'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
+      go.disabled = true; go.textContent = '달리는 중'; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => q.lastChild.textContent = '-'); left.textContent = '코드를 가져와 Python 을 준비하는 중'; right.textContent = '';
+      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.lastChild.textContent = '달리는 중'; const r = await one(files, i); q.className = ''; q.lastChild.textContent = r.time ? sec(r.time) : `${r.state} (${r.laps} / 3)`; if (r.error) { err.textContent = r.error; break; } } left.textContent = '끝났다'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
       go.disabled = false; go.textContent = '다시 달리기';
     };
     stat.textContent = '순위는 GitHub 에 코드를 올리면 자동으로 다시 매겨진다.';
@@ -60,7 +65,6 @@ const PAGE = {
     const tbl = table(['순위', '팀', '완주', '평균 기록', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team))), el('td', r.done + ' / 3'), el('td', r.time ? sec(r.time) : r.runs.find(q => q.state !== '완주').state), el('td', sec(r.best)), el('td', when(r.at)))));
     const show = t => { chart.hidden = t; tbl.hidden = !t; G.setAttribute('aria-pressed', !t); T.setAttribute('aria-pressed', t); }; G.onclick = () => show(false); T.onclick = () => show(true); p.append(chart, tbl); show(false);
   },
-  async terminal(app) { (await import('./desk.js')).default(app); },
 };
 function graph(b) {
   const small = innerWidth < 700, W = small ? 520 : 1200, Ht = small ? 440 : 520, L = 46, R = small ? 92 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
@@ -80,4 +84,4 @@ function graph(b) {
   box.append(plot, el('div', '', 'key', ...ids.map(i => { const s = el('span'), k = el('i'); k.style.background = COLOR[i] || '#c9d6e8'; s.append(k, label(i)); return s; }))); return box;
 }
 const app = document.getElementById('app'), name = app?.dataset.page;
-if (app) { if (['query', 'mypage', 'terminal'].includes(name) && !me) login(app); else PAGE[name](app).catch(e => app.append(el('p', '불러오지 못했다. 잠시 뒤 새로고침한다.', 'pg'))); }
+if (app) { if (['query', 'mypage'].includes(name) && !me) login(app); else PAGE[name](app).catch(e => app.append(el('p', '불러오지 못했다. 잠시 뒤 새로고침한다.', 'pg'))); }

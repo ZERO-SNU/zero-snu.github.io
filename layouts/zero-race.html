@@ -1,19 +1,18 @@
 {{ define "main" }}
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
-{{- $u := dict -}}{{- range slice "query" "mypage" "leaderboard" "terminal" "guide" -}}{{- $u = merge $u (dict . (site.GetPage (print "/race/" .)).RelPermalink) -}}{{- end }}
+{{- $u := dict -}}{{- range slice "query" "mypage" "leaderboard" "guide" -}}{{- $u = merge $u (dict . (site.GetPage (print "/race/" .)).RelPermalink) -}}{{- end }}
 <main id="content" class="zr p-{{ .Params.page | default "home" }}">
 {{ partial "race-nav.html" . }}
 {{ if .Params.page }}<div id="app" data-page="{{ .Params.page }}"><noscript>자바스크립트를 켜야 볼 수 있다.</noscript></div>
-{{ else }}<section class="home"><div>
-  <h1>ZERO Race</h1>
-  <p class="lead">팀마다 ROS 2 코드를 만들어 대회장 시뮬레이터에서 겨룬다.</p>
-  <p class="go"><a class="btn" href="{{ $u.query }}">시작하기</a><a href="{{ $u.guide }}">지시서</a><a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples" target="_blank" rel="noopener">예제 코드</a></p></div>
+{{ else }}<section class="home">
+  <header><h1><span>{{ .Params.year }}</span><img src="{{ "images/zero-wordmark.svg" | relURL }}" alt="ZERO" width="530" height="136"><span>RACE</span></h1>
+  <p><time>~ {{ .Params.until }}</time><span>team1 · team2 · team3</span></p></header>
   <div id="app" data-page="home"></div>
+  <p class="go"><a class="btn" href="{{ $u.guide }}">지시서 보기</a><a class="btn line" href="{{ $u.leaderboard }}">순위 보기</a></p>
   <ol class="steps">
-    <li><a href="{{ $u.guide }}"><b>지시서</b><span>무엇을 만드는지 읽는다</span></a></li>
-    <li><a href="{{ $u.terminal }}"><b>Terminal</b><span>고치고, 빌드하고, 달린다</span></a></li>
-    <li><a href="{{ $u.query }}"><b>Query</b><span>올린 코드를 대회 조건으로 달린다</span></a></li>
-    <li><a href="{{ $u.leaderboard }}"><b>Leaderboard</b><span>순위가 바뀐 흐름을 본다</span></a></li>
+    <li><a href="{{ $u.guide }}"><b>1. 코드를 받아 채운다</b><span>지시서에서 내려받는다</span></a></li>
+    <li><a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams" target="_blank" rel="noopener"><b>2. 팀 폴더에 올린다</b><span>GitHub의 team1, team2, team3</span></a></li>
+    <li><a href="{{ $u.query }}"><b>3. Query를 누른다</b><span>차가 달리고, 순위에 오른다</span></a></li>
   </ol></section>{{ end }}
 </main>
 {{ end }}
