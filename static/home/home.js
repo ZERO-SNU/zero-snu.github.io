@@ -161,7 +161,7 @@ async function track() {
     }
     if (mode === 'pf') { pfT += dt; if (play) for (const p of ps) p.x += u.v * cos(p.h) * dt, p.y += u.v * sin(p.h) * dt, p.h += u.w * dt; if (pfT > .2) { ps = S.locate(Tr, ps, { v: 0, w: 0 }, .15, S.scan(Tr, car, [])); pfT = 0; } ps.forEach((p, i) => place(partD, i, p.x + cos(p.h) * .2, p.y + sin(p.h) * .2, p.h)); partD.instanceMatrix.needsUpdate = true; }
     if (mode === 'pp' && car.goal) { const [x, y] = car.goal, R = S.CAR.base / (tan(car.steer) || 1e-4), d = hypot(x - car.x, y - car.y), s = []; for (let i = 0; i <= 24; i++) { const a = d * i / 24 / R; s.push([car.x + R * (sin(car.h + a) - sin(car.h)), car.y - R * (cos(car.h + a) - cos(car.h))]); } aimB.set(s); goal.position.set(x, .04, -y); }
-    if ((hold -= dt) < 0) P.blocked && car.v < .3 && play ? msg('지나갈 틈이 없다. 장애물을 눌러 치워 본다.', true) : msg('트랙을 누르면 장애물이 놓인다.');
+    if ((hold -= dt) < 0) P.blocked && car.v < .3 && play ? msg('지나갈 틈이 없다. 장애물을 눌러 치워 본다.', true) : msg('');
     view(dt); re.render(sc, cam);
   });
   window.zeroHome = { car, obs, put, show, S, Tr, get plan() { return P; },

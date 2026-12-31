@@ -83,7 +83,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-hero::before{content:"";position:absolute;z-index:1;inset:0 40% 0 0;background:linear-gradient(90deg,var(--g),transparent);opacity:0;transition:opacity .6s;pointer-events:none}.hm-intro::before{opacity:.92}.hm-title,.hm-msg,.hm-tools{z-index:2}
 .hm-chase .hm-title{opacity:0;visibility:hidden}
 .hm-msg{position:absolute;left:max(1.5rem,calc(50vw - 38.5rem));bottom:1rem;line-height:44px;font-size:1.0625rem;font-weight:650;color:var(--ink);pointer-events:none}
-.hm-msg.hm-warn{color:#c2410c}.dark .hm-msg.hm-warn{color:#ff9a5c}
+.hm-msg:empty{display:none}.hm-msg.hm-warn{color:#c2410c}.dark .hm-msg.hm-warn{color:#ff9a5c}
 .hm-tools{position:absolute;right:max(1.5rem,calc(50vw - 38.5rem));bottom:1rem;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
 .hm-tools button{min-height:44px;padding:0 1rem;border-radius:8px;background:#fff;color:#14181f;font-size:.95rem;font-weight:600;box-shadow:0 1px 3px #0002}
 .dark .hm-tools button{background:#262d37;color:#f2f4f7}.hm-tools button:hover{color:var(--b)}
