@@ -280,3 +280,5 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-body .zp-sub+.zp-sub{font-size:1rem;margin-top:.6rem!important}
 /* 글이 짧아도 제목과 본문 사이가 벌어지지 않게, 남는 높이는 맨 아래로 보낸다 */
 @media(min-width:1001px){.zp{grid-template-rows:auto auto 1fr}}
+/* Guide 는 단계를 하나씩 따라가는 글이라 구역 사이에 선을 둔다 */
+.rn-wrap~.zp .zp-body section+section{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--ln)!important}

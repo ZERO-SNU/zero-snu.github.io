@@ -11,11 +11,21 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 **목표**: 차가 대회장을 스스로 세 바퀴 도는 코드를 만든다. 벽과 장애물에 닿지 않고 빨리 돌수록 순위가 높다.
 
-<strong><a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 Guide 내려받기 (PDF)</a></strong>: 함수마다 원리와 식, 그림까지 있다. 이 페이지는 요약이다.
-
 **준비물**: 브라우저, GitHub 계정, 팀 이름과 비밀번호(운영진이 알려 준다). 설치할 것은 없다.
 
-## 1. 원리
+## 1. 받을 파일
+
+**[한 번에 모두 받기 (2027_ZERO_RACE.zip)](/race/2027_ZERO_RACE.zip)**
+
+| 파일 | 내용 | 언제 |
+|---|---|---|
+| <a href="/race/my_drive.zip">my_drive.zip</a> | 스켈레톤 코드. 여기를 채워서 올린다 | 처음에 꼭 |
+| <a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 Guide (PDF)</a> | 함수마다 원리와 식, 그림 | 코드를 채울 때 |
+| <a href="/race/example_fast.zip">example_fast.zip</a> | 완성된 예제. 앞이 빈 만큼 빨리 간다 | 막힐 때 |
+| <a href="/race/example_map.zip">example_map.zip</a> | 완성된 예제. 지도에서 길을 만들어 따라간다 | 지도를 쓸 때 |
+| <a href="/race/venue_map.zip">venue_map.zip</a> | 대회장 지도(`map.png`, `map.yaml`) | 노트북에서 레이스라인을 만들 때 |
+
+## 2. 원리
 
 {{< fig src="/assets/img/posts/race/flow.webp" alt="센서 값이 우리 팀 노드로 들어오고, 노드가 속도와 핸들을 차로 보낸다" width="1000" >}}우리가 만드는 것은 가운데 칸이다. ROS 2에서는 이런 프로그램 하나를 노드라고 부른다.{{< /fig >}}
 
@@ -26,11 +36,9 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 지도를 쓰고 싶다면 내 위치 `/car_state/odom`과 대회장 지도 `/map`도 받을 수 있다.
 
-## 2. 코드 받기
+## 3. 코드 채우기
 
-**[스켈레톤 코드 내려받기 (my_drive.zip)](/race/my_drive.zip)**
-
-압축을 풀고 `my_drive/my_drive/drive_node.py`를 연다. 틀은 완성되어 있고 `TODO` 네 곳만 비어 있다. 각 자리에 힌트가 있다.
+`my_drive.zip`의 압축을 풀고 `my_drive/my_drive/drive_node.py`를 연다. 틀은 완성되어 있고 `TODO` 네 곳만 비어 있다. 각 자리에 힌트가 있다.
 
 | TODO | 함수 | 할 일 |
 |---|---|---|
@@ -41,9 +49,9 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 힌트대로 채우면 느리지만 세 맵을 모두 완주한다. 그다음은 얼마나 빨리 도는지의 싸움이다. 최고 속도 같은 숫자는 `config/race.yaml`에 있다.
 
-막히면 완성된 [예제 코드](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples)를 참고한다. `fast`는 앞이 빈 만큼 빨리 가고, `map`은 지도에서 길을 만들어 [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}})로 따라간다.
+막히면 예제를 참고한다. `example_map`은 [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}})로 길을 따라간다.
 
-## 3. 올리기
+## 4. 올리기
 
 GitHub의 **우리 팀 폴더**([team1](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team1), [team2](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team2), [team3](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team3))에 `my_drive` 폴더를 올린다.
 
@@ -67,7 +75,7 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 우리 팀 폴더만 고친다. 올린 코드는 누구나 볼 수 있으니 개인정보를 넣지 않는다.
 
-## 4. 달리기
+## 5. 달리기
 
 {{< fig src="/assets/img/posts/race/screen.webp" alt="Drive 화면. 지도 위에서 차가 달리고 아래에 로그가 나온다" width="1000" >}}[Drive]({{< relref "/race/drive" >}})에 로그인하고 **주행 시작**을 누르면 방금 올린 코드가 달린다.{{< /fig >}}
 
@@ -81,7 +89,7 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 | `No executable ... found` | 새로 만든 노드를 `setup.py`에 적는다 |
 | 코드가 답하지 않는다 | 끝나지 않는 반복문을 찾는다 |
 
-## 5. 순위
+## 6. 순위
 
 {{< fig src="/assets/img/posts/race/maps.webp" alt="맵 세 개. 장애물 없음, 상자 3개, 상자 7개" width="1200" >}}2027년 1월 RoboRacer PNU-HYUNSONG Championship의 공식 맵이다. 상자는 ZERO Race에서 놓았고 LiDAR에만 보인다.{{< /fig >}}
 
@@ -91,7 +99,7 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 [Garage]({{< relref "/race/garage" >}})와 [Ranking]({{< relref "/race/ranking" >}})에 보인다.
 
-## 6. 추가 Tip
+## 7. 추가 Tip
 
 스켈레톤은 간단한 예제다. 함수와 노드의 구조까지 자유롭게 바꿔도 된다. 받는 토픽과 `/drive`만 지키면 된다. 아래에서 하나씩 골라 더해 본다.
 
@@ -116,7 +124,7 @@ SQP와 MPC는 `scipy.optimize`로 만들 수 있다. 레이스라인을 노트�
 
 참고: [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}}), [레이스라인]({{< relref "/projects/rr29/raceline" >}}), [Lattice]({{< relref "/projects/rr29/lattice-planner" >}}), [레이스라인 만들기 (TUM)](https://github.com/TUMFTM/global_racetrajectory_optimization), [레이스 코드 전체 (ForzaETH)](https://github.com/ForzaETH/race_stack), [MAP 조향 논문](https://arxiv.org/abs/2209.04346), [scipy.optimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html)
 
-## 7. 대회 다음, 실차까지
+## 8. 대회 다음, 실차까지
 
 시뮬레이터에서 완주했다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.
 

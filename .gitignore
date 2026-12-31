@@ -2,5 +2,5 @@ public/
 resources/
 .hugo_build.lock
 captures/
-static/race/my_drive.zip
+static/race/*.zip
 __pycache__/
