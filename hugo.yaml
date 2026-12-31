@@ -34,7 +34,7 @@ params:
     displayTitle: true
     displayLogo: true
     logo: {path: images/logo.svg, dark: images/logo-dark.svg, width: 34, height: 34}
-  theme: {default: light, displayToggle: true}
+  theme: {default: dark, displayToggle: false}
   footer: {displayCopyright: true, displayPoweredBy: true}
   displayUpdatedDate: false
   dateFormat: "2006.01.02"
