@@ -1,4 +1,4 @@
-"""경로 계획: 지도(/map)에서 벽 사이의 가운데 길을 찾고 속도를 매겨 /planner/waypoints 로 앞의 3 m 를 보낸다.
+"""경로 계획: 지도(/map)에서 벽 사이의 가운데 길을 찾고 속도를 매겨 /planner/waypoints 로 차 둘레의 3.5 m 를 보낸다.
 한 바퀴 전체는 /global_waypoints 로 한 번 보낸다. Drive 지도에서 볼 수 있다."""
 from f110_msgs.msg import Wpnt, WpntArray
 from nav_msgs.msg import OccupancyGrid, Odometry
@@ -73,7 +73,7 @@ class Planner(Node):
             self.line, self.speed = self.make(p.x, p.y, 2 * np.arctan2(q.z, q.w))
             self.pub_all.publish(self.pack(odom, range(len(self.line))))
         i, n = int(np.argmin(((self.line - (p.x, p.y)) ** 2).sum(1))), len(self.line)
-        self.pub.publish(self.pack(odom, [(i + k) % n for k in range(30)]))
+        self.pub.publish(self.pack(odom, [(i + k) % n for k in range(-3, 32)]))
 
     def pack(self, odom, index):
         out = WpntArray()

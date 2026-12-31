@@ -123,11 +123,11 @@ self.path_pub.publish(path)</pre>
 <h2>7. 추가 Tip</h2>
 <p>스켈레톤은 간단한 예제다. 함수와 노드의 구조까지 자유롭게 바꿔도 된다. 받는 토픽과 <code>/drive</code>만 지키면 된다. 아래에서 하나씩 골라 더해 본다.</p>
 <table><tr><th>단계</th><th>스켈레톤</th><th>더 해 볼 방법</th></tr>
-<tr><td><b>장애물 보기</b></td><td>가까운 물체를 넓게 본다</td><td><b>클러스터링</b>: 이웃한 점을 묶어 물체 하나로 본다. <b>지도와 비교</b>: <code>/map</code>의 벽을 빼고 남은 점만 장애물로 본다</td></tr>
-<tr><td><b>레이스라인</b></td><td>없다</td><td><b>최소 곡률</b>: 코너를 가장 완만하게 도는 길. <b>최소 시간</b>: 가장 빨리 도는 길. 노트북에서 미리 만들어 파일로 넣는다</td></tr>
+<tr><td><b>장애물 보기</b></td><td>가까운 물체를 넓게 본다</td><td><b>클러스터링</b>: 이웃한 점을 묶어 물체 하나로 본다<br><b>지도와 비교</b>: <code>/map</code>의 벽을 빼고 남은 점만 장애물로 본다</td></tr>
+<tr><td><b>레이스라인</b></td><td>없다</td><td><b>최소 곡률</b>: 코너를 가장 완만하게 도는 길<br><b>최소 시간</b>: 가장 빨리 도는 길<br>노트북에서 미리 만들어 파일로 넣는다</td></tr>
 <tr><td><b>속도 프로파일</b></td><td>코너와 직선, 두 속도</td><td>길의 점마다 미끄러지지 않는 속도를 구하고, 뒤에서부터 제동 거리만큼 줄인다</td></tr>
-<tr><td><b>회피 경로</b></td><td>가장 넓게 열린 쪽</td><td><b>Frenet</b>: 레이스라인 옆으로 후보 길을 여러 개 그려 고른다. <b>Lattice</b>: 점을 이어 가장 좋은 길을 찾는다. <b>SQP</b>: 벽과 상자 조건을 지키는 길을 계산으로 찾는다</td></tr>
-<tr><td><b>조향</b></td><td>목표 방향만큼 꺾는다</td><td><b>Pure Pursuit</b>: 앞의 한 점을 향한다. <b>Stanley</b>: 길에서 벗어난 거리도 본다. <b>MAP</b>: 타이어가 미끄러지는 만큼 더 꺾는다. <b>MPC</b>: 조금 앞까지 미리 굴려 보고 핸들과 속도를 함께 정한다</td></tr>
+<tr><td><b>회피 경로</b></td><td>가장 넓게 열린 쪽</td><td><b>Frenet</b>: 레이스라인 옆으로 후보 길을 여러 개 그려 고른다<br><b>Lattice</b>: 점을 이어 가장 좋은 길을 찾는다<br><b>SQP</b>: 벽과 상자 조건을 지키는 길을 계산으로 찾는다</td></tr>
+<tr><td><b>조향</b></td><td>목표 방향만큼 꺾는다</td><td><b>Pure Pursuit</b>: 앞의 한 점을 향한다<br><b>Stanley</b>: 길에서 벗어난 거리도 본다<br><b>MAP</b>: 타이어가 미끄러지는 만큼 더 꺾는다<br><b>MPC</b>: 조금 앞까지 미리 굴려 보고 핸들과 속도를 함께 정한다</td></tr>
 </table>
 <p>미리 만든 레이스라인은 <code>my_drive/config/raceline.csv</code>로 넣고 노드에서 읽는다.</p>
 <pre>from ament_index_python.packages import get_package_share_directory
@@ -137,7 +137,7 @@ line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속�
 <p>SQP와 MPC는 <code>scipy.optimize</code>로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 <code>numpy</code>, <code>scipy</code>, <code>cv2</code>만 쓸 수 있다. 계산이 무거우면 실차에서는 늦을 수 있다.</p>
 <p>참고: <a href="https://github.com/TUMFTM/global_racetrajectory_optimization">레이스라인 만들기 (TUM)</a>, <a href="https://github.com/ForzaETH/race_stack">레이스 코드 전체 (ForzaETH)</a>, <a href="https://arxiv.org/abs/2209.04346">MAP 조향 논문</a>, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize</a></p>
 <p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵을 완주한다.</p>
-<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 길을 옆으로 옮긴다. Drive에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
+<table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 차에서 시작해 부드럽게 비켜 가는 길을 만든다(Frenet). Drive에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
 <p>노드를 둘로 나누려면 <code>setup.py</code>의 <code>console_scripts</code>와 <code>launch/race.launch.py</code>에 새 노드를 더한다.</p>
 
 <h2 class="warn">8. 주의</h2>
