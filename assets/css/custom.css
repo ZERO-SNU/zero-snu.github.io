@@ -249,3 +249,5 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm .hm-title .hm-links a+a::before{content:"";width:1px;height:1em;background:#6b7c99;margin:0 1.75rem 0 -1.75rem}
 .hm .hm-title .hm-links a:hover{color:#8ab8f0}
 @media(max-width:700px){.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{padding:0 1rem;font-size:1rem}.hm .hm-title .hm-links a+a::before{margin:0 1rem 0 -1rem}}
+/* 첫 화면의 아래 화살표를 누르면 부드럽게 내려간다 */
+@media(prefers-reduced-motion:no-preference){html:has(.hm-top){scroll-behavior:smooth}}
