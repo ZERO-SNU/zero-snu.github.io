@@ -166,7 +166,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-body section>:is(p,ul,ol){max-width:48rem}.zp-body section{padding-bottom:1.25rem}.zp-body section:has(>.cells:last-child){padding-bottom:0}.zp-body .zero-fig{margin:1rem auto}
 .cells{display:grid;grid-template-columns:var(--c);border-top:1px solid var(--ln)}
 .cell{padding:1.1rem 1.25rem}.cell+.cell{border-left:1px solid var(--ln)}.cell:first-child{padding-left:0}.cell:last-child{padding-right:0}
-.cell>:first-child{margin-top:0!important}.cell>p{margin-top:.6rem!important;line-height:1.7}.cell>p:has(>strong:only-child){font-size:1.125rem}.cell ul{margin-top:.5rem!important}.cell .katex-display{margin:.75rem 0;overflow-x:auto;overflow-y:hidden}
+.cell>:first-child{margin-top:0!important}.cell>p{margin-top:.6rem!important;line-height:1.7}.cell ul{margin-top:.5rem!important}.cell .katex-display{margin:.75rem 0;overflow-x:auto;overflow-y:hidden}
 .zp-foot{border-top:2px solid var(--ink)}
 @media(max-width:800px){.zp{padding-inline:1rem}.cells{grid-template-columns:minmax(0,1fr)}.cell{padding:1rem 0}.cell+.cell{border-left:0;border-top:1px solid var(--ln)}}
 /* 왼쪽 트랙: 읽은 만큼 차가 나아간다 */
@@ -249,8 +249,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm .hm-title .hm-links a+a::before{content:"";width:1px;height:1em;background:#6b7c99;margin:0 1.75rem 0 -1.75rem}
 .hm .hm-title .hm-links a:hover{color:#8ab8f0}
 @media(max-width:700px){.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{padding:0 1rem;font-size:1rem}.hm .hm-title .hm-links a+a::before{margin:0 1rem 0 -1rem}}
-/* 첫 화면의 아래 화살표를 누르면 부드럽게 내려간다 */
-@media(prefers-reduced-motion:no-preference){html:has(.hm-top){scroll-behavior:smooth}}
 /* 보기를 바꾸는 버튼도 첫 화면의 링크처럼 상자 없이 글자와 얇은 세로선만. 줄이 바뀌면 줄 맨 앞의 선은 clip-path 로 가린다 */
 .dark .hm :is(.hm-tools,.hm-parts),.dark .hm-parts{gap:.1rem 0;clip-path:inset(0 0 0 2px)}
 .dark .hm-parts{margin-left:-1rem}.dark .hm .hm-tools{margin-right:-1rem}
@@ -264,3 +262,21 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark .zp-up span a,.dark .zp-up span a[aria-current]{border:0;background:none}.dark .zp-up span a[aria-current]{color:#8ab8f0!important;font-weight:800;text-decoration:underline 2px;text-underline-offset:.4em}
 @media(max-width:700px){.dark .hm .hm-tools{margin-right:0}.dark .hm-tools button,.dark .hm-tools button:hover{padding:0 .7rem;font-size:.875rem}}
 .dark .hm-tools button:first-child::before{content:none}
+/* 글은 옆으로 칸을 나누지 않고 위에서 아래로 이어 읽는다. 가로선 대신 여백으로 나누고, 세로선은 표에만 쓴다 */
+.zp-body,.zp-foot{max-width:52rem}.zp-body section>:is(p,ul,ol){max-width:none}
+.zp-body .cells{display:block}.zp-body .cell{padding:0}.zp-body .cell+.cell{border:0;margin-top:1.75rem}
+.zp-body section,.zp-body section>h2,.zp-body .cells,.zp-foot,.zp-toc li a{border-top:0!important;border-bottom:0!important}
+.zp-body section{padding-bottom:0!important}.zp-body section+section{margin-top:2.75rem}.zp-body section>h2{padding:.8rem 0 1rem}
+.zp-body .cells{margin-bottom:1.75rem}.zp-foot{margin-top:2.5rem}
+.zp-toc li a{padding:.3rem 0}
+.zp-body table{border:0!important;border-collapse:collapse}.zp-body tr{border:0!important;background:none!important}
+.zp-body :is(th,td){border:0!important;padding:.5rem 1.1rem!important;background:none!important;text-align:left;vertical-align:top}
+.zp-body :is(th,td)+:is(th,td){border-left:1px solid var(--ln)!important}.zp-body :is(th,td):first-child{padding-left:0!important}
+.zp-body th{color:#8ab8f0;font-weight:700}
+.zp-body thead{background:none!important}.zp-body th{white-space:nowrap}.zp-body td{word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:800px){.zp-body :is(th,td){padding-inline:.75rem!important}}
+.zp-body .zp-sub{font-size:1.125rem;margin-top:2rem!important}.zp-body .cell+.cell{margin-top:2rem}.zp-body .cells{margin-top:2rem}
+.zp-body h2+.cells{margin-top:0}.zp-body .cell>.zp-sub:first-child,.zp-body h2+.zp-sub{margin-top:0!important}
+.zp-body .zp-sub+.zp-sub{font-size:1rem;margin-top:.6rem!important}
+/* 글이 짧아도 제목과 본문 사이가 벌어지지 않게, 남는 높이는 맨 아래로 보낸다 */
+@media(min-width:1001px){.zp{grid-template-rows:auto auto 1fr}}

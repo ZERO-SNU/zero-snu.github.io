@@ -1,4 +1,4 @@
-{{- /* 구분선으로 나눈 칸. {{% cells %}} 안에서 "||"만 있는 줄마다 칸이 나뉜다. 인자로 칸 너비를 준다(예: "2fr 1fr"). */ -}}
+{{- /* 위아래로 이어지는 칸(글에서는 옆으로 나누지 않는다). {{% cells %}} 안에서 "||"만 있는 줄마다 칸이 나뉜다. 인자로 칸 너비를 준다(예: "2fr 1fr"). */ -}}
 {{- $c := split (replaceRE `(?m)^\|\|[ \t]*\r?$` "\x00" .Inner) "\x00" -}}
 <div class="cells" style="--c:{{ .Get 0 | default (printf "repeat(%d,minmax(0,1fr))" (len $c)) | safeCSS }}">
 {{ range $c }}
