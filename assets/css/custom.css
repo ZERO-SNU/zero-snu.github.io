@@ -16,7 +16,6 @@ html,body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-seri
 .zh-card,.zh-post{border:1px solid var(--zl);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
 .zh-card{padding:1.25rem;background:var(--zs);gap:.4rem}.zh-card b{font-size:1.125rem}
 .zh-card span,.zh-post span{color:var(--zm);font-size:.9375rem;line-height:1.6}
-.zh-card:hover,.zh-post:hover{border-color:#255690}
 .zh-post img{height:170px;width:100%;object-fit:contain;background:#fff;padding:.75rem;border-bottom:1px solid var(--zl)}
 .zh-post small{color:#255690;font-weight:600;padding:1rem 1.1rem 0}.dark .zh-post small{color:#8ab8f0}
 .zh-post b{padding:1rem 1.1rem .15rem;font-size:1.125rem}.zh-post span{padding:0 1.1rem 1.1rem}
@@ -30,7 +29,7 @@ html,body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-seri
 .zt-ico{color:var(--zm);flex:none}.zt-arrow{margin-left:auto;color:var(--zm);transition:transform .15s}.zt[open] .zt-arrow{transform:rotate(90deg)}
 .zt a.zt-row{display:flex;align-items:center;gap:.9rem;padding:.85rem 1.25rem .85rem 1.75rem;border-top:1px solid var(--zl);color:inherit;text-decoration:none}
 div.zt a.zt-row{border-top:0;padding-left:1.25rem}
-.zt-row b{display:block;font-weight:600;color:#255690}.dark .zt-row b{color:#8ab8f0}.zt a.zt-row:hover{background:var(--zs)}
+.zt-row b{display:block;font-weight:600;color:#255690}.dark .zt-row b{color:#fff}
 .zt-row .zt-ico{min-width:1.25rem;text-align:center;font-weight:600}
 .zn-year{display:grid;grid-template-columns:10rem 1fr;gap:2rem;border-top:1px solid var(--zl);padding-top:2.5rem;margin-top:2.5rem}
 .zh .zn-year h2{font-size:2.5rem;font-weight:700;margin:0;line-height:1.1}
@@ -39,9 +38,8 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zn-card img{object-fit:contain;background:#fff;padding:.6rem}
 .zn-quote{display:flex;align-items:center;background:#255690;color:#fff;font-size:1.125rem;font-weight:600;line-height:1.5;padding:1.25rem}
 .zn-card b{font-size:1.125rem}.zn-card small{color:#255690;font-weight:600}.dark .zn-card small{color:#8ab8f0}
-.zn-card>span:not(.zn-quote){color:var(--zm);font-size:.9375rem}.zn-card:hover b{text-decoration:underline}
+.zn-card>span:not(.zn-quote){color:var(--zm);font-size:.9375rem}
 .zc-row{display:flex;gap:1.5rem;align-items:center;border:1px solid var(--zl);border-radius:8px;padding:1.1rem;margin:1rem 0}
-.zc-row:hover{border-color:#255690;background:var(--zs)}
 .zc-row img{width:220px;height:135px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
 .zc-text{display:flex;flex-direction:column;gap:.4rem;min-width:0}.zc-text b{font-size:1.125rem;line-height:1.45}
 .zc-text>span{color:var(--zm);font-size:.9375rem;line-height:1.65}.zc-text small{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;color:var(--zm);font-size:.9375rem}
@@ -56,12 +54,12 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .za-prof{display:flex;flex-direction:column;gap:.25rem;border:1px solid var(--zl);border-left:4px solid #255690;border-radius:8px;background:var(--zs);padding:1.25rem;margin:1.25rem 0}
 .za-prof b{font-size:1.125rem}.za-prof span{color:var(--zm)}.content .za-prof p{margin:.5rem 0 0}
 .za-grid{margin:1.25rem 0}
-.za-foot{padding-top:2rem;font-size:.9375rem}.za-foot a:hover{text-decoration:underline}
+.za-foot{padding-top:2rem;font-size:.9375rem}
 /* 홈: 만지는 트랙과 3D 차 */
 .hm{--g:#eef0f2;--ink:#14181f;--sub:#4d5663;--b:#255690;--o:#f26a1b;width:100%;color:var(--ink)}
 .dark .hm{--g:#12161c;--ink:#f2f4f7;--sub:#aab3bf;--b:#6fa8e6}
 .hm button{font:inherit;color:inherit;cursor:pointer}
-.hm button:focus-visible,.hm a:focus-visible,.hm input:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.hm button:focus-visible,.hm a:focus-visible,.hm input:focus-visible{outline:2px solid #8ab8f0;outline-offset:2px}
 .hm-hero{position:relative;height:clamp(560px,calc(100svh - 190px),900px);background:var(--g);overflow:hidden}
 .hm-hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .hm-still{display:none}.hm-off .hm-still{display:block;position:absolute;right:5vw;bottom:8%;width:min(52rem,80vw);border-radius:8px}
@@ -80,10 +78,9 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark .hm-layers button{background:#1a2028}
 .hm-layers button:first-child{border-radius:8px 0 0 8px}.hm-layers button:nth-child(4){border-radius:0 8px 8px 0}
 .hm-layers b{font-size:1.125rem}.hm-layers span{font-size:.9375rem;line-height:1.5;color:var(--sub)}
-.hm-layers button:hover b{color:var(--b)}
 .hm-layers button[aria-pressed=true]{background:#255690;color:#fff}.hm-layers button[aria-pressed=true] :is(b,span){color:#fff}
 .hm-layers p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;padding-top:.9rem}
-.hm-layers a{font-weight:600;color:var(--b);min-height:44px;display:inline-flex;align-items:center}.hm-layers a:hover{text-decoration:underline}
+.hm-layers a{font-weight:600;color:var(--b);min-height:44px;display:inline-flex;align-items:center}
 .hm-car{display:grid;grid-template-columns:minmax(17rem,25rem) minmax(0,1fr);background:#255690;color:#fff;padding-left:max(1.5rem,calc(50vw - 38.5rem))}
 .dark .hm-car{background:#1b3f6b}
 .hm-cartext{padding:clamp(2rem,5vw,4.5rem) 0;align-self:center;min-width:0}
@@ -103,7 +100,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-loading .hm-wait{opacity:.45}.hm-hero canvas{transition:opacity .5s}.hm-loading canvas{opacity:0}.hm-loading .hm-tools{visibility:hidden}
 .hm-msg{background:color-mix(in srgb,var(--g) 88%,transparent);border-radius:8px;padding:0 .9rem;margin-left:-.9rem}
 @media(max-width:700px){.hm-msg{margin:0 auto;width:fit-content;max-width:calc(100% - 2rem);line-height:36px}}
-.hextra-footer a[href="https://github.com/GangHeeJo"]{font-weight:600}.hextra-footer a[href="https://github.com/GangHeeJo"]:hover{text-decoration:underline}
+.hextra-footer a[href="https://github.com/GangHeeJo"]{font-weight:600}
 .hm-stage canvas{position:relative;transition:opacity .5s}.hm-car .hm-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s}.hm-car:not(.hm-loading) .hm-stage img{opacity:0}.hm-car.hm-loading :is(.hm-parts,label){visibility:hidden}
 /* 동아리 소개: 구분선으로 나눈 안내판 */
 .ab{--ln:#c5ced9;--ink:#14181f;--sub:#4d5663;--b:#255690;--v:#8fb4dd;--fl:#eef0f2;width:100%;max-width:80rem;margin:0 auto;padding:0 1.5rem 3rem;color:var(--ink)}
@@ -111,8 +108,8 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .ab *{min-width:0}.ab-cell{padding:1.25rem}
 .ab h2{font-size:1.5rem;font-weight:700;line-height:1.3}
 .ab span,.ab small,.ab li,.ab dt,.ab figcaption{color:var(--sub)}.ab span{display:block;font-size:.9375rem;line-height:1.55}
-.ab a{color:var(--b);font-weight:600;display:inline-flex;align-items:center;min-height:44px}.ab a:hover{text-decoration:underline}
-.ab a:focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
+.ab a{color:var(--b);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.ab a:focus-visible{outline:2px solid #8ab8f0;outline-offset:2px}
 .ab-top{display:grid;grid-template-columns:minmax(0,1fr) 17rem minmax(0,24rem);grid-template-rows:1fr auto;min-height:calc(100svh - 64px);max-height:56rem;border-bottom:2px solid var(--ink)}
 .ab-head{padding:clamp(1.5rem,4vh,3rem) 1.5rem 1.5rem 0;display:flex;flex-direction:column}
 .ab-head>p:first-child{font-weight:600;color:var(--b)}
@@ -144,18 +141,17 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .ab-end{display:grid;grid-template-columns:1fr 1.25fr 1.6fr}.ab-end .ab-cell{display:flex;flex-direction:column;gap:.5rem;padding-block:1.5rem}.ab-end .ab-cell:first-child{padding-left:0}.ab-end .ab-cell:nth-child(2){border-left:1px solid var(--ln)}
 .ab-end p{display:flex;flex-wrap:wrap;gap:0 1.25rem;align-items:center;margin-top:auto}
 .ab-end ol{counter-reset:s}.ab-end li{counter-increment:s;padding:.45rem 0;color:var(--ink);font-weight:600;font-size:1rem}.ab-end li::before{content:counter(s);display:inline-block;width:1.75rem;color:var(--b);font-weight:800}.ab-end li+li{border-top:1px solid var(--ln)}
-
 @media(max-width:1000px){.ab-top{grid-template-columns:minmax(0,1fr) 15rem;grid-template-rows:auto;max-height:none;min-height:0}.ab-video{grid-row:1/3}.ab-facts{grid-column:1;padding:0}.ab-facts div{padding-left:0;padding-right:1rem}.ab-results .ab-cell:nth-child(n){grid-row:3;min-height:0;border-top:1px solid var(--ln)}.ab-results .ab-cell:last-child{grid-column:2}.ab-work,.ab-year{grid-template-columns:minmax(0,1fr)}.ab-group+.ab-group{border-left:0;border-top:1px solid var(--ln)}.ab-group h2,.ab-group h2+.ab-cell{padding-left:0}.ab-track{border-right:0;border-bottom:1px solid var(--ln);padding-right:0}.ab-plan>div,.ab-plan small{padding-left:0}.ab-end{grid-template-columns:1fr 1.4fr}}
 @media(max-width:640px){.ab{padding-inline:1rem}.ab-top{display:block}.ab-head{padding-right:0}.ab-video{height:68vw}.ab-results{display:grid;grid-template-columns:1.3fr 1fr}.ab-results .ab-cell:nth-child(n){grid-row:auto;grid-column:auto;padding:1rem 0}.ab-results .ab-cell:last-child{border-left:1px solid var(--ln);padding-left:1rem}.ab-group{display:block}.ab-group .ab-cell{padding:.9rem 0;display:grid;grid-template-columns:8.5rem 1fr}.ab-group .ab-cell+.ab-cell{border-left:0;border-top:1px solid var(--ln)}.ab-group ul{margin:0}.ab-group h2{padding-inline:0}.ab-map{padding:.25rem 0}.ab-end{display:block}.ab-end .ab-cell{padding-inline:0}.ab-end .ab-cell:nth-child(2){border-left:0;border-top:1px solid var(--ln)}}
 /* 글: 구분선과 칸 */
 .zp{--ln:#c5ced9;--ink:#14181f;--sub:#4d5663;--b:#255690;--fl:#eef0f2;width:100%;max-width:84rem;margin:0 auto;padding:0 1.5rem 3rem;color:var(--ink)}
 .dark .zp{--ln:#38424f;--ink:#f2f4f7;--sub:#aab3bf;--b:#6fa8e6;--fl:#1a2028}
-.zp *{min-width:0}.zp a:focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
+.zp *{min-width:0}.zp a:focus-visible{outline:2px solid #8ab8f0;outline-offset:2px}
 .zp-up{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;font-weight:600;color:var(--b)}
 .zp-up span{display:flex}.zp-up span a{width:2rem;height:2rem;display:grid;place-items:center;border:1px solid var(--ln);margin-left:-1px;font-size:.9375rem;color:var(--sub)}.zp-up span a[aria-current]{background:#255690;color:#fff}
 .zp h1{font-size:clamp(2rem,3.6vw,3.25rem);line-height:1.15;font-weight:800;letter-spacing:-.03em;margin:.9rem 0 .75rem;text-wrap:balance}
 .zp-lead{font-size:1.125rem;color:var(--sub);line-height:1.6}.zp-by{font-size:.9375rem;color:var(--sub);margin-top:.75rem}
-.zp-toc ol{font-size:.9375rem}.zp-toc li a{display:block;padding:.4rem 0;border-top:1px solid var(--ln);color:var(--sub);line-height:1.45}.zp-toc li a:hover{color:var(--b)}.zp-toc a[aria-current]{color:var(--b);font-weight:700}
+.zp-toc ol{font-size:.9375rem}.zp-toc li a{display:block;padding:.4rem 0;border-top:1px solid var(--ln);color:var(--sub);line-height:1.45}.zp-toc a[aria-current]{color:var(--b);font-weight:700}
 .zp-map{width:100%;margin-bottom:1rem}.zp-map .a,.zp-map .b{fill:none;stroke:var(--ln);stroke-width:.5}.zp-map .b{stroke:var(--b)}
 .zp-map circle{fill:#fff;stroke:var(--ln);stroke-width:.14}.dark .zp-map circle{fill:#1a2028}.zp-map circle.on{fill:#255690;stroke:#255690}.zp-map circle.on+text{fill:#fff}.zp-map text{font-size:.85px;font-weight:700;text-anchor:middle;fill:var(--sub)}
 .zp-map .car{fill:#f26a1b;stroke:#fff;stroke-width:.12}
@@ -193,7 +189,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark body{background:#141d34 url(/images/navy-night.webp);color:#fff}
 .dark{--zl:#475878;--zm:#c9d6e8;--zs:#1d2945;--primary-lightness:74%}
 .dark :is(.hm,.ab,.zp){--ln:#475878;--ink:#fff;--sub:#c9d6e8;--b:#8ab8f0;--fl:#1d2945}.dark .hm{--g:#1d2945}.dark .hm-hero,.dark .hm-layers{background:none}
-.dark :is(.zh-eyebrow,.zh-post small,.zt-row b,.zn-card small){color:#8ab8f0}
+.dark :is(.zh-eyebrow,.zh-post small,.zn-card small){color:#8ab8f0}
 .dark .hm-layers button{background:#1d2945}.dark .hm-layers button[aria-pressed=true]{background:#fff;color:#1b2b4d}.dark .hm-layers button[aria-pressed=true] :is(b,span){color:#1b2b4d}
 .dark .hm-car,.dark .zn-quote{background:#1d2945}.dark .zp-up span a[aria-current]{background:#fff;color:#1b2b4d!important}
 .dark .zp-body section>h2{background:#141d34 url(/images/navy-night.webp)}.dark .zp-map circle{fill:#1d2945}.dark .zp-map circle.on{fill:#f26a1b;stroke:#f26a1b}
@@ -204,12 +200,9 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 /* 버튼은 모두 이 모양: 흰 판이 먼저 누를 것, 테두리만 있는 것이 그다음. Race 의 .btn 과 같은 값 */
 :is(.hm-links,.hm-tools,.hm-parts) :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 1.6rem;border:1px solid #6b7c99;border-radius:6px;background:none;color:#1b2b4d;font-size:1rem;font-weight:700;text-decoration:none}
 :is(.hm-tools,.hm-parts) button{min-height:44px;padding:0 1rem}.hm-tools button{min-height:34px;padding:0 .8rem;font-size:.875rem;background:#fff}
-:is(.hm-links,.hm-tools) :is(a,button):hover{background:#dbe8f8;color:#1b2b4d}
 :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#1b2b4d;color:#fff}
 .hm-parts button,.dark :is(.hm-links a,.hm-tools button){border-color:#a5b6d2;color:#fff}.dark .hm-tools button{background:#141d34}
-.hm-parts button:hover,.dark :is(.hm-links a,.hm-tools button):hover{background:#2f4270;color:#fff}
 .hm-parts button[aria-pressed=true],.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#fff;border-color:#fff;color:#1b2b4d}
-.hm-parts button[aria-pressed=true]:hover,.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]):hover{background:#dbe8f8;color:#1b2b4d;text-decoration:none}
 @media(max-width:700px){.hm-tools button{padding:0 .6rem;min-height:40px;font-size:.8125rem;white-space:nowrap}}
 /* 글자 크기: 대표 제목 / 페이지 제목 36 / 구역 24 / 항목 18 / 본문 16 / 작은 글 15. 굵기: 800 / 700 / 600 / 400. 색: 흰색, 설명 #c9d6e8, 링크 #8ab8f0 */
 #content>h1,#content h1.hx\:mb-0,.zp .zp-title h1,.hm-car .hm-cartext h2{font-size:clamp(1.75rem,3.6vw,2.25rem)!important;font-weight:800;line-height:1.2;letter-spacing:-.02em}#content>h1,#content h1.hx\:mb-0{margin:0}.zh>.zh-lead{margin:.5rem 0 1.5rem;font-size:1rem;color:var(--zm)}
@@ -223,7 +216,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zero-fig img:not([src*="/car-"]){width:100%;max-width:60rem!important;padding:1rem 1.25rem;background:#fff;border-radius:8px}
 .zero-fig img:not([src*="/car-"]){max-height:32rem;object-fit:contain}
 @media(max-width:700px){.zero-fig img:not([src*="/car-"]){padding:.6rem}}
-
 /* 배경은 질감 있는 남색 종이 한 장으로 잇고, 구역은 단색 판 대신 얇은 선으로 나눈다 */
 .dark{--zs:#ffffff0a}.dark .hm{--g:#141d34}
 .dark :is(.hextra-nav-container-blur,.hextra-footer){background:#141d34 url(/images/navy-night.webp)!important}
@@ -233,33 +225,30 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .hm-msg{background:none;padding:0;margin-left:0}
 .dark .hm-layers button,.dark .hm-layers button:nth-child(n){background:none;border:0;border-block:1px solid #475878;border-radius:0;color:#fff}
 .dark .hm-layers button+button:nth-child(n){border-left:1px solid #475878}
-.dark .hm-layers button:hover{background:#ffffff0a}
 .dark .hm-layers button[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 3px #8ab8f0}.dark .hm-layers button[aria-pressed=true] b{color:#8ab8f0}.dark .hm-layers button[aria-pressed=true] span{color:#fff}
 @media(max-width:900px){.dark .hm-layers button+button:nth-child(3){border-left:0}.dark .hm-layers button:nth-child(n+3){border-top:0}}
 /* 첫 화면: 로고, 소개 한 줄, 버튼만 가운데. 트랙은 내려오면 나온다 */
 .hm-top{position:relative;min-height:calc(100svh - var(--hextra-navbar-height,4rem));display:grid;place-items:center;padding:2rem 1.5rem 6rem;text-align:center}
 .hm-title h1{justify-content:center;font-size:clamp(3.25rem,8.5vw,7rem)}.hm-title .hm-say{font-size:clamp(1.0625rem,1.7vw,1.5rem);margin-top:2rem}.hm-title .hm-links{justify-content:center;margin-top:2.25rem}
-.hm-down{position:absolute;bottom:1.25rem;left:50%;translate:-50%;padding:.5rem;color:#a5b6d2}.hm-down:hover{color:#fff}
+.hm-down{position:absolute;bottom:1.25rem;left:50%;translate:-50%;padding:.5rem;color:#a5b6d2}
 .hm-hero{scroll-margin-top:var(--hextra-navbar-height,4rem);border-top:1px solid #475878}
 @media(max-width:700px){.hm-title h1{font-size:3.25rem}}
 /* 첫 화면의 링크: 상자 없이 글자와 얇은 세로선만 */
 .hm .hm-title .hm-links{gap:0;flex-wrap:nowrap}
-.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{min-height:44px;padding:0 1.75rem;border:0;border-radius:0;background:none;color:#fff;font-size:1.0625rem;font-weight:600;white-space:nowrap}
+.hm .hm-title .hm-links a{min-height:44px;padding:0 1.75rem;border:0;border-radius:0;background:none;color:#fff;font-size:1.0625rem;font-weight:600;white-space:nowrap}
 .hm .hm-title .hm-links a+a::before{content:"";width:1px;height:1em;background:#6b7c99;margin:0 1.75rem 0 -1.75rem}
-.hm .hm-title .hm-links a:hover{color:#8ab8f0}
-@media(max-width:700px){.hm .hm-title .hm-links a,.hm .hm-title .hm-links a:hover{padding:0 1rem;font-size:1rem}.hm .hm-title .hm-links a+a::before{margin:0 1rem 0 -1rem}}
+@media(max-width:700px){.hm .hm-title .hm-links a{padding:0 1rem;font-size:1rem}.hm .hm-title .hm-links a+a::before{margin:0 1rem 0 -1rem}}
 /* 보기를 바꾸는 버튼도 첫 화면의 링크처럼 상자 없이 글자와 얇은 세로선만. 줄이 바뀌면 줄 맨 앞의 선은 clip-path 로 가린다 */
 .dark .hm :is(.hm-tools,.hm-parts),.dark .hm-parts{gap:.1rem 0;clip-path:inset(0 0 0 2px)}
 .dark .hm-parts{margin-left:-1rem}.dark .hm .hm-tools{margin-right:-1rem}
-.dark :is(.hm-tools,.hm-parts) button,.dark :is(.hm-tools,.hm-parts) button:hover{position:relative;min-height:42px;padding:0 1rem;border:0;border-radius:0;background:none;color:#fff;font-size:1rem;font-weight:600;white-space:nowrap}
+.dark :is(.hm-tools,.hm-parts) button{position:relative;min-height:42px;padding:0 1rem;border:0;border-radius:0;background:none;color:#fff;font-size:1rem;font-weight:600;white-space:nowrap}
 .dark :is(.hm-tools,.hm-parts) button::before{content:"";position:absolute;left:0;top:calc(50% - .5em);width:1px;height:1em;background:#6b7c99}
 .dark .hm-tools button{text-shadow:0 0 6px #0d1426,0 0 2px #0d1426}
-.dark :is(.hm-tools,.hm-parts) button:hover,.dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{color:#8ab8f0}
+.dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{color:#8ab8f0}
 .dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:.4em}
 .dark :is(.hm-tools,.hm-parts) button:focus-visible{outline-offset:-4px}
-
 .dark .zp-up span a,.dark .zp-up span a[aria-current]{border:0;background:none}.dark .zp-up span a[aria-current]{color:#8ab8f0!important;font-weight:800;text-decoration:underline 2px;text-underline-offset:.4em}
-@media(max-width:700px){.dark .hm .hm-tools{margin-right:0}.dark .hm-tools button,.dark .hm-tools button:hover{padding:0 .7rem;font-size:.875rem}}
+@media(max-width:700px){.dark .hm .hm-tools{margin-right:0}.dark .hm-tools button{padding:0 .7rem;font-size:.875rem}}
 .dark .hm-tools button:first-child::before{content:none}
 /* 글은 옆으로 칸을 나누지 않고 위에서 아래로 이어 읽는다. 가로선은 구역 사이에만, 세로선은 표에만 쓴다 */
 .zp-body,.zp-foot{max-width:52rem}.zp-body section>:is(p,ul,ol){max-width:none}
@@ -298,8 +287,17 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .ab-links{display:grid;margin-top:.5rem}
 .ab .ab-links a{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid #475878;color:#c9d6e8;font-weight:500}
 .ab .ab-links a span{display:flex;gap:1rem}.ab .ab-links b{color:#fff;font-size:1rem;font-weight:600}
-.ab .ab-links a::after{content:"→";color:#8ab8f0;transition:transform .2s}
-.ab .ab-links a:hover{text-decoration:none}.ab .ab-links a:hover b{color:#8ab8f0}.ab .ab-links a:hover::after{transform:translateX(4px)}
+.ab .ab-links a::after{content:"→";color:#8ab8f0}
 @media(min-width:1001px){.ab-end{grid-template-columns:1fr 1.3fr 40%}}
 @media(max-width:1000px){.ab-end .ab-cell:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #475878;padding-inline:0}}
 .ab .ab-links i{font-style:normal;width:5.5rem}
+/* 마우스를 올렸을 때의 효과는 여기에서만 정한다. 글자와 제목은 하늘색, 원래 하늘색인 글 속 링크는 흰색, 테두리 있는 카드는 테두리도 하늘색 */
+a,button,summary{transition:color .15s,border-color .15s}
+@media(hover:hover){
+:is(a,button,summary):not(:where(:has(b),[disabled],.btn:not(.go *),.zp-up [aria-current])):hover,:is(a,button,summary):hover b{color:#8ab8f0!important}
+:is(.content :is(p,li,td):not(.zp-toc *) a,.ab-results a,.hm-layers a,.zp-up>a,.pg p a):not(:has(b)):hover{color:#fff!important}
+.hextra-sidebar-item a:hover{background-color:transparent!important}
+:is(.zh-card,.zh-post,.zc-row):hover{border-color:#8ab8f0}
+.zr .btn:not(.go *,:disabled):hover{background:#8ab8f0}
+}
+.dark .zt summary{background:none}
