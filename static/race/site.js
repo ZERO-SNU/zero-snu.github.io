@@ -3,7 +3,7 @@ import { map, edges, beams } from './view.js'; import { rank, score, RULE } from
 export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
 export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
 export const get = async (u, k = 'json', o) => { const r = await fetch(u, o); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
-export const COND = ['장애물 없음', '장애물 적음', '장애물 많음'], sec = t => t ? t.toFixed(2) + '초' : '-', num = n => n.toLocaleString('ko'), points = r => r.wp === undefined ? '-' : `${num(r.wp)} / ${num(r.of)}`, ended = s => s === '완주' ? '모두 통과' : s, label = t => t === 'easy' ? '기본 코드' : t, COLOR = { team1: '#3987e5', team2: '#d95926', team3: '#199e70', easy: '#c98500' };
+export const COND = ['장애물 없음', '장애물 적음', '장애물 많음'], sec = t => t ? t.toFixed(2) + '초' : '-', num = n => n.toLocaleString('ko'), points = r => r.wp === undefined ? '-' : `${num(r.wp)} / ${num(r.of)}`, ended = s => s === '완주' ? '모두 통과' : s, label = t => t === 'easy' ? '기본 코드' : t === 'ta' ? 'TA' : t, COLOR = { team1: '#3987e5', team2: '#d95926', team3: '#199e70', easy: '#c98500' };
 const when = s => new Date(s).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 // raw 주소는 5분 동안 옛 파일을 줄 수 있어서 API 로 먼저 묻는다(한 시간에 60번까지).
 const official = () => LOCAL ? get(RAW + 'teams/board.json') : get(`https://api.github.com/repos/${REPO}/contents/teams/board.json`, 'json', { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-cache' }).catch(() => get(`${RAW}main/teams/board.json`));
@@ -25,11 +25,11 @@ export async function code(team) {
   if (!files.length) throw Error('아직 올린 코드가 없다.'); return Object.fromEntries(await Promise.all(files.map(async f => [f, await get(RAW + at + top + f.split('/').map(encodeURIComponent).join('/'), 'text')])));
 }
 // 로그인은 화면을 우리 팀 것으로 맞추는 용도다. 저장소가 공개라서 코드를 숨기지는 못한다.
-const KEY = 'zero-race-team', PASS = { team1: '86bf7a45f5ec2e5b', team2: 'b0a7e2e73b63e23c', team3: 'd9b4fc612069ae55' };
+const KEY = 'zero-race-team', PASS = { team1: '86bf7a45f5ec2e5b', team2: 'b0a7e2e73b63e23c', team3: 'd9b4fc612069ae55', ta: '7100ea1cd799c3bd' };
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('zero-race ' + s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
 export const me = PASS[localStorage[KEY]] ? localStorage[KEY] : null;
 {
-  const w = document.getElementById('who'), bar = w.parentNode, on = bar.querySelector('[aria-current]'); if (on) bar.scrollLeft = on.offsetLeft - 60; if (me) { const b = el('button', '로그아웃'); b.onclick = () => { localStorage.removeItem(KEY); location.reload(); }; w.append(el('span', me, 'me'), b); } else { const a = el('a', '로그인'); a.href = w.dataset.login; w.append(a); }
+  const w = document.getElementById('who'), bar = w.parentNode, on = bar.querySelector('[aria-current]'); if (on) bar.scrollLeft = on.offsetLeft - 60; if (me) { const b = el('button', '로그아웃'); b.onclick = () => { localStorage.removeItem(KEY); location.reload(); }; w.append(el('span', label(me), 'me'), b); } else { const a = el('a', '로그인'); a.href = w.dataset.login; w.append(a); }
 }
 function login(app) {
   const f = el('form', '', 'login card'), id = el('input'), pw = el('input'), msg = el('p'); id.autocomplete = 'username'; id.autocapitalize = 'off'; pw.type = 'password'; pw.autocomplete = 'current-password'; id.required = pw.required = true; msg.setAttribute('role', 'alert');
@@ -78,7 +78,7 @@ const PAGE = {
   },
   // 채점 기록(모두에게 같음)과 Drive 에서 직접 달린 기록(이 브라우저에 30개까지)을 시간 순서로 섞는다
   async garage(app) {
-    const p = page(app, 'Garage', `${me}의 기록. 직접 달린 기록은 이 브라우저에만 남는다.`), b = await board().catch(() => ({ history: [] })), H = [...b.history.filter(h => !h.wait).flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me], kind: '채점' }))), ...past().map(r => ({ ...r, kind: '직접 달림' }))].sort((x, y) => new Date(y.at) - new Date(x.at));
+    const p = page(app, 'Garage', `${label(me)}의 기록. 직접 달린 기록은 이 브라우저에만 남는다.`), b = await board().catch(() => ({ history: [] })), H = [...b.history.filter(h => !h.wait).flatMap(h => h.new.filter(n => n.team === me).map(n => ({ ...n, at: h.at, rank: h.rank[me], kind: '채점' }))), ...past().map(r => ({ ...r, kind: '직접 달림' }))].sort((x, y) => new Date(y.at) - new Date(x.at));
     p.append(H.length ? table(['달린 때', '구분', ...COND, '합계', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), el('td', h.kind), ...h.runs.map(cell), el('td', '', '', el('b', points(h)), el('small', sec(h.time))), el('td', h.rank ? h.rank + '위' : '-')))) : el('p', '아직 달린 기록이 없다.'));
   },
   async ranking(app) {
