@@ -5,8 +5,12 @@ from ta_drive.core import geometry, profile
 HALF, STEP = .15, .2                                             # 상자 반폭, 점 간격(m)
 
 
+POST = np.array([-5.6015, -2.5125]), .24                          # 트랙 안의 기둥: 가운데, 반지름(m)
+
+
 def solid(c, th, q, grow):
-    """점 q 가 상자(가운데 c, 방향 th)에서 grow 안에 있는가"""
+    """점 q 가 상자(가운데 c, 방향 th)에서 grow 안에 있는가. th 가 None 이면 기둥"""
+    if th is None: return np.hypot(*np.moveaxis(q-c, -1, 0)) < POST[1]+grow
     q = q-c; cs, sn = np.cos(th), np.sin(th)
     X, Y = np.abs(q[..., 0]*cs+q[..., 1]*sn)-HALF, np.abs(-q[..., 0]*sn+q[..., 1]*cs)-HALF
     return np.hypot(np.maximum(X, 0), np.maximum(Y, 0)) < grow
@@ -15,6 +19,14 @@ def solid(c, th, q, grow):
 def squeeze(lo, hi, e):
     """길이 비스듬하면 차의 모서리가 튀어나온다. 그만큼 양쪽 한계를 좁힌다"""
     d = np.zeros(len(e)); d[1:-1] = np.abs(e[2:]-e[:-2])*(.27/2/STEP); w = np.minimum(d, np.maximum(hi-lo, 0)/2); return lo+w, hi-w
+
+
+FIRST = .12
+RATE = 3.                                                         # 곡률을 1초에 이만큼까지 바꾼다. 더 빨리 꺾어야 하는 곳은 천천히 지난다
+
+
+def swing(ds, k, kn, top):
+    return np.minimum(top, RATE*ds/np.maximum(np.abs(kn-k), 1e-3))
 
 
 class Planner:
@@ -32,11 +44,12 @@ class Planner:
         see, keep, e1 = table[:, 4:7].T if table.shape[1] > 6 else (np.full(n, 99.), np.zeros(n), np.zeros(n))
         self.top = np.minimum(np.sqrt(1.7**2+4*np.maximum(0, see-.7)), 6.); self.lo1, self.hi1 = self.lo0-np.minimum(keep, 0), self.hi0-np.maximum(keep, 0); self.new = np.ones(n, bool)
         self.i, self.v0, self.turn = None, 0., 0                 # 차가 있는 점, 차의 속도, 다시 볼 상자 차례
-        self.boxes = []; self.lo, self.hi, self.tight = self.limits()
+        self.boxes, self.post = [], dict(c=POST[0], th=None, side=1); self.post['block'] = self.block(self.post, .065)      # 기둥도 어느 쪽으로 지날지 고른다
+        self.lo, self.hi, self.tight = self.limits()
         self.use(e1); self.now = self.cost(self.e)
 
     def use(self, e):
-        self.e = e; self.line = self.ref+e[:, None]*self.N; self.ds, self.k = self.shape(self.line); self.v = profile(self.ds, self.k, use=self.use_mu, top=self.top)
+        self.e = e; self.line = self.ref+e[:, None]*self.N; self.ds, self.k = self.shape(self.line); self.v = profile(self.ds, self.k, use=self.use_mu, top=swing(self.ds, self.k, np.roll(self.k, -1), self.top))
         self.acc = (np.roll(self.v, -1)**2-self.v**2)/(2*self.ds); t = np.roll(self.line, -1, 0)-self.line; self.th = np.arctan2(t[:, 1], t[:, 0])
 
     def shape(self, p):
@@ -52,18 +65,19 @@ class Planner:
             q = 1.6*x-.6*z+u; z = np.clip(q, lo, hi); u = q-z; q = 1.6*c-.6*y+w; y = np.clip(q, -lim, lim); w = q-y
         return x
 
-    def block(self, b):
+    def block(self, b, gap=None):
         """상자 b 를 왼쪽(+1)과 오른쪽(-1)으로 지날 때의 한계: 점 번호, 왼쪽으로 지날 때 e 의 아래 한계, 오른쪽으로 지날 때 위 한계"""
         near = np.flatnonzero(np.hypot(*(self.ref-b['c']).T) < 2.2); E = np.arange(-1.8, 1.81, .03); hit = np.zeros((len(near), len(E)), bool)
-        for a in (-.2, 0., .2): hit |= solid(b['c'], b['th'], self.ref[near, None]+a*self.T[near, None]+E[:, None]*self.N[near, None], .155+self.gap)
+        for a in (-.2, 0., .2): hit |= solid(b['c'], b['th'], self.ref[near, None]+a*self.T[near, None]+E[:, None]*self.N[near, None], .155+(gap or self.gap))
         hit &= (E >= self.lo0[near, None]-.5) & (E <= self.hi0[near, None]+.5)      # 벽 너머에서 걸린 것은 뺀다
         ok = hit.any(1); near, hit = near[ok], hit[ok]
         return near, E[len(E)-1-hit[:, ::-1].argmax(1)]+.03, E[hit.argmax(1)]-.03
 
     def limits(self):
         lo, hi = np.where(self.new, self.lo1, self.lo0), np.where(self.new, self.hi1, self.hi0)
-        for b in self.boxes:
+        for b in [self.post]+self.boxes:
             j, up, down = b['block']
+            if b is self.post: up = up+FIRST*self.new[j]                                       # 첫 바퀴에는 기둥 옆에 상자가 있어도 지나갈 자리로 간다
             if b['side'] > 0: lo[j] = np.maximum(lo[j], up)
             else: hi[j] = np.minimum(hi[j], down)
         tight = np.maximum(lo-hi, 0); bad = tight > 0; mid = (lo+hi)/2; lo[bad] = hi[bad] = mid[bad]
@@ -87,8 +101,10 @@ class Planner:
         return c+2000*(self.tight if tight is None else tight)+(0. if self.i is None else 8*max(0., self.v0-v[(self.i+1) % self.n]-.1))           # 지금 속도로는 지킬 수 없는 길
 
     def score(self, ds, raw, f, b, e, lo, hi, top, ends=None):
-        over = e-np.clip(e, *squeeze(lo, hi, e)); k = (b+2*raw+f)/4; v = profile(ds, k, use=self.use_mu, top=top, ends=ends); ak = np.abs(k); w, kn = np.roll(v, -1), np.roll(k, -1)
-        if ends: w[-1], kn[-1] = v[-1], k[-1]
+        over = e-np.clip(e, *squeeze(lo, hi, e)); k = (b+2*raw+f)/4; kn = np.roll(k, -1)
+        if ends: kn[-1] = k[-1]
+        v = profile(ds, k, use=self.use_mu, top=swing(ds, k, kn, top), ends=ends); ak = np.abs(k); w = np.roll(v, -1)
+        if ends: w[-1] = v[-1]
         turn = np.abs(kn-k)/ds*v                                 # 곡률이 1초에 바뀌는 양: 핸들과 차가 따라갈 수 있어야 한다
         return v, float((2*ds/(v+w)+3*np.maximum(ak-.8, 0)+25*np.maximum(ak-.87, 0)+.15*(f-2*raw+b)**2+1500*over*over+.02*np.maximum(turn-1.6, 0)**2+.0003*np.maximum(turn*v*v-14, 0)**2).sum())
 
@@ -111,7 +127,7 @@ class Planner:
         """가끔 한계를 새로 잡고, 상자 하나를 차례로 반대쪽으로 지나 본다"""
         j = (self.i+np.arange(-15, 1)) % self.n; self.top[j] = 6.; self.new[j] = False
         lo, hi, self.tight = self.limits(); self.pin(lo, hi); self.lo, self.hi = lo, hi; self.now = self.cost(self.e); self.turn += 1
-        L = [None]+[b for b in self.boxes if self.far(b) > 2.5+.5*self.v0]; b = L[self.turn % len(L)]
+        L = [None]+[b for b in [self.post]+self.boxes if self.far(b) > 2.5+.5*self.v0]; b = L[self.turn % len(L)]
         if b: b['side'] *= -1
         t = self.trial()
         if t[0] < self.now-.03: _, e, self.lo, self.hi, self.tight = t; self.use(e); self.now = self.cost(e)
@@ -125,7 +141,7 @@ class Planner:
             new['side'] = side; t = self.trial()
             if best is None or t[0] < best[0]: best, keep = t, side
         new['side'] = keep
-        for b in self.boxes if fresh else ():                    # 가까운 상자는 반대쪽으로 지나는 것이 나은지도 본다
+        for b in [self.post]+self.boxes if fresh else ():                    # 가까운 상자는 반대쪽으로 지나는 것이 나은지도 본다
             if b is not new and np.hypot(*(b['c']-new['c'])) < 5.5 and far(b) > 2.:
                 b['side'] *= -1; t = self.trial()
                 if t[0] < best[0]-.05: best = t
