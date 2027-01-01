@@ -31,6 +31,16 @@ weight: 1
 
 LiDAR와 VESC는 같은 계열이라 [LiDAR 연결]({{< relref "/build/car10/lidar" >}})과 [VESC와 서보 설정]({{< relref "/build/car10/vesc" >}})을 함께 본다. 모터와 서보가 달라서 설정값은 새로 잰다.
 
+**차의 크기**
+
+섀시는 Serpent SRX8GTE R이다. 제조사 설명서에 전체 치수가 없어, 이 섀시가 기준으로 삼은 1/8 GT 국제 규정과 대회 규정을 먼저 비교한다. 실제 값은 섀시가 오면 재서 적는다.
+
+| 치수 | [1/8 GT 국제 규정](https://www.ifmar.org/wp-content/uploads/2024/03/IFMAR_wc_8thGT_track_2024%20V0.pdf) (2024년 초안) | 1월 대회 규정 |
+|---|---|---|
+| 앞뒤 바퀴 축 사이 | 320~379 mm | 따로 없음 |
+| 폭 | 바퀴까지 310 mm 이하 | 238~341 mm |
+| 길이 | 590 mm 이하 | 454~654 mm |
+
 ## 1. 무엇이 무엇에 연결되는가
 
 {{< fig src="/assets/img/posts/pnu27/wiring.webp" alt="배터리 2개에서 VESC, 컴퓨터, LiDAR, 서보 레귤레이터로 전기가 나뉘는 배선" width="1000" >}}주황은 전기, 남색은 신호가 가는 길이다.{{< /fig >}}

@@ -27,7 +27,7 @@ cover: /assets/img/posts/pnu27/track.webp
 
 | 부품 | 쓰는 제품 | 상태 |
 |---|---|---|
-| 섀시 | Serpent SRX8GTE R (1/8, 네 바퀴 굴림) | 주문 전 |
+| 섀시 | Serpent SRX8GTE R (1/8, 네 바퀴 굴림) | 주문함 |
 | 모터 | Hobbywing Xerun 4268SD G3 2800kV | **도착** |
 | 모터 제어기 | VESC 6 계열 | **보유** |
 | 조향 서보 | Highest B251 (8.4 V, 57.6 kg·cm) | **도착** |
