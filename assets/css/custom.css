@@ -25,7 +25,7 @@ html,body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-seri
 .zt{border:1px solid var(--zl);border-radius:8px;overflow:hidden;margin:1.25rem 0}
 .zt summary{display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;background:var(--zs);cursor:pointer;list-style:none}
 .zt summary::-webkit-details-marker{display:none}
-.zt summary b{font-size:1.125rem}.zt small{color:var(--zm);font-size:.9375rem}
+.zt summary b{font-size:1.125rem}.zt small{color:var(--zm);font-size:.9375rem}.zt summary small{flex:none}
 .zt-ico{color:var(--zm);flex:none}.zt-arrow{margin-left:auto;color:var(--zm);transition:transform .15s}.zt[open] .zt-arrow{transform:rotate(90deg)}
 .zt a.zt-row{display:flex;align-items:center;gap:.9rem;padding:.85rem 1.25rem .85rem 1.75rem;border-top:1px solid var(--zl);color:inherit;text-decoration:none}
 div.zt a.zt-row{border-top:0;padding-left:1.25rem}
@@ -299,7 +299,8 @@ a,button,summary{transition:color .15s,border-color .15s}
 :is(.zh-card,.zh-post,.zc-row):hover{border-color:#8ab8f0}
 .zr .btn:not(.go *,:disabled):hover{background:#8ab8f0}
 }
-.dark .zt summary{background:none}
+/* 글을 묶는 폴더 줄은 반투명하게 채우고, 안의 글은 비워 둔다 */
+.dark .zt summary{background:#8fb4f02e}.dark .zt summary:hover{background:#8fb4f042}.dark .zt summary .zt-ico{color:#fff}
 /* 작거나 흐린 글씨, 휴대폰의 맨 아래 글 */
 .content pre code,.hextra-code-block pre{font-size:.9rem}
 .hextra-footer .hx\:text-xs{font-size:.875rem}.hextra-footer a{min-height:32px;display:inline-flex;align-items:center}.hextra-footer .hx\:items-center:has(>.hx\:text-xs){align-items:flex-start}
