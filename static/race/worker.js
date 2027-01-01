@@ -11,7 +11,7 @@ onmessage = async ({ data: d }) => {
     const t0 = performance.now(); let shown = 0;
     for (let i = 0; ; i++) {
       const q = g.next(); if (q.done) { flush(); postMessage({ type: 'end', result: q.value }); return; }
-      if (i % 2 === 0) postMessage({ type: 'state', t: q.value.t, routes: JSON.parse(env.ros.routes(0)), cars: q.value.cars.map((c, k) => ({ team: c.team, pose: c.pose, v: c.v, laps: c.laps, wp: c.wp, scan: k ? null : c.scan.filter((_, j) => j % 6 === 0) })) });
+      if (i % 2 === 0) postMessage({ type: 'state', t: q.value.t, routes: JSON.parse(env.ros.routes(0)), cars: q.value.cars.map((c, k) => ({ team: c.team, pose: c.pose, v: c.v, laps: c.laps, wp: c.wp, ms: c.now, scan: k ? null : c.scan.filter((_, j) => j % 6 === 0) })) });
       const wait = q.value.t * 1000 / d.rate - (performance.now() - t0);
       if (wait > 4 || performance.now() - shown > 30) { flush(); await new Promise(r => setTimeout(r, Math.max(0, wait))); shown = performance.now(); }
     }

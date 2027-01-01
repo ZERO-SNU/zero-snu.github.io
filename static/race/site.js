@@ -12,10 +12,11 @@ const UNTIL = +new Date('2027-01-10T15:00:00Z'), final = async () => LOCAL || Da
 // Drive 를 마치면 채점을 기다리지 않고 내 화면의 순위에 먼저 넣는다. 같은 시뮬레이터라 결과가 같다. 채점이 끝나면 그 결과를 쓴다.
 const WAIT = 'zero-race-wait', RUNS = 'zero-race-runs-', past = () => { try { return JSON.parse(localStorage[RUNS + me]); } catch { return []; } };
 export async function board() {
-  const b = await official(); let w; try { w = JSON.parse(localStorage[WAIT]); } catch { return b; }
+  const b = await official(); rank(b.teams); for (const h of b.history) { delete h.rank.easy; const v = Object.values(h.rank); for (const k in h.rank) h.rank[k] = 1 + v.filter(q => q < h.rank[k]).length; }      // 예전 기록에는 기본 코드도 순위에 있었다
+  let w; try { w = JSON.parse(localStorage[WAIT]); } catch { return b; }
   const r = b.teams.find(q => q.team === w.team); if (w.team !== me || r && (r.at > w.at || r.runs.every((q, i) => q.state === w.runs[i].state && Math.abs((q.time || 0) - (w.runs[i].time || 0)) < .1))) return b;
   const s = score(w.runs); b.teams = rank([...b.teams.filter(q => q !== r), { ...r, ...s, runs: w.runs, team: me, at: w.at, wait: true }]); b.updated = new Date().toISOString(); b.wait = true;
-  b.history.push({ at: w.at, rank: Object.fromEntries(b.teams.map(q => [q.team, q.rank])), new: [{ team: me, ...s, runs: w.runs }], wait: true }); return b;
+  b.history.push({ at: w.at, rank: Object.fromEntries(b.teams.filter(q => q.rank).map(q => [q.team, q.rank])), new: [{ team: me, ...s, runs: w.runs }], wait: true }); return b;
 }
 // 팀이 마지막으로 올린 코드. GitHub 에 바로 묻고, 답이 없으면 순위표에 적힌 버전을 쓴다.
 export async function code(team) {
@@ -39,7 +40,8 @@ function login(app) {
 const page = (app, title, text, ...right) => { const p = el('div', '', 'pg'), h = el('header', '', '', el('div', '', '', el('h1', title), el('p', text)), ...right); p.append(h); app.append(p); return p; };
 const table = (head, rows) => el('div', '', 'card scroll', el('table', '', '', el('thead', '', '', el('tr', '', '', ...head.map(h => el('th', h)))), el('tbody', '', '', ...rows)));
 // 순위에는 쓰지 않는 참고 값: 바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도
-const more = r => r.split?.length ? [r.split.map(t => t.toFixed(1)).join(' / ') + '초', (r.state === '완주' ? `벽까지 ${Math.round(r.gap * 100)} cm, ` : '') + `최고 ${r.top.toFixed(1)} m/s`] : [];
+const load = r => r.ms ? [`계산 평균 ${r.ms.toFixed(1)} ms`, ...(r.lag ? [`연산 밀림 ${r.lag.toFixed(1)}초`] : [])] : [];
+const more = r => [...load(r), ...(r.split?.length ? [r.split.map(t => t.toFixed(1)).join(' / ') + '초', (r.state === '완주' ? `벽까지 ${Math.round(r.gap * 100)} cm, ` : '') + `최고 ${r.top.toFixed(1)} m/s`] : [])];
 const cell = r => el('td', '', '', el('b', points(r)), el('small', r.state === '완주' ? `모두 통과, ${sec(r.time)}` : r.at ? `${r.state}, ${sec(r.at)}` : r.state), ...more(r).map(s => el('small', s)));
 
 const PAGE = {
@@ -61,14 +63,14 @@ const PAGE = {
       let last = '', guard; const live = s => { clearTimeout(guard); guard = setTimeout(() => { w.terminate(); boot(); done({ state: '코드가 답하지 않는다', laps: 0 }); }, s * 1000); }; live(90); v.clear(); v.boxes(raw.rounds[cond]);
       w.onmessage = ({ data: d }) => {
         if (d.type === 'log') for (const [, s, k] of d.lines) { if (k === 'bad') last = s; say(s, k); } if (d.type === 'start' || d.type === 'state') live(10);
-        if (d.type === 'state') { const q = d.cars[0]; v.plan(d.routes, q.pose); v.show(q); legend(); left.textContent = [COND[cond], `${Math.min(3, q.laps.length + 1)}바퀴째`, `웨이포인트 ${num(q.wp)} / ${num(of)}`, `${q.v.toFixed(1)} m/s`].join(" · "); right.textContent = d.t.toFixed(1) + '초'; }
+        if (d.type === 'state') { const q = d.cars[0]; v.plan(d.routes, q.pose); v.show(q); legend(); left.textContent = [COND[cond], `${Math.min(3, q.laps.length + 1)}바퀴째`, `웨이포인트 ${num(q.wp)} / ${num(of)}`, `${q.v.toFixed(1)} m/s`, ...(q.ms > 15 ? [`연산 밀림 ${q.ms.toFixed(0)} ms`] : [])].join(" · "); right.textContent = d.t.toFixed(1) + '초'; }
         if (d.type === 'fail') { clearTimeout(guard); done({ state: '실행 실패', laps: 0, error: d.text }); } if (d.type === 'end') { clearTimeout(guard); const q = d.result.cars[0]; done({ ...q, error: q.state === '코드 오류' ? last : '' }); }
       }; w.onerror = () => { clearTimeout(guard); boot(); done({ state: '실행 실패', laps: 0, error: '인터넷 연결을 확인한다.' }); }; w.postMessage({ type: 'run', raw, teams: [{ team: me, files, cmd: { kind: 'auto', args: { log_level: 'debug' } } }], rate: 4, cond });
     });
     go.onclick = async () => {
       go.disabled = true; go.textContent = '달리는 중'; for (const q of li) q.firstChild.disabled = true; runs.length = got.length = 0; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => { q.children[1].textContent = '-'; q.lastChild.textContent = ''; }); left.textContent = '코드를 가져와 Python을 준비하는 중'; right.textContent = '';
       try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; runs[i] = v.save(); got[i] = r; q.children[1].textContent = points({ wp: 0, of, ...r }); q.lastChild.textContent = [ended(r.state) + (r.at ? ', ' + sec(r.at) : ''), ...more(r)].join('\n'); if (r.error) { err.textContent = r.error; for (let j = i + 1; j < 3; j++) runs[j] = null; break; } }
-        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, wp = 0, at = 0 } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, wp, of, at }; }); const at = new Date().toISOString(); localStorage[WAIT] = JSON.stringify({ team: me, at, runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); localStorage[RUNS + me] = JSON.stringify([...past(), { at, runs: R, ...score(R), rank: mine?.rank }].slice(-30)); if (mine) stat.textContent = `지금 ${mine.rank}위다. Ranking과 Garage에 바로 나온다.`;
+        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, ms, lag, wp = 0, at = 0 } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, ms, lag, wp, of, at }; }); const at = new Date().toISOString(); localStorage[WAIT] = JSON.stringify({ team: me, at, runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); localStorage[RUNS + me] = JSON.stringify([...past(), { at, runs: R, ...score(R), rank: mine?.rank }].slice(-30)); if (mine) stat.textContent = `지금 ${mine.rank}위다. Ranking과 Garage에 바로 나온다.`;
         left.textContent = '끝났다. 맵 이름을 누르면 그때 달린 길을 다시 본다.'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
       li.forEach((q, i) => q.firstChild.disabled = !runs[i]); go.disabled = false; go.textContent = '다시 달리기';
     };
@@ -83,7 +85,7 @@ const PAGE = {
   async ranking(app) {
     const [b, f] = await Promise.all([board(), final()]); if (f) await finals(app, f);
     const G = el('button', '그래프'), T = el('button', '표'), seg = el('div', '', 'seg', G, T), p = page(app, f ? '연습 순위' : 'Ranking', f ? '마감 전의 맵 세 개로 매긴 순위다.' : '지금은 연습 순위다. 최종 순위는 마감 뒤에 상자를 새로 놓고 정한다.', seg), chart = graph(b);
-    const tbl = table(['순위', '팀', '통과한 웨이포인트', '시간 합', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team)), ...(r.wait ? [el('small', '채점 중')] : [])), el('td', points(r)), el('td', sec(r.time)), el('td', sec(r.best)), el('td', when(r.at)))));
+    const tbl = table(['순위', '팀', '통과한 웨이포인트', '시간 합', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank || '비교용')), el('td', '', '', el('b', label(r.team)), ...(r.wait ? [el('small', '채점 중')] : [])), el('td', points(r)), el('td', sec(r.time)), el('td', sec(r.best)), el('td', when(r.at)))));
     const show = t => { chart.hidden = t; tbl.hidden = !t; G.setAttribute('aria-pressed', !t); T.setAttribute('aria-pressed', t); }; G.onclick = () => show(false); T.onclick = () => show(true); p.append(chart, tbl); show(false);
     if (b.wait) { p.querySelector('header p').textContent = '방금 Drive에서 달린 결과를 먼저 넣었다. 채점이 끝나면 모두에게 보인다.'; setTimeout(() => { if (app.isConnected) { app.replaceChildren(); PAGE.ranking(app).catch(() => { }); } }, 60000); }
   },
@@ -91,11 +93,11 @@ const PAGE = {
 // 최종 순위: 표와, 평가에 쓴 상자 배치
 async function finals(app, f) {
   const p = page(app, '최종 순위', `마감 뒤에 뽑은 상자 배치로 맵 ${f.rounds.length}개를 달린 결과다.`), raw = await get(HERE + 'maps/venue.json'), name = i => `평가 ${i + 1}`, maps = el('div', '', 'finals');
-  p.append(table(['순위', '팀', '통과한 웨이포인트', '시간 합', ...f.rounds.map((_, i) => name(i))], f.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team))), el('td', points(r)), el('td', sec(r.time)), ...r.runs.map(q => el('td', '', '', el('b', num(q.wp)), el('small', ended(q.state)), el('small', sec(q.at))))))), maps);
+  p.append(table(['순위', '팀', '통과한 웨이포인트', '시간 합', ...f.rounds.map((_, i) => name(i))], f.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank || '비교용')), el('td', '', '', el('b', label(r.team))), el('td', points(r)), el('td', sec(r.time)), ...r.runs.map(q => el('td', '', '', el('b', num(q.wp)), el('small', ended(q.state)), el('small', sec(q.at))))))), maps);
   f.rounds.forEach((b, i) => { const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name(i)}의 상자 배치`); maps.append(el('figure', '', '', c, el('figcaption', `${name(i)}. 상자 ${b.length}개`))); map(c, raw, { road: '#0a101e', edge: '#dbe8f8', car: '#8ab8f0', line: '#fff' }).boxes(b); });
 }
 function graph(b) {
-  const small = innerWidth < 700, W = Math.max(290, Math.min(1230, innerWidth - 66)), Ht = small ? 360 : 520, L = small ? 26 : 46, R = small ? 74 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
+  const small = innerWidth < 700, W = Math.max(290, Math.min(1230, innerWidth - 66)), Ht = small ? 360 : 520, L = small ? 26 : 46, R = small ? 74 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.filter(t => t.rank).map(t => t.team).sort(), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
   const X = t => L + 14 + (t - t0) / (t1 - t0) * (W - L - R - 28), Y = r => top + 14 + (r - 1) / Math.max(1, n - 1) * (Ht - top - bot - 28), S = (t, a, x = '') => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); e.textContent = x; return e; };
   const svg = S('svg', { viewBox: `0 0 ${W} ${Ht}`, role: 'img', 'aria-label': '팀별 순위의 변화. 같은 내용이 표에 있다.' }), box = el('div', '', 'card'), plot = el('div', '', 'plot', svg), tip = el('div', '', 'tip'); tip.hidden = true;
   for (let r = 1; r <= n; r++) svg.append(S('line', { x1: L, x2: W - R, y1: Y(r), y2: Y(r), stroke: '#475878' }), S('text', { x: L - 14, y: Y(r) + 5, 'text-anchor': 'end' }, r));

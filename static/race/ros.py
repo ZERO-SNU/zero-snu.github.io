@@ -123,8 +123,10 @@ class Car:
         self.k, self.procs, self.subs, self.pubs, self.timers, self.queue = k, [], [], [], [], []
         self.count, self.types, self.latched, self.drive, self.drive_t, self.modules, self.watch, self.seen = {}, {}, {}, None, 0., {}, set(), {}
         self.routes, self.pose = {}, (0., 0., 0.)
+        self.cost, self.costs, self.total, self.scans, self.recent, self.due, self.next, self.lag = 0., [], 0., 0, 0., 0., None, 0     # 계산 시간
 
 
+LIMIT, clock = .015, time.perf_counter      # 스캔 한 번에 쓸 수 있는 계산 시간(초). 최근 1초의 평균이 이보다 길면 걸린 만큼 명령이 밀린다
 now, cars, car, proc, out = 0., {}, None, None, None       # out(차 번호, 글, 종류)는 JS 가 넣어 준다
 
 
@@ -166,7 +168,7 @@ def guard(p, fn, *a):
     """노드 코드를 부른다. 예외가 나면 실제 launch 처럼 그 프로세스만 죽는다."""
     global proc
     if p.dead: return
-    old, proc = proc, p
+    old, proc, t0 = proc, p, clock()
     try:
         fn(*a)
     except Spin:
@@ -181,6 +183,7 @@ def guard(p, fn, *a):
         die(p, 1)
     finally:
         p.closing = False; proc = old
+        if not old: car.cost += clock()-t0
 
 
 def die(p, code):
@@ -204,7 +207,7 @@ ROUTE = ('nav_msgs/msg/Path', 'f110_msgs/msg/WpntArray')       # Query 지도에
 def publish(topic, msg, keep=False):
     car.count[topic] = car.count.get(topic, 0)+1; car.types[topic] = msg._full
     if keep: car.latched[topic] = msg
-    if topic == '/drive': car.drive, car.drive_t = msg.drive, now
+    if topic == '/drive': car.drive, car.drive_t = (float(msg.drive.speed), float(msg.drive.steering_angle)), now
     if topic in car.watch: out(car.k, show(msg)+'\n---', 'echo '+topic)
     if msg._full in ROUTE: car.routes[topic] = msg
     car.queue.append((topic, msg, None))
@@ -540,6 +543,11 @@ def tick(k, t, scan, x, y, yaw, vx, vy, w, ox, oy, oyaw):
     """한 번(25 ms): 센서를 보내고, 콜백과 타이머를 부르고, 마지막 /drive 를 돌려준다. None 이면 노드가 모두 죽었다."""
     global now
     c = cars[k]; enter(c); now, c.pose = t, (x, y, yaw); s, n = stamp(t), len(scan)//4
+    if t < c.due-1e-9: c.lag += 1; return answer(c, t)          # 아직 계산하는 중이라 이번 스캔은 버린다
+    if c.next: c.drive, c.drive_t, c.next = c.next, t, None     # 계산이 끝나 밀린 명령이 이제 나간다
+    if c.due:                                                   # 밀린 동안 지나간 타이머는 한 번만 부른다
+        for r in c.timers: r.next = max(r.next, t)
+    c.due, c.cost, before = 0., 0., (c.drive, c.drive_t)
 
     def quat(p, x, y, a): p.position.x, p.position.y, p.orientation.z, p.orientation.w = float(x), float(y), math.sin(a/2), math.cos(a/2)
     m = MSG['LaserScan'](); m.header.stamp, m.header.frame_id = s, 'laser'; m.angle_min, m.angle_max, m.angle_increment, m.scan_time, m.range_min, m.range_max = -.75*math.pi, .75*math.pi, 1.5*math.pi/(n-1), .025, .02, 10.
@@ -553,8 +561,20 @@ def tick(k, t, scan, x, y, yaw, vx, vy, w, ox, oy, oyaw):
         while not r.off and not r.proc.dead and r.next <= t+1e-9:
             r.next += max(r.period, .005); guard(r.proc, r.cb); pump()
     if all(q.dead for q in c.procs): return None
-    d = c.drive if c.drive and t-c.drive_t < .3 else None        # 명령이 0.3초 끊기면 실제 차처럼 선다
-    return (float(d.speed), float(d.steering_angle)) if d else (0., 0.)
+    c.total += c.cost; c.scans += 1
+    if t >= 1: c.costs = (c.costs+[c.cost])[-40:]                # 출발하고 1초는 준비 시간이라 빼고, 그 뒤 스캔 40번의 평균을 본다
+    c.recent = sum(c.costs)/40 if len(c.costs) == 40 else 0.
+    if c.recent > LIMIT:
+        if not c.lag: out(k, f'[WARN] 연산 밀림: 스캔 한 번에 평균 {c.recent*1000:.0f} ms 걸린다 (제한 {LIMIT*1000:.0f} ms)', '')
+        c.due = t+c.recent; c.lag += 1
+        if c.drive_t == t and c.drive is not before[0]: c.next, (c.drive, c.drive_t) = c.drive, before
+    return answer(c, t)
+
+
+def answer(c, t):
+    """지금 차에 걸린 속도와 핸들, 최근 1초의 계산 시간(ms), 처음부터의 평균(ms), 밀린 시간(초)"""
+    d = c.drive if c.drive and t-c.drive_t < .3 else (0., 0.)    # 명령이 0.3초 끊기면 실제 차처럼 선다
+    return (*d, c.recent*1000, c.total/max(1, c.scans)*1000, c.lag*.025)
 
 
 def routes(k):

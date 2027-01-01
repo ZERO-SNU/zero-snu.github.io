@@ -182,13 +182,18 @@ self.path_pub.publish(path)</pre>
 <tr><td><b>벽 충돌</b></td><td>차(58 x 31 cm)의 네 모서리나 각 변의 가운데가 벽에 1.25 cm보다 가까워지면 그 맵은 끝난다</td></tr>
 <tr><td><b>상자 충돌</b></td><td>차가 상자(30 x 30 cm)에 조금이라도 겹치면 그 맵은 끝난다</td></tr>
 <tr><td><b>시간 초과</b></td><td>한 맵에서 180초가 지나면 끝난다</td></tr>
+<tr><td><b>계산 시간</b></td><td>스캔 한 번에 <b>평균 15 ms</b>까지 쓸 수 있다. 넘으면 걸린 시간만큼 속도와 핸들 명령이 늦게 나가고, 그동안 들어온 스캔은 버려진다. 최근 1초의 평균으로 재고, 노드를 나눠도 모두 더한다</td></tr>
 <tr><td><b>코드 오류</b></td><td>코드가 멈추면 그 맵은 끝난다</td></tr>
 <tr><td><b>도중에 끝난 맵</b></td><td>그때까지 통과한 웨이포인트는 그대로 센다. 다음 맵은 출발선에서 새로 시작한다</td></tr>
 <tr><td><b>명령의 한계</b></td><td>속도는 0~6 m/s, 핸들은 ±0.33 rad으로 잘린다. 후진은 없다</td></tr>
 <tr><td><b>여러 번 올리면</b></td><td>마지막에 올린 코드로 정한다. 느려졌다면 전의 코드를 다시 올린다</td></tr>
-<tr><td><b>운</b></td><td>같은 맵에서 같은 코드는 늘 같은 결과가 나온다. 센서의 작은 오차도 매번 똑같다</td></tr>
+<tr><td><b>운</b></td><td>같은 맵에서 같은 코드는 늘 같은 결과가 나온다. 센서의 작은 오차도 매번 똑같다. 계산이 15 ms 근처면 연산 밀림 때문에 조금 달라질 수 있다</td></tr>
 </table>
-<p>바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다. Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 보인다. 순위표의 <b>기본 코드</b>는 비교용이다. 이 코드를 넘는 것을 첫 목표로 삼는다.</p>
+<h3>8.5 계산 시간</h3>
+<p>LiDAR는 25 ms마다 거리를 잰다. 실차에서는 위치 추정과 센서도 같은 컴퓨터를 쓰니, 우리 코드가 쓸 수 있는 시간을 <b>15 ms</b>로 정했다. 4 m/s로 달릴 때 60 ms가 걸리면 24 cm를 옛 명령으로 달리는 셈이다.</p>
+<p>Drive가 끝나면 맵마다 <b>계산 평균</b>이 나온다. 10 ms 아래로 맞추면 안전하다. 공식 순위는 채점 컴퓨터에서 잰 시간으로 정하므로, Drive에서 잰 값과 조금 다를 수 있다. 젯슨에서 걸리는 시간과도 다르다.</p>
+<h3>8.6 참고 값과 보이는 때</h3>
+<p>바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다. Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 보인다. 순위표의 <b>기본 코드</b>는 비교용이라 순위가 없다. 이 코드를 넘는 것을 첫 목표로 삼는다.</p>
 
 <h2>9. 추가 Tip</h2>
 <p>스켈레톤은 간단한 예제다. 함수와 노드의 구조까지 자유롭게 바꿔도 된다. 받는 토픽과 <code>/drive</code>만 지키면 된다. 아래에서 하나씩 골라 더해 본다.</p>
@@ -204,7 +209,7 @@ self.path_pub.publish(path)</pre>
 
 folder = get_package_share_directory('my_drive')
 line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속도</pre>
-<p>SQP와 MPC는 <code>scipy.optimize</code>로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 <code>numpy</code>, <code>scipy</code>, <code>cv2</code>만 쓸 수 있다. 계산이 무거우면 실차에서는 늦을 수 있다.</p>
+<p>SQP와 MPC는 <code>scipy.optimize</code>로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 <code>numpy</code>, <code>scipy</code>, <code>cv2</code>만 쓸 수 있다. 계산이 15 ms를 넘으면 명령이 밀린다.</p>
 <p>참고: <a href="https://github.com/TUMFTM/global_racetrajectory_optimization">레이스라인 만들기 (TUM)</a>, <a href="https://github.com/ForzaETH/race_stack">레이스 코드 전체 (ForzaETH)</a>, <a href="https://arxiv.org/abs/2209.04346">MAP 조향 논문</a>, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize</a></p>
 <p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵의 웨이포인트를 모두 통과한다.</p>
 <table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 5.2의 점수와 5.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 차에서 시작해 부드럽게 비켜 가는 길을 만든다(Frenet). Drive에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
@@ -220,6 +225,7 @@ line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속�
 <tr><td><code>IndentationError</code></td><td>줄 앞의 빈칸을 스페이스 4칸씩 맞춘다</td></tr>
 <tr><td><code>race.launch.py 가 여러 개다</code></td><td>폴더를 잘못 올려 두 벌이 생겼다. 팀 폴더에 <code>my_drive</code> 하나만 남긴다</td></tr>
 <tr><td><code>No executable ... found</code></td><td>새로 만든 노드를 <code>setup.py</code>에 적는다</td></tr>
+<tr><td><code>연산 밀림</code></td><td>계산이 15 ms를 넘었다. 반복문을 <code>numpy</code>로 바꾸거나 후보의 수를 줄인다</td></tr>
 <tr><td>코드가 답하지 않는다</td><td>끝나지 않는 반복문을 찾는다</td></tr>
 <tr><td>벽 충돌이 코너에서만 난다</td><td><code>min_speed</code>를 낮추거나 더 일찍 줄인다</td></tr>
 <tr><td>장애물 충돌이 난다</td><td><code>margin</code>을 늘리고 상자 앞에서 속도를 줄인다</td></tr></table>
@@ -227,10 +233,10 @@ line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속�
 <h2>11. 마감</h2>
 <p><b class="red">{UNTIL}</b> 24시까지 팀 폴더에 올린 코드로 최종 순위를 정한다. commit만 하고 <b>push 하지 않은 코드는 세지 않는다.</b> 마감 직전에는 문제가 생겨도 고칠 시간이 없으니, 잘 달리는 코드를 미리 올려 두고 더 좋아질 때마다 바꾼다.</p>
 
-<h2 style="break-before:page">12. 대회 다음, 실차까지</h2>
+<h2>12. 대회 다음, 실차까지</h2>
 <p>시뮬레이터에서 세 맵을 모두 돌았다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.</p>
 {REAL}
-<ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 시뮬레이터는 코드를 기다려 주지만, 실차는 계산하는 동안에도 나아간다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
+<ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 실차의 젯슨은 채점 컴퓨터와 속도가 달라서, 실차에서 다시 재야 한다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
 '''
 CSS = '''@page{size:A4;margin:20mm 19mm 18mm;@bottom-center{content:counter(page) " / " counter(pages);font:400 9pt "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#444}}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
