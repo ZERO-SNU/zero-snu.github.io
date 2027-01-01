@@ -127,11 +127,10 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
 }
 // 한 팀의 점수. runs: 맵마다의 { wp, at, split }. wp: 세 맵에서 통과한 웨이포인트의 합, time: 맵마다 마지막 웨이포인트를 지난 때의 합(초)
 export const score = runs => { const add = k => runs.reduce((a, r) => a + (r[k] || 0), 0), laps = runs.flatMap(r => r.split || []); return { wp: add('wp'), of: add('of'), time: Math.round(add('at') * 1000) / 1000, best: laps.length ? min(...laps) : null }; };
-// 순위: 웨이포인트가 많은 팀, 같으면 시간이 짧은 팀. 둘 다 같으면 같은 순위다. 비교용(기본 코드 easy 와 ta)은 순위가 없다. 채점과 Ranking 이 함께 쓴다.
-export const EXTRA = ['easy', 'ta'];
+// 순위: 웨이포인트가 많은 팀, 같으면 시간이 짧은 팀. 둘 다 같으면 같은 순위다. 기본 코드(easy)는 비교용이라 순위가 없다. 채점과 Ranking 이 함께 쓴다.
 export function rank(rows) {
   const worse = (a, b) => b.wp - a.wp || a.time - b.time; rows.sort(worse);
-  for (const r of rows) r.rank = null; const T = rows.filter(r => !EXTRA.includes(r.team));
+  for (const r of rows) r.rank = null; const T = rows.filter(r => r.team !== 'easy');
   for (const [i, r] of T.entries()) r.rank = i && !worse(T[i - 1], r) ? T[i - 1].rank : i + 1; return rows;
 }
 // 부딪히면 뒤에 있던 차의 책임이다. 앞지르는 차는 1 m 넘게 앞서야 뒤차가 아니게 된다. gap: 0번 차가 1번 차보다 앞선 거리.

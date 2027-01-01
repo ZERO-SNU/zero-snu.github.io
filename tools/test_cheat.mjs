@@ -11,7 +11,7 @@ class A(Node):
     def __init__(self):
         super().__init__('a'); self.m = AckermannDriveStamped(); self.p = self.create_publisher(AckermannDriveStamped, '/drive', 1); self.create_subscription(LaserScan, '/scan', self.cb, 1)
     def cb(self, s):
-        ${cb}; self.m.drive.speed = .8; self.p.publish(self.m)
+        ${cb}; self.m.drive.speed = .3; self.p.publish(self.m)
 def main(): rclpy.init(); rclpy.spin(A())
 main()
 `;
