@@ -87,7 +87,7 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
   const cars = teams.map((t, k) => {
     const i = floor(k / teams.length * n), a = m.line[i], b = m.line[(i + 3) % n], h = atan2(b[1] - a[1], b[0] - a[0]), X = new Array(7).fill(0);
     X[0] = a[0]; X[1] = a[1]; X[4] = h;
-    return { ...t, i, X, dist: 0, laps: [], state: RUN, order: [0, 0], off: [0, 0, 0], wheel: [0, 0, 0], hs: new Array(ds + RULE.late + RULE.sub).fill(0), gap: 1e9, top: 0 };
+    return { ...t, i, X, dist: 0, laps: [], state: RUN, order: [0, 0], off: [0, 0, 0], wheel: [0, 0, 0], hs: new Array(ds + RULE.late + RULE.sub).fill(0), gap: 1e9, top: 0, n: 0, wp: 0, at: 0 };
   });
   const body = c => [c.X[0], c.X[1], c.X[4]]; let back = 0, t = 0;
   for (let k = 0; k < RULE.limit * laps / RULE.tick; k++) {
@@ -99,14 +99,16 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
       if (!o) c.state = '코드 오류'; else if (o.every(isFinite)) c.order = [min(RULE.maxSpeed, max(0, o[0])), min(RULE.maxSteer, max(-RULE.maxSteer, o[1]))]; else c.order = [0, c.order[1]];
       const w = c.wheel; c.wheel = [w[0] + v * cos(w[2]) * RULE.tick, w[1] + v * sin(w[2]) * RULE.tick, w[2] + r * RULE.tick];
     }
-    yield { t, cars: cars.map(c => ({ team: c.team, pose: body(c), v: c.X[3], order: c.order, scan: c.scan, laps: c.laps, dist: c.dist, state: c.state })) };
+    yield { t, cars: cars.map(c => ({ team: c.team, pose: body(c), v: c.X[3], order: c.order, scan: c.scan, laps: c.laps, wp: c.wp, dist: c.dist, state: c.state })) };
     for (const c of cars) {
       c.hs.splice(0, RULE.sub); for (let i = 0; i < RULE.sub; i++) c.hs.push(c.order[1]);
       step(c.X, c.hs.slice(0, RULE.sub), new Array(RULE.sub).fill(c.order[0]), p); c.top = max(c.top, c.X[3]);
       const B = body(c); let j = c.i, best = 1e9;
       for (const [x, y, i] of m.spots) { if ((i - c.i + 8 + n) % n > 32) continue; const d = (x - B[0]) ** 2 + (y - B[1]) ** 2; if (d < best) best = d, j = i; }
+      // 웨이포인트는 순서대로 센다. 뒤로 가면 줄고, 전에 간 곳을 넘어야 기록(wp)이 늘어난다. at 은 마지막으로 늘어난 때다.
+      const q = (j - c.i + n) % n; c.n += q > n / 2 ? q - n : q; if (c.n > c.wp) { c.wp = min(c.n, n * laps); c.at = t + RULE.tick; }
       c.dist += ((m.s[j] - m.s[c.i] + 1.5 * m.length) % m.length) - m.length / 2; c.i = j;
-      if (c.dist >= m.length * (c.laps.length + 1)) c.laps.push(t + RULE.tick);
+      if (c.wp >= n * (c.laps.length + 1)) c.laps.push(t + RULE.tick);
       if (c.state !== RUN) continue;
       const gap = min(...corners(B).map(q => wall(m, ...q))); c.gap = min(c.gap, gap); if (gap < .0125) c.state = '벽 충돌';
       else if (boxes.some(b => touching(B, b))) c.state = '장애물 충돌';
@@ -119,12 +121,14 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
     if (cars.some(c => c.state !== RUN)) break;
   }
   if (cars.length === 1 && cars[0].state === RUN) cars[0].state = '시간 초과';
-  const out = cars.map(c => ({ team: c.team, state: c.state, laps: c.laps.length, dist: c.dist, time: c.state === '완주' ? c.laps.at(-1) : null, split: c.laps.map((q, i) => q - (c.laps[i - 1] || 0)), gap: c.gap, top: c.top }));
+  const out = cars.map(c => ({ team: c.team, state: c.state, laps: c.laps.length, wp: c.wp, of: n * laps, at: c.at, dist: c.dist, time: c.state === '완주' ? c.laps.at(-1) : null, split: c.laps.map((q, i) => q - (c.laps[i - 1] || 0)), gap: c.gap, top: c.top }));
   return { cond, t, cars: out, winner: out.length < 2 ? -1 : winner(out) };
 }
-// 순위: 완주한 맵 수, 평균 기록, 달린 거리 순서. 같으면 같은 순위다. 채점과 Leaderboard 가 함께 쓴다.
+// 한 팀의 점수. runs: 맵마다의 { wp, at, split }. wp: 세 맵에서 통과한 웨이포인트의 합, time: 맵마다 마지막 웨이포인트를 지난 때의 합(초)
+export const score = runs => { const add = k => runs.reduce((a, r) => a + (r[k] || 0), 0), laps = runs.flatMap(r => r.split || []); return { wp: add('wp'), of: add('of'), time: Math.round(add('at') * 1000) / 1000, best: laps.length ? min(...laps) : null }; };
+// 순위: 웨이포인트가 많은 팀, 같으면 시간이 짧은 팀. 둘 다 같으면 같은 순위다. 채점과 Ranking 이 함께 쓴다.
 export function rank(rows) {
-  const worse = (a, b) => b.done - a.done || (a.time ?? 0) - (b.time ?? 0) || (a.done ? 0 : b.dist - a.dist); rows.sort(worse);
+  const worse = (a, b) => b.wp - a.wp || a.time - b.time; rows.sort(worse);
   for (const [i, r] of rows.entries()) r.rank = i && !worse(rows[i - 1], r) ? rows[i - 1].rank : i + 1; return rows;
 }
 // 부딪히면 뒤에 있던 차의 책임이다. 앞지르는 차는 1 m 넘게 앞서야 뒤차가 아니게 된다. gap: 0번 차가 1번 차보다 앞선 거리.
