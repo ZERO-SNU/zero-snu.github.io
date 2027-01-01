@@ -4,7 +4,6 @@ date: 2026-08-28 18:00:00 +0900
 tags: [f1tenth, roboracer, autonomous-driving, ros2, overview]
 url: /posts/rr29-overview/
 cover: /assets/img/posts/rr29-overview/ov-hero.png
-images: [/assets/img/posts/rr29-overview/ov-hero.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "1. Overview"

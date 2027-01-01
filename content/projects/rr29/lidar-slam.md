@@ -4,7 +4,6 @@ date: 2026-08-29 18:00:00 +0900
 tags: [lidar, slam, occupancy-grid, scan-matching, loop-closure]
 url: /posts/rr29-lidar-slam/
 cover: /assets/img/posts/rr29-lidar-slam/map-result.png
-images: [/assets/img/posts/rr29-lidar-slam/map-result.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "2. LiDAR와 SLAM"

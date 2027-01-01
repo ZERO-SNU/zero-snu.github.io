@@ -7,7 +7,6 @@ date: 2026-12-31 19:03:00 +0900
 tags: [build, hardware]
 url: /posts/build-lidar/
 cover: /assets/img/posts/build/fov.png
-images: [/assets/img/posts/build/fov.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 weight: 3

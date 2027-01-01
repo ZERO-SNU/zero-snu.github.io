@@ -4,7 +4,6 @@ date: 2026-09-02 18:00:00 +0900
 tags: [pure-pursuit, control, lookahead, understeer, latency]
 url: /posts/rr29-pure-pursuit/
 cover: /assets/img/posts/rr29-pure-pursuit/pp-geometry.png
-images: [/assets/img/posts/rr29-pure-pursuit/pp-geometry.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "6. Pure Pursuit"

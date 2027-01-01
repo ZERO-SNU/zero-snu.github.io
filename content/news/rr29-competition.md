@@ -5,7 +5,6 @@ description: 2026년 8월 부산, IFAC 2026에서 열린 자율주행 레이싱 
 tags: [roboracer, f1tenth]
 url: /posts/rr29-competition/
 cover: /assets/img/posts/rr29-overview/lobby-card.jpg
-images: [/assets/img/posts/rr29-overview/lobby-card.jpg]
 ---
 
 {{% cells "1fr 1fr 20rem" %}}

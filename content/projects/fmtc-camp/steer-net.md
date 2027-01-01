@@ -4,7 +4,6 @@ date: 2026-12-29 09:10:00 +0900
 tags: [fmtc-s1, deep-learning, cnn, imitation-learning, control]
 url: /posts/s1-steer-net/
 cover: /assets/img/posts/s1-steer-net/sn-hero.png
-images: [/assets/img/posts/s1-steer-net/sn-hero.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "2. Neural Network 조향"

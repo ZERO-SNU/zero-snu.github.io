@@ -4,7 +4,6 @@ date: 2026-12-29 09:40:00 +0900
 tags: [fmtc-s1, lidar, obstacle-avoidance, lane-change, state-machine]
 url: /posts/s1-obstacle-avoidance/
 cover: /assets/img/posts/s1-obstacle-avoidance/av-road.png
-images: [/assets/img/posts/s1-obstacle-avoidance/av-road.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "5. 장애물 회피"

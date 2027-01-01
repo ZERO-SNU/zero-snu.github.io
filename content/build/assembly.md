@@ -7,7 +7,6 @@ date: 2026-12-31 19:01:00 +0900
 tags: [build, hardware]
 url: /posts/build-assembly/
 cover: /assets/img/posts/build/car.jpg
-images: [/assets/img/posts/build/car.jpg]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 weight: 1

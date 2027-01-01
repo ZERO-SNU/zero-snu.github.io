@@ -4,7 +4,6 @@ date: 2026-12-29 09:00:00 +0900
 tags: [fmtc-s1, autonomous-driving, ros2, overview]
 url: /posts/s1-overview/
 cover: /assets/img/posts/s1-overview/ov-flow.png
-images: [/assets/img/posts/s1-overview/ov-flow.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "1. Overview"

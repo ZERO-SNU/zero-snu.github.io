@@ -4,7 +4,6 @@ date: 2026-12-29 09:50:00 +0900
 tags: [fmtc-s1, arduino, serial, feedback-control, safety]
 url: /posts/s1-actuation/
 cover: /assets/img/posts/s1-actuation/ct-hysteresis.png
-images: [/assets/img/posts/s1-actuation/ct-hysteresis.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "6. 명령 전달과 조향 제어"

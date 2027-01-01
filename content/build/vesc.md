@@ -7,7 +7,6 @@ date: 2026-12-31 19:02:00 +0900
 tags: [build, hardware]
 url: /posts/build-vesc/
 cover: /assets/img/posts/build/wiring.png
-images: [/assets/img/posts/build/wiring.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 weight: 2

@@ -4,7 +4,6 @@ date: 2026-12-29 09:20:00 +0900
 tags: [fmtc-s1, computer-vision, lane-detection, opencv, perspective]
 url: /posts/s1-lane-detection/
 cover: /assets/img/posts/s1-lane-detection/la-steps.png
-images: [/assets/img/posts/s1-lane-detection/la-steps.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "3. 차선 찾기"

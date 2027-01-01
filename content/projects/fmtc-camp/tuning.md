@@ -4,7 +4,6 @@ date: 2026-12-29 10:00:00 +0900
 tags: [fmtc, education, tuning, calibration, autonomous-driving]
 url: /posts/s1-tuning/
 cover: /assets/img/posts/s1-tuning/cp-align.png
-images: [/assets/img/posts/s1-tuning/cp-align.png]
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "7. 튜닝"
 short: 튜닝

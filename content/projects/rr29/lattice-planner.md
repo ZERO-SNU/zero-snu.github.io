@@ -4,7 +4,6 @@ date: 2026-09-01 18:00:00 +0900
 tags: [lattice-planner, a-star, local-planning, obstacle-avoidance]
 url: /posts/rr29-lattice-planner/
 cover: /assets/img/posts/rr29-lattice-planner/pl-astar.png
-images: [/assets/img/posts/rr29-lattice-planner/pl-astar.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "5. Lattice Planner"

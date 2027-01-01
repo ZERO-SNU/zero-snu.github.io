@@ -21,7 +21,7 @@
 <script>
 { // 읽은 만큼 트랙 위의 차가 나아간다
   const q = s => document.querySelector(s), map = q('.zp-map'), a = map.querySelector('.a'), b = map.querySelector('.b'), car = map.querySelector('.car'), L = a.getTotalLength(),
-    links = [...document.querySelectorAll('.zp-toc a')], hs = links.map(l => document.getElementById(decodeURIComponent(l.hash.slice(1))).closest('section')), N = hs.length;
+    links = [...document.querySelectorAll('.zp-toc a')], hs = links.map(l => document.getElementById(decodeURIComponent(l.hash.slice(1))).closest('section')), N = hs.length || 1;
   const g = map.querySelector('g'), at = i => (i + .5) / N * L;
   hs.forEach((h, i) => { const p = a.getPointAtLength(at(i)); g.insertAdjacentHTML('beforeend', `<circle cx="${p.x}" cy="${p.y}" r=".62"/><text x="${p.x}" y="${p.y + .3}">${i + 1}</text>`); });
   b.setAttribute('d', a.getAttribute('d')); b.style.strokeDasharray = L;

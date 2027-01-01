@@ -4,7 +4,6 @@ date: 2026-08-30 18:00:00 +0900
 tags: [particle-filter, bayes-filter, kalman-filter, mcl, localization, lidar, odometry]
 url: /posts/rr29-particle-filter/
 cover: /assets/img/posts/rr29-particle-filter/pf-scoring.png
-images: [/assets/img/posts/rr29-particle-filter/pf-scoring.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "3. Particle Filter"

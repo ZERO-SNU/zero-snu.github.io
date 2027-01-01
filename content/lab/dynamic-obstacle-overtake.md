@@ -5,7 +5,6 @@ description: 상대차를 알아보고, 언제 어느 쪽으로 추월할지 정
 tags: [opponent-detection, overtaking, state-machine, clustering, tracking, lattice-planner, ros2]
 url: /posts/dynamic-obstacle-overtake/
 cover: /assets/img/posts/dynamic-obstacle/choose-side.png
-images: [/assets/img/posts/dynamic-obstacle/choose-side.png]
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 ---
 

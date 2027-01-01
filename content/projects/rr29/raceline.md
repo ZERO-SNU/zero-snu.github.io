@@ -4,7 +4,6 @@ date: 2026-08-31 18:00:00 +0900
 tags: [raceline, minimum-curvature, speed-profile, global-planning]
 url: /posts/rr29-raceline/
 cover: /assets/img/posts/rr29-raceline/rl-speed-map.png
-images: [/assets/img/posts/rr29-raceline/rl-speed-map.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "4. Raceline"

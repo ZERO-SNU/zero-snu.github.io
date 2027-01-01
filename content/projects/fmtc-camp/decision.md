@@ -4,7 +4,6 @@ date: 2026-12-29 09:30:00 +0900
 tags: [fmtc-s1, yolo, object-detection, state-machine, decision-making]
 url: /posts/s1-decision/
 cover: /assets/img/posts/s1-decision/sg-rule.png
-images: [/assets/img/posts/s1-decision/sg-rule.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 linkTitle: "4. 정지선, 신호등, 판단"

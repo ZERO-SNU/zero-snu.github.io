@@ -7,7 +7,6 @@ date: 2026-12-31 19:05:00 +0900
 tags: [build, hardware]
 url: /posts/build-first-drive/
 cover: /assets/img/posts/build/modes.png
-images: [/assets/img/posts/build/modes.png]
 math: true
 authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 weight: 5

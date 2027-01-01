@@ -133,7 +133,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .ab h3{font-size:1.125rem;font-weight:700}.ab li{font-size:.9375rem;line-height:1.75}.ab ul{margin-top:.4rem}
 .ab-year{display:grid;grid-template-columns:3fr 2fr;border-bottom:2px solid var(--ink)}
 .ab-track{padding-left:0;border-right:1px solid var(--ln);display:flex;flex-direction:column}
-.ab-map{width:100%;margin:auto 0;padding:.75rem 0}.ab-map .w{fill:var(--fl);stroke:var(--ln);stroke-width:.06}
+.ab-map{width:100%;margin:auto 0;padding:.75rem 0}.ab-map .w{fill:none;stroke:var(--ln);stroke-width:.08}
 .ab-map .s,.ab-map .v{fill:none;stroke-width:.62;stroke:var(--v)}.ab-map .v{stroke:#255690}.dark .ab-map .v{stroke:#6fa8e6}
 .ab-map .m{font-size:.4px;font-weight:700;text-anchor:middle;fill:#fff}.ab-map .s~.m{fill:#fff}.ab-map .p{fill:#f26a1b;stroke:#fff;stroke-width:.08}.ab-map .m.e{font-size:.5px}
 .ab-map .c path{fill:#14181f;stroke:#fff;stroke-width:.05}
@@ -286,3 +286,5 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 /* 한 칸에 여러 방법을 적는 표: 방법은 점으로 나열하고, 단계마다 가로선으로 나눈다 */
 .zp-body td ul{margin:0;padding-left:1.1rem;list-style:disc}.zp-body td li{margin:.15rem 0}.zp-body td li::marker{color:#8ab8f0}
 .zp-body table:has(td ul) tbody td{border-top:1px solid var(--ln)!important;padding-block:.8rem!important}
+/* 사진과 화면 캡처에는 흰 테두리를 두지 않는다. 흰 바탕은 그림에만 쓴다 */
+.zp-body .zero-fig img:is([src$=".jpg"],[src*="/screen."]){width:auto;max-width:100%!important;padding:0;background:none}
