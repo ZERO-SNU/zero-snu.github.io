@@ -137,12 +137,18 @@ class Planner:
         """상자 new 를 새로 알았거나 자리를 고쳤다"""
         new['block'] = self.block(new); far = self.far
         best, fresh = None, 'side' not in new
-        for side in (1, -1) if fresh else (new['side'],):
-            new['side'] = side; t = self.trial()
-            if best is None or t[0] < best[0]: best, keep = t, side
+        gap = lambda b: np.hypot(*(b['c']-new['c'])); by = [b for b in [self.post]+self.boxes if b is not new and gap(b) < 3.2 and far(b) > 1.5]; by = min(by, key=gap) if fresh and by else dict(side=1)
+        for side, turn in ((1, 1), (-1, 1), (1, -1), (-1, -1))[:4 if len(by) > 1 else 2] if fresh else ((new['side'], 1),):       # 가장 가까운 이웃과는 네 조합을 다 본다
+            new['side'] = side; by['side'] *= turn; t = self.trial(); now = by['side']; by['side'] *= turn
+            if best is None or t[0] < best[0]: best, keep, near = t, side, now
         new['side'] = keep
+        if fresh: by['side'] = near
+        if best[0] > 30:                                         # 너무 급한 길뿐이면 상자에 더 붙어서 지난다
+            old, new['block'] = new['block'], self.block(new, .06); t = self.trial()
+            if t[0] < best[0]-1: best = t
+            else: new['block'] = old
         for b in [self.post]+self.boxes if fresh else ():                    # 가까운 상자는 반대쪽으로 지나는 것이 나은지도 본다
-            if b is not new and np.hypot(*(b['c']-new['c'])) < 5.5 and far(b) > 2.:
+            if b is not new and b is not by and gap(b) < 5.5 and far(b) > 2.:
                 b['side'] *= -1; t = self.trial()
                 if t[0] < best[0]-.05: best = t
                 else: b['side'] *= -1

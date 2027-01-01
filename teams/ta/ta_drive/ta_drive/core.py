@@ -52,7 +52,7 @@ def profile(ds, k, use=.86, top=6., down=2.1, dmax=.295, ends=None):
     """점마다 낼 속도. 마찰의 use 배까지만 쓰고, 도는 데 쓰고 남은 힘으로 가속하고 멈춘다.
     ends: 한 바퀴가 아니라 일부 구간일 때, 양 끝의 속도"""
     k = np.maximum(np.abs(k), 1e-3); lim = 5.07*use
-    ay = np.minimum(lim, AY[((np.arctan(WB*k)[:, None]+SLIP) <= dmax).sum(1)-1]); q = np.minimum(top*top, ay/k)
+    ay = np.minimum(lim, AY[np.maximum(((np.arctan(WB*k)[:, None]+SLIP) <= dmax).sum(1)-1, 0)]); q = np.minimum(top*top, ay/k)
     n = len(q); s = int(np.argmin(q)); stop = s-n
     if ends: q[0], q[-1], s, stop = min(q[0], ends[0]**2), min(q[-1], ends[1]**2), n-1, 0
     q = q.tolist(); d = (2*ds).tolist(); k = k.tolist()
