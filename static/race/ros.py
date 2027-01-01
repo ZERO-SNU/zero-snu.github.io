@@ -127,6 +127,20 @@ class Car:
 
 
 LIMIT, clock = .015, time.perf_counter      # 스캔 한 번에 쓸 수 있는 계산 시간(초). 최근 1초의 평균이 이보다 길면 걸린 만큼 명령이 밀린다
+# 컴퓨터마다 빠르기가 달라서, 늘 같은 시험 계산(bench)을 사이사이 돌려 보고 걸린 시간을 기준 컴퓨터의 시간으로 바꾼다
+REF, marks, ARR, NUMS = .002, [], np.linspace(.1, 9., 1081), [i*.37 % 1 for i in range(6000)]      # REF: 기준 컴퓨터에서 bench 가 걸리는 시간(초)
+
+
+def bench():
+    t, s = clock(), 0.
+    for q in NUMS: s += q*q if q > .5 else max(q, .1)           # 파이썬 반복문과 numpy 를 반쯤 섞는다
+    for i in range(60): s += float(np.minimum(ARR*np.cos(ARR+i), 3.).argmax())
+    marks.append(clock()-t); del marks[:-20]
+
+
+def scale(): m = sum(marks)/max(1, len(marks)); return REF/m if m else 1.
+
+
 now, cars, car, proc, out = 0., {}, None, None, None       # out(차 번호, 글, 종류)는 JS 가 넣어 준다
 
 
@@ -500,6 +514,7 @@ def open_car(k, files, cmd, grid):
     global car, now
     if k == 0:
         now = 0.
+        for _ in range(20): bench()
         for n in [n for n, m in sys.modules.items() if (getattr(m, '__file__', None) or '').startswith('/ws')]: del sys.modules[n]
         car = None; os.chdir('/'); shutil.rmtree('/ws', True); cars.clear()
     files, cmd = json.loads(files), json.loads(cmd); root = f'/ws/{k}'; os.makedirs(root)
@@ -561,7 +576,8 @@ def tick(k, t, scan, x, y, yaw, vx, vy, w, ox, oy, oyaw):
         while not r.off and not r.proc.dead and r.next <= t+1e-9:
             r.next += max(r.period, .005); guard(r.proc, r.cb); pump()
     if all(q.dead for q in c.procs): return None
-    c.total += c.cost; c.scans += 1
+    if c.scans % 10 == 0: bench()
+    c.cost *= scale(); c.total += c.cost; c.scans += 1
     if t >= 1: c.costs = (c.costs+[c.cost])[-40:]                # 출발하고 1초는 준비 시간이라 빼고, 그 뒤 스캔 40번의 평균을 본다
     c.recent = sum(c.costs)/40 if len(c.costs) == 40 else 0.
     if c.recent > LIMIT:

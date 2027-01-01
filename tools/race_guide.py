@@ -191,7 +191,7 @@ self.path_pub.publish(path)</pre>
 </table>
 <h3>8.5 계산 시간</h3>
 <p>LiDAR는 25 ms마다 거리를 잰다. 실차에서는 위치 추정과 센서도 같은 컴퓨터를 쓰니, 우리 코드가 쓸 수 있는 시간을 <b>15 ms</b>로 정했다. 4 m/s로 달릴 때 60 ms가 걸리면 24 cm를 옛 명령으로 달리는 셈이다.</p>
-<p>Drive가 끝나면 맵마다 <b>계산 평균</b>이 나온다. 10 ms 아래로 맞추면 안전하다. 공식 순위는 채점 컴퓨터에서 잰 시간으로 정하므로, Drive에서 잰 값과 조금 다를 수 있다. 젯슨에서 걸리는 시간과도 다르다.</p>
+<p>Drive가 끝나면 맵마다 <b>계산 평균</b>이 나온다. 노트북마다 빠르기가 달라서, 똑같은 시험 계산을 함께 돌려 <b>기준 컴퓨터의 시간으로 바꾼 값</b>이다. 그래도 조금은 다를 수 있으니 10 ms 아래로 맞추면 안전하다. 공식 순위는 채점 컴퓨터에서 정한다.</p>
 <h3>8.6 참고 값과 보이는 때</h3>
 <p>바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다. Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 보인다. 순위표의 <b>기본 코드</b>는 비교용이라 순위가 없다. 이 코드를 넘는 것을 첫 목표로 삼는다.</p>
 
@@ -236,7 +236,7 @@ line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속�
 <h2>12. 대회 다음, 실차까지</h2>
 <p>시뮬레이터에서 세 맵을 모두 돌았다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.</p>
 {REAL}
-<ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 실차의 젯슨은 채점 컴퓨터와 속도가 달라서, 실차에서 다시 재야 한다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
+<ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 실차의 젯슨은 기준 컴퓨터와 속도가 달라서, 실차에서 다시 재야 한다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
 '''
 CSS = '''@page{size:A4;margin:20mm 19mm 18mm;@bottom-center{content:counter(page) " / " counter(pages);font:400 9pt "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#444}}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}

@@ -12,7 +12,7 @@ if (process.argv[2] === '--one') {
   const env = await load(loadPyodide, fs.readFileSync(R + 'ros.py', 'utf8')), t0 = performance.now(); let r;
   try { const g = await open(env, raw(), teams, (k, s, kind) => { if (log) console.error(k, s); if (kind === 'bad') last.push(s); }, { cond }); for (; ;) { const q = g.next(); if (q.done) { r = q.value; break; } if (Math.round(q.value.t * 40) % 40 === 0) console.log('.'); } }
   catch (e) { r = { cond, error: String(e.message || e).split('\n').slice(-3).join(' ').slice(0, 300), cars: [] }; }
-  if (last.length) r.error = (r.cars.some(c => c.state === '코드 오류') ? last.filter(s => !/^\[ERROR\]|^\s|Traceback/.test(s)).at(-1) : r.error); r.ms = Math.round(performance.now() - t0);
+  if (last.length) r.error = (r.cars.some(c => c.state === '코드 오류') ? last.filter(s => !/^\[ERROR\]|^\s|Traceback/.test(s)).at(-1) : r.error); r.ms = Math.round(performance.now() - t0); r.speed = env.py.runPython('import ros; ros.scale()');
   console.log('\nRESULT ' + JSON.stringify(r)); process.exit(0);
 }
 const one = job => new Promise(done => {
@@ -23,7 +23,7 @@ const [, , dir, boardFile] = process.argv, old = fs.existsSync(boardFile) ? JSON
 const teams = fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory() && /^[\w.-]{1,30}$/.test(e.name)).map(e => ({ team: e.name, files: read(path.join(dir, e.name)) })).filter(t => Object.keys(t.files).length); for (const t of teams) t.key = hash(sim + JSON.stringify(t.files));
 const jobs = []; for (const t of teams) for (const cond of conds) jobs.push({ id: `${t.key} ${cond}`, teams: [t], cond });
 const todo = jobs.filter(j => !(cache[j.id] = old.cache?.[j.id])); console.log(`경기 ${jobs.length}개 중 새로 ${todo.length}개`);
-await Promise.all(Array.from({ length: Math.min(2, os.availableParallelism()) }, async () => { for (let j; j = todo.shift();) { const r = await one({ teams: j.teams.map(({ team, files }) => ({ team, files })), cond: j.cond }); cache[j.id] = { error: r.error, cars: r.cars.map(c => ({ state: c.state, laps: c.laps, time: c.time, split: c.split, gap: c.gap, top: c.top, wp: c.wp, at: c.at, ms: c.ms, lag: c.lag })) }; console.log(j.teams.map(t => t.team).join(' 대 '), j.cond, r.cars.map(c => `${c.state} ${c.time?.toFixed(2) || ''}`).join(' / '), r.error || '', r.ms + ' ms'); } }));
+await Promise.all(Array.from({ length: Math.min(2, os.availableParallelism()) }, async () => { for (let j; j = todo.shift();) { const r = await one({ teams: j.teams.map(({ team, files }) => ({ team, files })), cond: j.cond }); cache[j.id] = { error: r.error, cars: r.cars.map(c => ({ state: c.state, laps: c.laps, time: c.time, split: c.split, gap: c.gap, top: c.top, wp: c.wp, at: c.at, ms: c.ms, lag: c.lag })) }; console.log(j.teams.map(t => t.team).join(' 대 '), j.cond, r.cars.map(c => `${c.state} ${c.time?.toFixed(2) || ''}`).join(' / '), r.error || '', r.ms + ' ms', '빠르기 ' + r.speed?.toFixed(2)); } }));
 const now = new Date().toISOString(), of = raw().line.length * RULE.laps, rows = rank(teams.map(t => {
   const solo = conds.map(c => cache[`${t.key} ${c}`]), runs = solo.map(r => ({ state: r.error || r.cars[0]?.state || '실행 실패', laps: r.cars[0]?.laps || 0, time: r.cars[0]?.time || null, split: r.cars[0]?.split, gap: r.cars[0]?.gap, top: r.cars[0]?.top, ms: r.cars[0]?.ms, lag: r.cars[0]?.lag, wp: r.cars[0]?.wp || 0, of, at: r.cars[0]?.at || 0 })), prev = old.teams.find(q => q.team === t.team), same = prev?.key === t.key;
   return { team: t.team, ...score(runs), runs, at: same ? prev.at : now, fresh: !same, key: t.key, files: Object.keys(t.files) };
