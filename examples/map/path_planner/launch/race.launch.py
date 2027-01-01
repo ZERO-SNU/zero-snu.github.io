@@ -9,7 +9,7 @@ def generate_launch_description():
     config = PathJoinSubstitution([FindPackageShare('path_planner'), 'config', 'race.yaml'])
     log = ['--ros-args', '--log-level', LaunchConfiguration('log_level')]
     return LaunchDescription([
-        DeclareLaunchArgument('log_level', default_value='info', description='debug 로 바꾸면 계산 과정이 모두 나온다'),
+        DeclareLaunchArgument('log_level', default_value='info', description='set to debug to print every step'),
         Node(package='path_planner', executable='planner_node', parameters=[config], arguments=log, output='screen'),
         Node(package='path_tracker', executable='tracker_node', parameters=[config], arguments=log, output='screen'),
     ])

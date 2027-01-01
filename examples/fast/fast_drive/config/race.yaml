@@ -1,6 +1,6 @@
 fast_node:
   ros__parameters:
-    max_speed: 4.0
-    margin: 0.24
-    brake: 1.8
-    grip: 4.2
+    max_speed: 4.0      # top speed (m/s)
+    margin: 0.24        # extra radius around obstacles (m)
+    brake: 1.8          # braking we rely on (m/s^2). Lower is safer
+    grip: 4.2           # sideways acceleration in corners (m/s^2). Lower is slower and safer

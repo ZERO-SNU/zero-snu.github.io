@@ -2,7 +2,7 @@
 <package format="3">
   <name>path_tracker</name>
   <version>0.1.0</version>
-  <description>길 위의 점을 향해 꺾는 Pure Pursuit</description>
+  <description>Pure Pursuit tracker with Frenet avoidance</description>
   <maintainer email="zero@example.com">ZERO</maintainer>
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>

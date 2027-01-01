@@ -2,7 +2,7 @@
 <package format="3">
   <name>path_planner</name>
   <version>0.1.0</version>
-  <description>지도에서 가운데 길과 속도를 만든다</description>
+  <description>Makes the middle line and its speed from the map</description>
   <maintainer email="zero@example.com">ZERO</maintainer>
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>

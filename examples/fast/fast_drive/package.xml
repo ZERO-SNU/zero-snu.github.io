@@ -2,7 +2,7 @@
 <package format="3">
   <name>fast_drive</name>
   <version>0.1.0</version>
-  <description>멈출 수 있는 거리에 맞춰 속도를 정하는 LiDAR 코드</description>
+  <description>LiDAR only driving, as fast as the car can stop</description>
   <maintainer email="zero@example.com">ZERO</maintainer>
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>

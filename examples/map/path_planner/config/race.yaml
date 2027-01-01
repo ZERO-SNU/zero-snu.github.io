@@ -1,12 +1,12 @@
 path_planner:
   ros__parameters:
-    max_speed: 4.0
-    grip: 2.8
-    brake: 2.0
+    max_speed: 4.0      # top speed (m/s)
+    grip: 2.8           # sideways acceleration in corners (m/s^2)
+    brake: 2.0          # braking before corners (m/s^2)
 
 path_tracker:
   ros__parameters:
-    ahead: 0.9
-    ahead_speed: 0.18
-    room: 0.4
-    slow: 2.5
+    ahead: 0.9          # basic distance to the target point (m)
+    ahead_speed: 0.18   # look farther when faster (s)
+    room: 0.4           # space to keep from objects (m)
+    slow: 2.5           # speed while avoiding (m/s)
