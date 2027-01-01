@@ -74,6 +74,11 @@ class DriveNode(Node):
         """
         free = dist.copy()
         # ---- your code here ----
+        for i in range(len(dist)):
+            w = np.arcsin(min(1.0, self.margin / dist[i]))
+            n = int(np.degrees(w))
+            a = max(0, i - n)
+            free[a:i + n + 1] = np.minimum(free[a:i + n + 1], dist[i])
 
         # ------------------------
         return free
@@ -95,6 +100,17 @@ class DriveNode(Node):
         """
         target = 0.0
         # ---- your code here ----
+        f = np.minimum(free, 3.0)
+        is_open = f > 0.9 * f.max()
+        best, start = (0, 0), None
+        for i, o in enumerate(list(is_open) + [False]):
+            if o and start is None:
+                start = i
+            if not o and start is not None:
+                if i - start > best[1] - best[0]:
+                    best = (start, i)
+                start = None
+        target = angle[(best[0] + best[1] - 1) // 2]
 
         # ------------------------
         return target
@@ -110,7 +126,7 @@ class DriveNode(Node):
         If the car swings left and right, lower steer_gain. If it turns too late, raise it.
         Next step:   Pure Pursuit (see the Guide).
         """
-        return 0.0
+        return self.steer_gain * target
 
     # ------------------------------------------------------------------ TODO 4
     def speed(self, target, free):
@@ -123,7 +139,7 @@ class DriveNode(Node):
         Next step:   slow down early when the road ahead is short. The car brakes at about 2 m/s^2,
                      so it can stop within d meters only if speed < sqrt(2 * 2 * d).
         """
-        return self.min_speed
+        return self.min_speed if abs(target) > np.radians(10) else self.max_speed
 
     # ------------------------------------------------------------------ main loop (done)
     def on_scan(self, scan):
