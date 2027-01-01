@@ -20,3 +20,4 @@
 @media(max-width:900px){.home{padding:2rem 1rem 3rem}.home header p{text-align:left}.home canvas{aspect-ratio:2.1}.steps{grid-template-columns:1fr}.steps li+li{border-left:0;padding-left:0;border-top:1px solid #475878}.q{grid-template-columns:1fr}.rn>div{gap:1.25rem;padding:0 1rem}.pg{padding:1.5rem 1rem 3rem}}
 /* 메뉴 줄은 스크롤해도 사이트 메뉴 아래에 붙어 있다 */
 .rn-wrap,.zr>.rn{position:sticky;top:3.5rem;z-index:10;width:100%}.rn-wrap~.zp{--hextra-navbar-height:calc(3.5rem + 49px)}@media(min-width:1001px){.rn-wrap~.zp .zp-toc{top:calc(3.5rem + 49px);height:calc(100svh - 3.5rem - 49px)}}
+.finals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1.5rem;margin:1.5rem 0 3rem}.finals canvas{display:block;width:100%;aspect-ratio:2.6}.finals figcaption{margin-top:.5rem;color:#c9d6e8;text-align:center}

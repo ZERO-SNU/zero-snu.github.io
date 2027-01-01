@@ -7,6 +7,8 @@ export const COND = ['장애물 없음', '장애물 적음', '장애물 많음']
 const when = s => new Date(s).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 // raw 주소는 5분 동안 옛 파일을 줄 수 있어서 API 로 먼저 묻는다(한 시간에 60번까지).
 const official = () => LOCAL ? get(RAW + 'teams/board.json') : get(`https://api.github.com/repos/${REPO}/contents/teams/board.json`, 'json', { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-cache' }).catch(() => get(`${RAW}main/teams/board.json`));
+// 마감 뒤 tools/final.mjs 가 만든 최종 결과. 마감은 final.mjs 의 DEADLINE 과 같다. 아직 없으면 null
+const UNTIL = +new Date('2027-01-10T15:00:00Z'), final = async () => LOCAL || Date.now() > UNTIL ? get(LOCAL ? RAW + 'teams/final.json' : `${RAW}main/teams/final.json`).catch(() => null) : null;
 // Drive 를 마치면 채점을 기다리지 않고 내 화면의 순위에 먼저 넣는다. 같은 시뮬레이터라 결과가 같다. 채점이 끝나면 그 결과를 쓴다.
 const WAIT = 'zero-race-wait', RUNS = 'zero-race-runs-', past = () => { try { return JSON.parse(localStorage[RUNS + me]); } catch { return []; } };
 export async function board() {
@@ -79,12 +81,19 @@ const PAGE = {
     p.append(H.length ? table(['달린 때', '구분', ...COND, '합계', '순위'], H.map(h => el('tr', '', '', el('td', when(h.at)), el('td', h.kind), ...h.runs.map(cell), el('td', '', '', el('b', points(h)), el('small', sec(h.time))), el('td', h.rank ? h.rank + '위' : '-')))) : el('p', '아직 달린 기록이 없다.'));
   },
   async ranking(app) {
-    const b = await board(), G = el('button', '그래프'), T = el('button', '표'), seg = el('div', '', 'seg', G, T), p = page(app, 'Ranking', '웨이포인트를 많이 통과한 팀이 위다. 같으면 시간이 짧은 팀이 위다.', seg), chart = graph(b);
+    const [b, f] = await Promise.all([board(), final()]); if (f) await finals(app, f);
+    const G = el('button', '그래프'), T = el('button', '표'), seg = el('div', '', 'seg', G, T), p = page(app, f ? '연습 순위' : 'Ranking', f ? '마감 전의 맵 세 개로 매긴 순위다.' : '지금은 연습 순위다. 최종 순위는 마감 뒤에 상자를 새로 놓고 정한다.', seg), chart = graph(b);
     const tbl = table(['순위', '팀', '통과한 웨이포인트', '시간 합', '가장 빠른 바퀴', '마지막으로 올린 때'], b.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team)), ...(r.wait ? [el('small', '채점 중')] : [])), el('td', points(r)), el('td', sec(r.time)), el('td', sec(r.best)), el('td', when(r.at)))));
     const show = t => { chart.hidden = t; tbl.hidden = !t; G.setAttribute('aria-pressed', !t); T.setAttribute('aria-pressed', t); }; G.onclick = () => show(false); T.onclick = () => show(true); p.append(chart, tbl); show(false);
     if (b.wait) { p.querySelector('header p').textContent = '방금 Drive에서 달린 결과를 먼저 넣었다. 채점이 끝나면 모두에게 보인다.'; setTimeout(() => { if (app.isConnected) { app.replaceChildren(); PAGE.ranking(app).catch(() => { }); } }, 60000); }
   },
 };
+// 최종 순위: 표와, 평가에 쓴 상자 배치
+async function finals(app, f) {
+  const p = page(app, '최종 순위', `마감 뒤에 뽑은 상자 배치로 맵 ${f.rounds.length}개를 달린 결과다.`), raw = await get(HERE + 'maps/venue.json'), name = i => `평가 ${i + 1}`, maps = el('div', '', 'finals');
+  p.append(table(['순위', '팀', '통과한 웨이포인트', '시간 합', ...f.rounds.map((_, i) => name(i))], f.teams.map(r => el('tr', '', '', el('td', '', '', el('b', r.rank)), el('td', '', '', el('b', label(r.team))), el('td', points(r)), el('td', sec(r.time)), ...r.runs.map(q => el('td', '', '', el('b', num(q.wp)), el('small', ended(q.state)), el('small', sec(q.at))))))), maps);
+  f.rounds.forEach((b, i) => { const c = el('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name(i)}의 상자 배치`); maps.append(el('figure', '', '', c, el('figcaption', `${name(i)}. 상자 ${b.length}개`))); map(c, raw, { road: '#0a101e', edge: '#dbe8f8', car: '#8ab8f0', line: '#fff' }).boxes(b); });
+}
 function graph(b) {
   const small = innerWidth < 700, W = Math.max(290, Math.min(1230, innerWidth - 66)), Ht = small ? 360 : 520, L = small ? 26 : 46, R = small ? 74 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
   const X = t => L + 14 + (t - t0) / (t1 - t0) * (W - L - R - 28), Y = r => top + 14 + (r - 1) / Math.max(1, n - 1) * (Ht - top - bot - 28), S = (t, a, x = '') => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); e.textContent = x; return e; };

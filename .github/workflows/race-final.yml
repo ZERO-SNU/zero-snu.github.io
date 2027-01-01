@@ -1,0 +1,44 @@
+name: "Race 최종 평가"
+# 마감(한국 시각 2027년 1월 10일 24시) 뒤에 한 번 돈다. GitHub 가 예약을 빠뜨릴 때가 있어 두 번 예약한다. 결과가 이미 있으면 아무것도 하지 않는다.
+on:
+  schedule:
+    - cron: '20 15 10 1 *'
+    - cron: '20 17 10 1 *'
+  workflow_dispatch:
+concurrency: {group: race-final}
+permissions: {contents: read}
+jobs:
+  grade:            # 팀 코드를 돌리는 곳. 저장소에 쓸 권한이 없다.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs: {done: "${{ steps.run.outputs.done }}"}
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm i --silent --no-save --prefix tools pyodide@0.29.5
+      - id: run
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          [ -f teams/final.json ] && exit 0
+          node tools/final.mjs
+          if [ -f teams/final.json ]; then echo "done=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.run.outputs.done
+        uses: actions/upload-artifact@v4
+        with: {name: final, path: teams/final.json}
+  publish:
+    needs: grade
+    if: needs.grade.outputs.done
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: {name: final, path: teams}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teams/final.json
+          git commit -m "Race 최종 순위"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 3; done; exit 1
