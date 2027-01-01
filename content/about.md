@@ -32,5 +32,8 @@ year:
   - {when: 학기 중, what: 교육과 스터디, where: "관악캠퍼스, 토요일 오후에는 시흥 FMTC에서 차량 운용"}
   - {when: 방학 중, what: 대회 준비, where: "FMTC, 관악캠퍼스"}
 goals: [실차급 자율주행 대회 도전, 딥러닝과 강화학습으로 달리는 End-to-End 주행 모델]
+contact:   # [이름, 보일 글자, 주소]. 메일은 [이메일, 주소, "mailto:주소"]
+  - [카카오톡, 오픈채팅, "https://open.kakao.com/o/sDTfmKXi"]
+  - [Instagram, "@snu.zero", "https://www.instagram.com/snu.zero/"]
 steps: [ROS 기초, 시뮬레이터, 핵심 알고리즘]
 ---

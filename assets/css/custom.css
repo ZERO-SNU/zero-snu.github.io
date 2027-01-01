@@ -293,3 +293,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 @font-face{font-family:"NanumSquare Neo";src:url(/fonts/nanum-square-neo-eb.woff2) format("woff2");font-weight:800;font-display:swap}
 .zero-fig .flow{display:block;width:100%;max-width:60rem;height:auto;margin:0 auto;padding:1rem 1.25rem;background:#fff;border-radius:8px;font-family:"NanumSquare Neo","Malgun Gothic",sans-serif}
 @media(max-width:700px){.zero-fig .flow{padding:.6rem}}
+/* 소개 페이지의 연락처 */
+.ab .ab-join b{font-size:1.125rem}.ab-join p{margin-top:0}.ab-join dl{margin:0}.ab-join dl div{display:flex;align-items:center;gap:1rem;border-top:1px solid #475878}.ab-join dt{width:6rem;font-weight:600;color:#c9d6e8}.ab-join dd{margin:0}
+.ab .ab-join a:not(.ab-btn){color:#8ab8f0}
