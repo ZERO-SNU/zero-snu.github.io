@@ -31,10 +31,7 @@ Ubuntu **22.04**, ROS 2 **Humble**, JetPack **6**. 하나가 다르면 나머지
 
 ## 1. 버전이 서로 묶여 있다
 
-```mermaid
-flowchart LR
-  J[JetPack 6<br/>Jetson용 묶음] --> U[Ubuntu 22.04<br/>운영체제] --> R[ROS 2 Humble<br/>프로그램 연결] --> Z[f1tenth_system<br/>차를 움직이는 기본 코드]
-```
+{{< fig src="/assets/img/posts/build/stack.webp" alt="JetPack 6, Ubuntu 22.04, ROS 2 Humble, f1tenth_system 순서로 쌓는다" width="1000" >}}{{< /fig >}}
 
 {{% cells %}}
 **JetPack**

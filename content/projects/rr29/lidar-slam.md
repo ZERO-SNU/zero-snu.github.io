@@ -103,11 +103,7 @@ $$
 ## 3. SLAM이 어려운 이유
 
 {{% cells "3fr 2fr" %}}
-```mermaid
-flowchart LR
-  A[Map을 그리려면<br/>위치가 필요] --> B[위치를 알려면<br/>Map이 필요]
-  B --> A
-```
+{{< fig src="/assets/img/posts/rr29-lidar-slam/egg.webp" alt="Map에는 위치가, 위치에는 Map이 필요하다" width="1000" >}}{{< /fig >}}
 ||
 **서로가 서로를 필요로 한다**
 
@@ -173,16 +169,7 @@ $$
 고무줄로 연결된 점들을 떠올린다. 출발점과 도착점 사이에 새 고무줄을 걸면, 오차가 한 곳에 몰리지 않고 모든 고무줄에 조금씩 나뉜다.
 {{% /cells %}}
 
-```mermaid
-flowchart LR
-  O[바퀴 이동량<br/>첫 추정] --> M[Scan Matching<br/>세밀한 위치]
-  S[LiDAR Scan] --> M
-  M --> G[Pose Graph<br/>추가]
-  G --> Q{아는 장소인가}
-  Q -->|예| C[Loop Closure<br/>전체 조정]
-  Q -->|아니오| O
-  C --> R[Grid Map<br/>갱신]
-```
+{{< fig src="/assets/img/posts/rr29-lidar-slam/loop.webp" alt="Scan Matching, Pose Graph를 거쳐 아는 장소면 Loop Closure를 한다" width="1000" >}}{{< /fig >}}
 
 ## 6. 완성된 Map
 

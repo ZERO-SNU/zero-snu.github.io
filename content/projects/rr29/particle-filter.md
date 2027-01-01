@@ -261,13 +261,7 @@ LiDAR와 맞는 정도다. 점은 그 자리의 높이만큼 커진다.
 {{% /cells %}}
 
 {{% cells "3fr 2fr" %}}
-```mermaid
-flowchart LR
-  A[Prediction<br/>Odometry로 이동] --> B[Update<br/>LiDAR로 채점]
-  B --> C[위치 계산<br/>점수로 평균]
-  C --> D[Resampling<br/>좋은 후보 복제]
-  D --> A
-```
+{{< fig src="/assets/img/posts/rr29-particle-filter/loop.webp" alt="Prediction, Update, 위치 계산, Resampling을 반복한다" width="1000" >}}{{< /fig >}}
 ||
 **시작**
 

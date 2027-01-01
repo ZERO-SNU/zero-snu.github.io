@@ -22,12 +22,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 ## 1. 전체 구조
 
-```mermaid
-flowchart LR
-  S[LiDAR] --> P[인식<br/>움직이는 물체 찾기]
-  P --> O[추월 Planner<br/>언제, 어느 쪽으로]
-  O --> C[Pure Pursuit<br/>핸들, 속도]
-```
+{{< fig src="/assets/img/posts/dynamic-obstacle-overtake/flow.webp" alt="LiDAR, 인식, 추월 Planner, Pure Pursuit 순서" width="1000" >}}{{< /fig >}}
 
 {{% cells %}}
 **추월 Planner가 정하는 것**

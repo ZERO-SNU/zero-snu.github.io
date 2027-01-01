@@ -1,7 +1,0 @@
-{{- /* 순서도의 색과 글씨. tools/figs.py 로 그린 그림과 같은 값이다. */ -}}
-{{- $style := dict "theme" "base" "look" "classic" "flowchart" (dict "curve" "linear" "padding" 14) "themeVariables" (dict "fontFamily" "Pretendard Variable, Pretendard, sans-serif" "fontSize" "17px" "background" "#ffffff" "primaryColor" "#e6edf7" "primaryBorderColor" "#1b2b4d" "primaryTextColor" "#111111" "lineColor" "#1b2b4d" "textColor" "#111111" "edgeLabelBackground" "#ffffff" "clusterBkg" "#f5f8fd" "clusterBorder" "#9aa9c2" "titleColor" "#1b2b4d" "dropShadow" "none" "useGradient" false) -}}
-<div class="zero-flow" role="img" aria-label="순서도">
-  <pre class="mermaid">%%{init: {{ jsonify $style | safeHTML }}}%%
-{{ .Inner | htmlEscape | safeHTML }}</pre>
-</div>
-{{- .Page.Store.Set "hasMermaid" true -}}

@@ -46,12 +46,7 @@ RoboRacer(옛 이름 F1TENTH)는 국제 대회다.
 
 ## 나흘 동안의 일정
 
-```mermaid
-flowchart LR
-  A[1일차<br/>검차, Map 만들기] --> B[2일차<br/>예선]
-  B --> C[3일차<br/>본선 조별 경기]
-  C --> D[4일차<br/>본선 토너먼트]
-```
+{{< fig src="/assets/img/posts/rr29-competition/days.webp" alt="1일차 검차, 2일차 예선, 3일차 본선 조별, 4일차 본선 토너먼트" width="1000" >}}{{< /fig >}}
 
 ## 예선
 

@@ -11,13 +11,7 @@ url: /posts/welcome/
 
 ## 주행 스택
 
-```mermaid
-flowchart LR
-  S[Sensor<br/>LiDAR, VESC] --> L[Localization<br/>Particle Filter]
-  L --> P[Planning<br/>Raceline, 회피]
-  P --> C[Control<br/>Pure Pursuit]
-  C --> M[모터]
-```
+{{< fig src="/assets/img/posts/welcome/stack.webp" alt="Sensor, Localization, Planning, Control, 모터 순서" width="1000" >}}{{< /fig >}}
 
 각 단계는 [29th RoboRacer 연재]({{< relref "/projects/rr29" >}})에서 하나씩 설명한다.
 

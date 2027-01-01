@@ -209,16 +209,7 @@ $$
 차를 앞바퀴 하나, 뒷바퀴 하나로 단순화한 모델이다. Latency가 짧으면 이것으로 충분하다.
 {{% /cells %}}
 
-```mermaid
-flowchart LR
-  A[받은 위치] --> B[Latency만큼<br/>앞으로 이동]
-  B --> C[Goal Point<br/>선택]
-  C --> D[Steering Angle<br/>계산]
-  D --> E[Understeer<br/>Compensation]
-  C --> F[앞쪽 Curvature로<br/>속도 결정]
-  E --> G[명령]
-  F --> G
-```
+{{< fig src="/assets/img/posts/rr29-pure-pursuit/latency.webp" alt="위치를 Latency만큼 옮긴 뒤 Goal Point를 골라 핸들과 속도를 정한다" width="1000" >}}{{< /fig >}}
 
 ## 7. 실제로 달리기
 

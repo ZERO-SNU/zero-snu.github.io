@@ -57,21 +57,7 @@ LiDAR와 작은 컴퓨터
 ## 2. 전체 흐름
 
 {{% cells "3fr 2fr" %}}
-```mermaid
-flowchart TB
-  subgraph PRE[달리기 전]
-    direction LR
-    A[SLAM<br/>Map 만들기] --> B[Raceline<br/>빠른 길 계산]
-  end
-  subgraph RUN[달리는 동안 반복]
-    direction LR
-    S[LiDAR<br/>바퀴 회전] --> L[Particle Filter<br/>내 위치]
-    L --> P[Local Planner<br/>장애물 회피]
-    P --> C[Pure Pursuit<br/>Steering, 속도]
-    C --> M[모터<br/>Servo]
-  end
-  PRE --> RUN
-```
+{{< fig src="/assets/img/posts/rr29-overview/ov-stack.webp" alt="달리기 전에 Map과 Raceline을 만들고, 달리는 동안 위치, 회피, 조향을 반복한다" width="1000" >}}{{< /fig >}}
 ||
 **달리기 전에 한 번**
 

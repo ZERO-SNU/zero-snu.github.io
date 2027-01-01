@@ -63,14 +63,7 @@ weight: 2
 작은 필터를 미끄러뜨리며 특징을 찾고, 크기를 줄여 가며 점점 넓은 범위를 본다. 마지막 확률 셋을 더하면 1이다.
 {{% /cells %}}
 
-```mermaid
-flowchart LR
-  A[영상<br/>640 x 480] --> B[Convolution<br/>선, 모서리]
-  B --> C[Pooling<br/>크기 줄이기]
-  C --> D[반복<br/>휘어진 모양]
-  D --> E[Dense<br/>종합]
-  E --> F[Softmax<br/>확률 3개]
-```
+{{< fig src="/assets/img/posts/s1-steer-net/layers.webp" alt="영상이 Convolution, Pooling을 반복해 지나 Dense와 Softmax에서 확률이 된다" width="1000" >}}{{< /fig >}}
 
 {{< fig src="/assets/img/posts/s1-steer-net/sn-scenes.png" alt="세 장면에서 모델이 낸 확률" >}}시험 주행에서 녹화한 영상에 모델을 돌린 결과다. 막대는 왼쪽과 오른쪽일 확률이다.{{< /fig >}}
 

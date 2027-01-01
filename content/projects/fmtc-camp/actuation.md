@@ -23,15 +23,7 @@ weight: 6
 **명령이 노트북에서 Arduino를 거쳐 바퀴로 가는 길**과, 그 길이 끊겼을 때 차를 멈추는 방법
 {{% /cells %}}
 
-```mermaid
-flowchart LR
-  A[decision_auto] --> M{cmd_mux}
-  K[키보드 / 조이스틱] --> M
-  M --> S[serial_sender]
-  S -->|USB| R[Arduino]
-  R --> D[구동 모터]
-  R --> T[조향 모터]
-```
+{{< fig src="/assets/img/posts/s1-actuation/flow.webp" alt="cmd_mux가 자동과 수동 중 하나만 통과시켜 Arduino로 보낸다" width="1000" >}}{{< /fig >}}
 
 ## 1. 사람과 자동 사이
 

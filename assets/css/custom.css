@@ -220,10 +220,9 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 #content>.hx\:text-sm:has(>:only-child):not(:has(a)){visibility:hidden}
 .zn-card small,.zp-up span a,.zp-by,.hextra-code-filename{font-size:.9375rem!important}.dark #content h1{color:#fff!important}
 /* 글 안의 그림: 흰 판의 너비와 여백, 가장 큰 높이를 모두 같게 한다. 차 부품 그림(car-)과 영상은 그대로 둔다 */
-.zero-fig img:not([src*="/car-"]),.zero-flow{width:100%;max-width:60rem!important;padding:1rem 1.25rem;background:#fff;border-radius:8px}
+.zero-fig img:not([src*="/car-"]){width:100%;max-width:60rem!important;padding:1rem 1.25rem;background:#fff;border-radius:8px}
 .zero-fig img:not([src*="/car-"]){max-height:32rem;object-fit:contain}
-.zero-flow{margin:1.75rem auto;text-align:center}.zero-flow pre.mermaid{margin:0;padding:0;background:none;overflow-x:auto}.zero-flow svg{display:block;margin:auto;max-height:30rem}.zero-flow .node *{filter:none!important}.mermaid,.mermaid *{font-family:"Pretendard Variable",Pretendard,sans-serif!important}
-@media(max-width:700px){.zero-fig img:not([src*="/car-"]),.zero-flow{padding:.6rem}}
+@media(max-width:700px){.zero-fig img:not([src*="/car-"]){padding:.6rem}}
 
 /* 배경은 질감 있는 남색 종이 한 장으로 잇고, 구역은 단색 판 대신 얇은 선으로 나눈다 */
 .dark{--zs:#ffffff0a}.dark .hm{--g:#141d34}
@@ -282,3 +281,5 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 @media(min-width:1001px){.zp{grid-template-rows:auto auto 1fr}}
 /* 번호가 바뀌는 구역 사이에만 얇은 가로선을 둔다 */
 .zp-body section+section{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--ln)!important}
+/* 선 색은 어디서나 하나(#475878): 글 아래 이전/다음, 소개, Race 첫 화면 */
+.zp-foot>div{border-color:#475878!important}.dark :is(.ab-top,.ab-work,.ab-year){border-color:#475878}

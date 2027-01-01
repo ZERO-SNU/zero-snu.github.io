@@ -35,16 +35,7 @@ Raceline은 트랙이 비어 있을 때의 정답이다. 상자나 다른 차가
 
 ## 1. 기본 아이디어
 
-```mermaid
-flowchart LR
-  subgraph PRE[달리기 전]
-    A[Raceline] --> B[Node 배치] --> C[Edge 연결]
-  end
-  subgraph RUN[달리는 동안]
-    D[장애물 표시] --> E[막힌 Edge<br/>제외] --> F[A*로<br/>경로 선택]
-  end
-  C --> E
-```
+{{< fig src="/assets/img/posts/rr29-lattice-planner/flow.webp" alt="달리기 전에 Node와 Edge를 만들고, 달리는 동안 막힌 Edge를 빼고 A*로 고른다" width="1000" >}}{{< /fig >}}
 
 {{% cells %}}
 **길은 무한히 많다**
@@ -244,13 +235,7 @@ Localization이 갱신될 때마다 새로 탐색한다. 수 m 앞까지만 보�
 ## 7. 길이 없을 때
 
 {{% cells %}}
-```mermaid
-flowchart TB
-  A{끝까지 가는<br/>길이 있나} -->|예| B[그 길을 사용]
-  A -->|아니오| C{충분히 먼 곳까지<br/>가는 길이 있나}
-  C -->|예| D[갈 수 있는<br/>데까지 사용]
-  C -->|아니오| E[Raceline을<br/>기본 경로로 사용]
-```
+{{< fig src="/assets/img/posts/rr29-lattice-planner/fallback.webp" alt="끝까지 가는 길, 먼 곳까지 가는 길, Raceline 순서로 고른다" width="1000" >}}{{< /fig >}}
 ||
 **아무 경로도 안 보내면 더 위험하다**
 

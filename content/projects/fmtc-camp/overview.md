@@ -88,20 +88,7 @@ FMTC 특성화고 자율주행 캠프를 위한 차. 어린이용 전동차를 �
 
 ## 3. 명령이 바퀴까지 가는 길
 
-```mermaid
-flowchart LR
-  C1[차선 카메라] --> SN[steer_net<br/>차로 유지]
-  C1 --> LT[lane_trace<br/>차선, 정지선]
-  C2[앞 카메라] --> SD[sign_detect<br/>신호등]
-  LI[LiDAR] --> OE[obs_evade<br/>장애물 회피]
-  LT -. 기준 조향 .-> SN
-  SN --> DA{decision_auto<br/>하나를 선택}
-  LT --> DA
-  SD --> DA
-  OE --> DA
-  DA --> MX[cmd_mux<br/>수동 / 자동 / 정지]
-  MX --> AR[Arduino<br/>모터, 조향]
-```
+{{< fig src="/assets/img/posts/s1-overview/ov-nodes.webp" alt="카메라와 LiDAR를 보는 네 기능의 의견을 decision_auto가 하나로 고른다" width="1000" >}}{{< /fig >}}
 
 {{% cells %}}
 **기능마다 의견을 낸다**
