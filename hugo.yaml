@@ -16,6 +16,7 @@ markup:
   goldmark:
     renderer: {unsafe: true}
     extensions:
+      strikethrough: false   # 한 줄에 ~를 두 번 쓰면(10~30, 5~8) 취소선이 그어진다
       passthrough:
         enable: true
         delimiters:
