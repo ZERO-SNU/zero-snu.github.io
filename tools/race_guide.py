@@ -90,7 +90,7 @@ BODY = f'''
 <p>GitHub 저장소의 우리 팀 폴더(<code>teams/team1</code>, <code>team2</code>, <code>team3</code>)에 <code>my_drive</code> 폴더를 올린다. <code>team1</code> 자리에 우리 팀 이름을 쓴다.</p>
 <pre>git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io
-# 고친 my_drive 를 teams/team1 에 덮어쓴다
+# 고친 my_drive를 teams/team1에 덮어쓴다
 git add teams/team1
 git commit -m "team1: 코너 속도 수정"
 git pull --rebase

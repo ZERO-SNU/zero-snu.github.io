@@ -83,7 +83,7 @@ GitHub의 **우리 팀 폴더**([team1](https://github.com/ZERO-SNU/zero-snu.git
 ```bash
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io
-# 고친 my_drive 를 teams/team1 에 덮어쓴다
+# 고친 my_drive를 teams/team1에 덮어쓴다
 git add teams/team1
 git commit -m "team1: 코너 속도 수정"
 git pull --rebase
