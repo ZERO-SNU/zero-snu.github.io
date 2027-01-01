@@ -33,8 +33,19 @@ def waypoints():   # 대회장 지도 위에 웨이포인트를 그린다
     return f'<path d="{d}" fill="{PALE}" fill-rule="evenodd" stroke="{NAVY}" stroke-width="2.5"/>' + dot(V['short']['line'], 1.6, '#9aa9c2') + dot(L, 1.6, BLUE) + dot([L[i] for i in range(100, n, 100)], 5, BLUE) + f'<path d="M{x - 24} {y}H{x + 24}" stroke="{ORANGE}" stroke-width="5"/>' + line((x + 12, y - 6), (x + 12, y - 44), c=ORANGE) + s + text(x + 36, y + 6, '출발선', a='start', w=800)
 
 
+def size():   # 차를 옆에서 본 치수. 1 mm 를 1.3 으로 그리고 뒷바퀴 축을 x = 270 에 둔다
+    k, g, r = 1.3, 330, 70; X = lambda m: round(270 + k * m, 1); ax, L, F, A, Z = g - r, X(264), X(324), X(-97), X(438); top = g - 160 * k
+    dim = lambda a, b, y, t, c=NAVY: line((a + 2, y), (b - 2, y), c=c, both=True) + text((a + b) / 2, y - 9, t, w=800, s=18)
+    thin = ''.join(f'<path d="M{x} {a}V{b}" stroke="#7d8eab" stroke-width="1.3" stroke-dasharray="4 4"/>' for x, a, b in ((X(0), 30, ax - r), (L, 30, ax - 168), (X(0), g, 382), (F, g, 382), (A, ax, 436), (Z, ax, 436)))
+    wheel = ''.join(f'<circle cx="{x}" cy="{ax}" r="{r}" fill="{NAVY}"/><circle cx="{x}" cy="{ax}" r="30" fill="{PALE}"/>' for x in (X(0), F))
+    return (f'<path d="M60 {g}H940" stroke="{NAVY}" stroke-width="2"/><rect x="{A}" y="{ax - 52}" width="{Z - A}" height="46" rx="8" fill="{PALE}" stroke="{NAVY}" stroke-width="1.5"/><rect x="{L - 32}" y="{ax - 168}" width="64" height="116" rx="6" fill="{BLUE}"/>' + wheel + thin
+        + f'<path d="M{L + 34} {top}H900" stroke="#7d8eab" stroke-width="1.3" stroke-dasharray="4 4"/>' + text(L + 46, top - 12, 'LiDAR', a='start', w=800, s=18) + text(X(0), ax + 6, '뒤', w=800) + text(F, ax + 6, '앞', w=800)
+        + dim(X(0), L, 40, '264 mm', ORANGE) + dim(X(0), F, 372, '324 mm') + dim(A, Z, 426, '535 mm') + line((880, top + 2), (880, g - 2), both=True) + text(892, (top + g) / 2 + 6, '약 160 mm', a='start', w=800, s=18))
+
+
 C5 = [4 + i * 207 for i in range(5)]   # 다섯 칸짜리 그림의 칸 시작점. 칸 너비 164, 사이 43
 FIG = {
+    'build/size': (440, size()),
     'build/wiring': (440, line((94, 178), (94, 79), (237, 79), c=ORANGE) + line((94, 260), (94, 322), (497, 322), c=ORANGE) + line((330, 38), (330, 14), (906, 14), (906, 37), c=ORANGE) + line((422, 79), (497, 79), c=ORANGE)
         + line((815, 79), (683, 79)) + line((590, 121), (590, 280), both=True) + line((682, 305), (815, 232)) + line((682, 340), (815, 372))
         + box(4, 180, 180, '배터리', '3S LiPo, 11.1 V') + box(240, 40, 180, '전원 보드', '전압을 맞춰 나눈다') + box(500, 40, 180, 'Jetson Orin NX', '모든 계산', c=BLUE) + box(500, 283, 180, 'VESC', '모터 제어기', c=BLUE) + box(818, 40, 178, 'LiDAR', 'UST-10LX') + box(818, 190, 178, '모터', 'Velineon 3500') + box(818, 335, 178, '조향 서보', '앞바퀴를 꺾는다')
