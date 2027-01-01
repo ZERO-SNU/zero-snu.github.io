@@ -20,12 +20,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm i --silent --no-save --prefix tools pyodide@0.29.5
+      - run: |          # 팀 코드는 인터넷이 없는 상자(docker) 안에서 돈다. 필요한 것을 먼저 받아 둔다
+          node tools/player.mjs "$PWD/static/race" "$PWD/tools/node_modules/pyodide/pyodide.mjs" --fetch
+          docker pull -q node:22-slim
+      - run: node tools/test_cheat.mjs      # 점수를 속이는 코드가 통하면 평가하지 않는다
+        env: {PLAYER: docker}
       - id: run
-        env: {GH_TOKEN: "${{ github.token }}", DEADLINE: "${{ inputs.rehearsal }}"}
+        env: {GH_TOKEN: "${{ github.token }}", DEADLINE: "${{ inputs.rehearsal }}", PLAYER: docker, TZ: Asia/Seoul}
         run: |
-          [ -f teams/final.json ] && exit 0
           node tools/final.mjs
-          if [ -f teams/final.json ]; then echo "done=1" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$(git status --porcelain teams/final.json)" ]; then echo "done=1" >> "$GITHUB_OUTPUT"; fi
+          # 누가 어느 폴더를 고쳤는지 적어 둔다. 다른 팀 폴더나 채점 코드를 고친 사람이 있는지 여기서 본다
+          { echo '### 1월 1일부터 teams, 채점 코드를 고친 기록'; echo '```'; git log --since=2027-01-01 --date=format-local:'%m-%d %H:%M' --format='%n%h %ad %an: %s' --name-only -- teams static/race tools .github ':!teams/board.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - if: steps.run.outputs.done
         uses: actions/upload-artifact@v4
         with: {name: final, path: teams/final.json}

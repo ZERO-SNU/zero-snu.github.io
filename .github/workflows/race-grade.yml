@@ -2,10 +2,10 @@ name: "Race 채점"
 on:
   push:
     branches: [main]
-    paths: ['teams/**', 'static/race/**', 'tools/grade.mjs']
+    paths: ['teams/**', 'static/race/**', 'tools/grade.mjs', 'tools/player.mjs']
   workflow_dispatch:
 concurrency: {group: race-grade}
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
 jobs:
   grade:            # 팀 코드를 돌리는 곳. 저장소에 쓸 권한이 없다.
     runs-on: ubuntu-latest
@@ -16,9 +16,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm i --silent --no-save --prefix tools pyodide@0.29.5
-      - run: node tools/grade.mjs teams teams/board.json
+      - run: |          # 팀 코드는 인터넷이 없는 상자(docker) 안에서 돈다. 필요한 것을 먼저 받아 둔다
+          node tools/player.mjs "$PWD/static/race" "$PWD/tools/node_modules/pyodide/pyodide.mjs" --fetch
+          docker pull -q node:22-slim
+      - run: |          # 지난 결과는 저장소의 board.json 이 아니라 지난 채점이 남긴 파일에서 가져온다. 손으로 고친 점수를 믿지 않는다
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/race-grade.yml/runs?branch=$GITHUB_REF_NAME&status=success&per_page=1" -q '.workflow_runs[0].id')
+          [ -n "$id" ] && gh run download "$id" -n board -D "$RUNNER_TEMP/old" || { mkdir -p "$RUNNER_TEMP/old"; jq "del(.cache)" teams/board.json > "$RUNNER_TEMP/old/board.json"; }
+          node tools/grade.mjs teams "$RUNNER_TEMP/board.json" "$RUNNER_TEMP/old/board.json"
+        env: {GH_TOKEN: "${{ github.token }}", PLAYER: docker}
       - uses: actions/upload-artifact@v4
-        with: {name: board, path: teams/board.json}
+        with: {name: board, path: "${{ runner.temp }}/board.json"}
   publish:          # 순위표만 저장한다. 이 커밋은 채점과 배포를 다시 부르지 않는다.
     needs: grade
     runs-on: ubuntu-latest

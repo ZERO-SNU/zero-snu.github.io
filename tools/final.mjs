@@ -35,15 +35,17 @@ function grade(rounds, teams) {
 }
 // 마감 순간 main 에 있던 커밋. 커밋에 적힌 시각은 고칠 수 있어서 GitHub 가 적어 둔 push 시각으로 찾는다
 export const last = (pushes, end) => pushes.filter(p => +new Date(p.timestamp) < +new Date(end)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0]?.after;
+export const made = (file, seed) => { try { return JSON.parse(fs.readFileSync(file)).seed === seed; } catch { return false; } };
 async function main() {
   const [mode, word, dir, file] = process.argv.slice(2);
   if (mode === '--try') { const rounds = layouts(word), teams = grade(rounds, dir || path.join(ROOT, 'teams')); if (file) fs.writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), seed: word, rounds, teams })); return; }
   if (Date.now() < +new Date(DEADLINE)) return console.log('아직 마감 전이다.');
-  const file1 = path.join(ROOT, 'teams/final.json'); if (fs.existsSync(file1)) return console.log('이미 최종 결과가 있다.');
+  const file1 = path.join(ROOT, 'teams/final.json');
   const get = async u => { const r = await fetch('https://api.drand.sh/' + u); if (!r.ok) throw Error(`${r.status} ${u}`); return r.json(); }, { genesis_time: t0, period } = await get('info');
   const round = Math.ceil((new Date(DEADLINE) / 1000 - t0) / period) + 1, { randomness: seed, signature } = await get('public/' + round); if (sha(Buffer.from(signature, 'hex')).toString('hex') !== seed) throw Error('난수가 서명과 맞지 않는다');
+  if (made(file1, seed)) return console.log('이미 최종 결과가 있다.');      // 마감 전에 미리 올린 파일은 난수를 알 수 없어서 여기에 걸리지 않고 덮어쓴다
   const commit = last(JSON.parse(sh('gh', ['api', '--paginate', '--slurp', `repos/${process.env.GITHUB_REPOSITORY}/activity?ref=refs/heads/main&time_period=month&per_page=100`], { maxBuffer: 1 << 28 })).flat(), DEADLINE); if (!commit) throw Error('마감 전 커밋을 찾지 못했다');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'teams-')); sh('git', ['worktree', 'add', '--detach', d, commit], { cwd: ROOT, stdio: 'inherit' });
-  const rounds = layouts(seed); fs.writeFileSync(file1, JSON.stringify({ at: new Date().toISOString(), commit, drand: round, seed, rounds, teams: grade(rounds, path.join(d, 'teams')) }, null, 1));
+  const rounds = layouts(seed); fs.rmSync(file1, { force: true }); fs.writeFileSync(file1, JSON.stringify({ at: new Date().toISOString(), commit, drand: round, seed, rounds, teams: grade(rounds, path.join(d, 'teams')) }, null, 1));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

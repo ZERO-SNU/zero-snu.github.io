@@ -1,5 +1,5 @@
 // Race 페이지들이 함께 쓰는 것(로그인, 순위 자료, 팀 코드)과 Home, Drive, Garage, Ranking 화면
-import { map, edges, beams } from './view.js'; import { rank, score, RULE } from './engine.js';
+import { map, edges, beams } from './view.js'; import { rank, score, RULE, EXTRA } from './engine.js';
 export const HERE = new URL('.', import.meta.url).href, REPO = 'ZERO-SNU/zero-snu.github.io', LOCAL = location.hostname === 'localhost', RAW = LOCAL ? 'http://localhost:1517/' : `https://raw.githubusercontent.com/${REPO}/`;
 export const el = (t, x = '', c = '', ...kids) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; e.append(...kids); return e; };
 export const get = async (u, k = 'json', o) => { const r = await fetch(u, o); if (!r.ok) throw Error(`${r.status} ${u}`); return r[k](); };
@@ -19,10 +19,10 @@ export async function board() {
 }
 // 팀이 마지막으로 올린 코드. GitHub 에 바로 묻고, 답이 없으면 순위표에 적힌 버전을 쓴다.
 export async function code(team) {
-  let at = '', files; const top = `teams/${team}/`;
-  try { if (LOCAL) throw 0; const A = `https://api.github.com/repos/${REPO}/`, c = await get(A + 'commits/main'), t = await get(`${A}git/trees/${c.commit.tree.sha}?recursive=1`); at = c.sha + '/'; files = t.tree.filter(f => f.type === 'blob' && f.path.startsWith(top) && /\.(py|yaml|yml|xml|csv|json|cfg|txt)$|\/resource\//.test(f.path)).map(f => f.path.slice(top.length)); }
-  catch { const b = await official(), t = b.teams.find(q => q.team === team); if (!t) throw Error('아직 올린 코드가 없다.'); at = LOCAL ? '' : b.commit + '/'; files = t.files; }
-  if (!files.length) throw Error('아직 올린 코드가 없다.'); return Object.fromEntries(await Promise.all(files.map(async f => [f, await get(RAW + at + top + f.split('/').map(encodeURIComponent).join('/'), 'text')])));
+  let at = '', files, when = null; const top = `teams/${team}/`;
+  try { if (LOCAL) throw 0; const A = `https://api.github.com/repos/${REPO}/`, [c] = await get(`${A}commits?path=teams/${team}&per_page=1`, 'json', { cache: 'no-cache' }); if (!c) throw 0; const t = await get(`${A}git/trees/${c.commit.tree.sha}?recursive=1`); at = c.sha + '/'; when = c.commit.committer.date; files = t.tree.filter(f => f.type === 'blob' && f.path.startsWith(top) && /\.(py|yaml|yml|xml|csv|json|cfg|txt)$|\/resource\//.test(f.path)).map(f => f.path.slice(top.length)); }
+  catch { const b = await official(), t = b.teams.find(q => q.team === team); if (!t) throw Error('아직 올린 코드가 없다.'); at = LOCAL ? '' : b.commit + '/'; files = t.files; when = t.at; }
+  if (!files.length) throw Error('아직 올린 코드가 없다.'); return { when, files: Object.fromEntries(await Promise.all(files.map(async f => [f, await get(RAW + at + top + f.split('/').map(encodeURIComponent).join('/'), 'text')]))) };
 }
 // 로그인은 화면을 우리 팀 것으로 맞추는 용도다. 저장소가 공개라서 코드를 숨기지는 못한다.
 const KEY = 'zero-race-team', PASS = { team1: '86bf7a45f5ec2e5b', team2: 'b0a7e2e73b63e23c', team3: 'd9b4fc612069ae55', ta: '7100ea1cd799c3bd' };
@@ -68,8 +68,8 @@ const PAGE = {
     });
     go.onclick = async () => {
       go.disabled = true; go.textContent = '달리는 중'; for (const q of li) q.firstChild.disabled = true; runs.length = got.length = 0; err.textContent = ''; log.replaceChildren(); log.hidden = false; li.forEach(q => { q.children[1].textContent = '-'; q.lastChild.textContent = ''; }); left.textContent = '코드를 가져와 Python을 준비하는 중'; right.textContent = '';
-      try { const files = await code(me); for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; runs[i] = v.save(); got[i] = r; q.children[1].textContent = points({ wp: 0, of, ...r }); q.lastChild.textContent = [ended(r.state) + (r.at ? ', ' + sec(r.at) : ''), ...more(r)].join('\n'); if (r.error) { err.textContent = r.error; for (let j = i + 1; j < 3; j++) runs[j] = null; break; } }
-        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, ms, lag, wp = 0, at = 0 } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, ms, lag, wp, of, at }; }); const at = new Date().toISOString(); localStorage[WAIT] = JSON.stringify({ team: me, at, runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); localStorage[RUNS + me] = JSON.stringify([...past(), { at, runs: R, ...score(R), rank: mine?.rank }].slice(-30)); if (mine) stat.textContent = `지금 ${mine.rank}위다. Ranking과 Garage에 바로 나온다.`;
+      try { const { files, when: up } = await code(me); stat.textContent = `지금 달리는 코드: ${when(up)}에 올림`; for (const [i, q] of li.entries()) { q.className = 'on'; say(COND[i]); q.children[1].textContent = '달리는 중'; const r = await one(files, i); q.className = ''; runs[i] = v.save(); got[i] = r; q.children[1].textContent = points({ wp: 0, of, ...r }); q.lastChild.textContent = [ended(r.state) + (r.at ? ', ' + sec(r.at) : ''), ...more(r)].join('\n'); if (r.error) { err.textContent = r.error; for (let j = i + 1; j < 3; j++) runs[j] = null; break; } }
+        const R = COND.map((_, i) => { const { state, laps, time, split, gap, top, ms, lag, wp = 0, at = 0 } = got[i] || { state: '실행 실패', laps: 0 }; return { state, laps, time, split, gap, top, ms, lag, wp, of, at }; }); const at = new Date().toISOString(); localStorage[WAIT] = JSON.stringify({ team: me, at, runs: R }); const mine = await board().then(b => b.teams.find(t => t.team === me)).catch(() => 0); localStorage[RUNS + me] = JSON.stringify([...past(), { at, runs: R, ...score(R), rank: mine?.rank }].slice(-30)); if (mine) stat.textContent += `\n${mine.rank ? `지금 ${mine.rank}위다.` : '비교용이라 순위는 없다.'} Ranking과 Garage에 바로 나온다.`;
         left.textContent = '끝났다. 맵 이름을 누르면 그때 달린 길을 다시 본다.'; } catch (e) { err.textContent = e.message; left.textContent = ''; }
       li.forEach((q, i) => q.firstChild.disabled = !runs[i]); go.disabled = false; go.textContent = '다시 달리기';
     };
