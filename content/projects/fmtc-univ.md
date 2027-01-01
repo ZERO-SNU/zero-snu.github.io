@@ -4,7 +4,7 @@ date: 2026-12-29 10:10:00 +0900
 linkTitle: FMTC 대학연대
 short: 동계 캠프
 description: 2027년 1월 예정
-weight: 3
+weight: 4
 aliases: [/fmtc/univ-camp/]
 ---
 

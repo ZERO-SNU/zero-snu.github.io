@@ -50,7 +50,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zn-card img[src$=".jpg"]{object-fit:cover;padding:0}
 .zn-card img[src*="/news-"]{object-position:top}
 .zero-fig video{display:block}
-.zh-grid2{display:grid;gap:1rem;grid-template-columns:1fr 1fr}.zh-grid2 img{height:230px}@media(max-width:800px){.zh-grid2{grid-template-columns:1fr}}
 .za-prof{display:flex;flex-direction:column;gap:.25rem;border:1px solid var(--zl);border-left:4px solid #255690;border-radius:8px;background:var(--zs);padding:1.25rem;margin:1.25rem 0}
 .za-prof b{font-size:1.125rem}.za-prof span{color:var(--zm)}.content .za-prof p{margin:.5rem 0 0}
 .za-grid{margin:1.25rem 0}

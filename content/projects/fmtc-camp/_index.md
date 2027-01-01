@@ -3,7 +3,7 @@ title: "[FMTC S1] 특성화고 자율주행 캠프"
 linkTitle: FMTC 특성화고 캠프
 description: 캠프용 자율주행차 S1의 알고리즘과 튜닝
 cover: /assets/img/posts/s1-overview/ov-hero.png
-weight: 2
+weight: 3
 aliases: [/fmtc/highschool-camp/]
 ---
 
