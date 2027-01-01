@@ -9,7 +9,7 @@
 | 무엇을 쓰나 | 글 틀 | 넣을 폴더 |
 |---|---|---|
 | 프로젝트의 알고리즘과 코드 | [projects.md](archetypes/projects.md?plain=1) | `content/projects/<프로젝트>/` |
-| 차량 조립, 설정, 설치 | [build.md](archetypes/build.md?plain=1) | `content/build/` |
+| 차량 조립, 설정, 설치 | [build.md](archetypes/build.md?plain=1) | `content/build/car10/`(1/10 차), `content/build/car8/`(1/8 차) |
 | 개인 공부와 실험 | [lab.md](archetypes/lab.md?plain=1) | `content/lab/` |
 | 대회와 활동 이야기 | [news.md](archetypes/news.md?plain=1) | `content/news/` |
 

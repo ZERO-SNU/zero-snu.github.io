@@ -19,9 +19,9 @@ weight: 5
 ||
 **먼저 끝낼 것**
 
-- [VESC와 서보 설정]({{< relref "/build/vesc" >}})
-- [LiDAR 연결]({{< relref "/build/lidar" >}})
-- [소프트웨어 설치]({{< relref "/build/software" >}})
+- [VESC와 서보 설정]({{< relref "/build/car10/vesc" >}})
+- [LiDAR 연결]({{< relref "/build/car10/lidar" >}})
+- [소프트웨어 설치]({{< relref "/build/car10/software" >}})
 ||
 **사람은 두 명**
 

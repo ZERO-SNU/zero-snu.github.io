@@ -5,6 +5,6 @@ type: docs
 cascade: {type: docs}
 ---
 
-Traxxas Ford Fiesta ST Rally VXL을 자율주행차로 바꾸는 순서. Jetson Orin NX, Ubuntu 22.04, ROS 2 Humble 기준이다.
+RC카를 자율주행차로 바꾸는 순서. 차의 크기에 따라 나눴다.
 
 {{< tree >}}
