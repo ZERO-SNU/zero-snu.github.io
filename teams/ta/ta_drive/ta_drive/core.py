@@ -48,7 +48,7 @@ def geometry(p):
     return np.hypot(*(f-p).T), (d1[:, 0]*d2[:, 1]-d1[:, 1]*d2[:, 0])/np.hypot(*d1.T)**3
 
 
-def profile(ds, k, use=.86, top=6., down=2.1, dmax=.295, ends=None):
+def profile(ds, k, use=.86, top=6., down=2.1, dmax=.285, ends=None):
     """점마다 낼 속도. 마찰의 use 배까지만 쓰고, 도는 데 쓰고 남은 힘으로 가속하고 멈춘다.
     ends: 한 바퀴가 아니라 일부 구간일 때, 양 끝의 속도"""
     k = np.maximum(np.abs(k), 1e-3); lim = 5.07*use

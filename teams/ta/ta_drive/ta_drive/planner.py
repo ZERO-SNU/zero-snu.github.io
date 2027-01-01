@@ -144,7 +144,7 @@ class Planner:
         new['side'] = keep
         if fresh: by['side'] = near
         if best[0] > 30:                                         # 너무 급한 길뿐이면 상자에 더 붙어서 지난다
-            old, new['block'] = new['block'], self.block(new, .06); t = self.trial()
+            old, new['block'] = new['block'], self.block(new, .08); t = self.trial()
             if t[0] < best[0]-1: best = t
             else: new['block'] = old
         for b in [self.post]+self.boxes if fresh else ():                    # 가까운 상자는 반대쪽으로 지나는 것이 나은지도 본다

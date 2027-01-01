@@ -78,11 +78,11 @@ class TA(Node):
             if b is None or np.hypot(*(b['c']-c)) > .5:
                 b = dict(c=c, p=np.zeros((0, 2)), d=np.zeros((0, 2)), seen=0, used=None, far=9.); self.cand.append(b)
             b['seen'] += 1; near = m.mean()
-            if near > b['far']-.25 and b['seen'] > 3: continue                 # 더 가까이 가서 볼 때만 다시 잰다
+            if b['seen'] > 3 and near > b['far']-.25 and (near > 3.5 or d.mean(0)@b['dir'] > .6): continue      # 더 가까이서 보거나 다른 쪽에서 볼 때만 다시 잰다
             j = np.linspace(0, len(q)-1, min(24, len(q))).astype(int)
             b['p'], b['d'] = np.vstack([b['p'][-96:], q[j]]), np.vstack([b['d'][-96:], d[j]])
             if b['seen'] < 3: continue
-            b['far'] = near; _, b['c'], b['th'] = fit_box(b['p'], b['d'])
+            b['far'], b['dir'] = near, d.mean(0); _, b['c'], b['th'] = fit_box(b['p'], b['d'])
             if b['used'] is None: self.cand = [o for o in self.cand if o is not b]; self.boxes.append(b); self.P.boxes = self.boxes
             if b['used'] is None or (np.hypot(*(b['c']-b['used'])) > .035 and self.count-self.last >= 10):
                 b['used'], self.last = b['c'].copy(), self.count; self.P.replan(b); self.show()
