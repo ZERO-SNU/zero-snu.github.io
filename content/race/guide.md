@@ -75,23 +75,37 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 GitHub의 **우리 팀 폴더**([team1](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team1), [team2](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team2), [team3](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team3))에 `my_drive` 폴더를 올린다.
 
-{{% cells "1fr 1fr" %}}
-**git으로**
+**방법 A. 브라우저로 올리기**
 
-`team1` 자리에 우리 팀 이름을 쓴다.
-||
+처음이라면 이 방법이 쉽다. 팀 폴더 화면에서 **Add file → Upload files**를 누르고 `my_drive` 폴더를 끌어다 놓은 뒤 **Commit changes**를 누른다. 안에 `setup.py`가 바로 보이는 `my_drive`가 올릴 폴더다.
+
+**방법 B. git으로 올리기**
+
+git은 파일을 **고르고(add), 기록하고(commit), 보낸다(push).** push까지 해야 GitHub에 올라가고 채점이 시작된다.
+
 ```bash
+# 처음 한 번: 저장소를 내 컴퓨터로 복사한다
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io
-# 고친 my_drive를 teams/team1에 덮어쓴다
-git add teams/team1
-git commit -m "team1: 코너 속도 수정"
-git pull --rebase
-git push
-```
-{{% /cells %}}
 
-git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누르고 `my_drive` 폴더를 끌어다 놓은 뒤 **Commit changes**를 누른다.
+# 올릴 때마다: teams/team1/my_drive를 고친 다음
+git status                              # 무엇이 바뀌었는지 본다
+git add teams/team1                     # 우리 팀 폴더만 고른다
+git commit -m "team1: 코너 속도 수정"   # 설명을 붙여 기록한다
+git pull --rebase                       # 그사이 올라온 것을 먼저 가져온다
+git push                                # GitHub으로 보낸다
+```
+
+`team1` 자리에 우리 팀 이름을 쓴다. 설치와 로그인, 팀원과 같은 줄을 고쳤을 때, 예전 코드로 돌아가는 방법은 <a href="/race/zero_race_guide.pdf" download="2027_ZERO_RACE.pdf">자세한 Guide (PDF)</a>의 6장에 있다.
+
+| 화면에 나온 말 | 할 일 |
+|---|---|
+| `Author identity unknown` | `git config --global user.name`과 `user.email`로 이름과 메일을 알려 준다. 공개 저장소이므로 메일은 GitHub의 `noreply` 주소를 쓴다 |
+| `no changes added to commit` | `git add teams/team1`부터 다시 한다 |
+| `rejected ... fetch first` | `git pull --rebase` 뒤에 `git push` |
+| `You have unstaged changes` | add와 commit을 먼저 하고 pull 한다 |
+| `Permission denied`, `403` | 저장소 초대를 수락했는지, 내 계정으로 로그인했는지 본다 |
+| `CONFLICT` | 팀원과 같은 줄을 고쳤다. 남길 줄만 두고 저장한 뒤 `git add teams/team1`, `git rebase --continue`, `git push` |
 
 우리 팀 폴더만 고친다. 올린 코드는 누구나 볼 수 있으니 개인정보를 넣지 않는다.
 
