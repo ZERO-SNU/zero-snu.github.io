@@ -301,3 +301,8 @@ a,button,summary{transition:color .15s,border-color .15s}
 .zr .btn:not(.go *,:disabled):hover{background:#8ab8f0}
 }
 .dark .zt summary{background:none}
+/* 작거나 흐린 글씨, 휴대폰의 맨 아래 글 */
+.content pre code,.hextra-code-block pre{font-size:.9rem}
+.hextra-footer .hx\:text-xs{font-size:.875rem}.hextra-footer a{min-height:32px;display:inline-flex;align-items:center}.hextra-footer .hx\:items-center:has(>.hx\:text-xs){align-items:flex-start}
+.hextra-search-trigger-kbd,.hextra-search-trigger kbd{font-size:.75rem;color:#c9d6e8!important}
+.dark main a[href*="/tags/"] span{color:#c9d6e8;opacity:1}

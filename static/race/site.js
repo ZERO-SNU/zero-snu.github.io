@@ -27,7 +27,7 @@ const KEY = 'zero-race-team', PASS = { team1: '86bf7a45f5ec2e5b', team2: 'b0a7e2
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('zero-race ' + s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
 export const me = PASS[localStorage[KEY]] ? localStorage[KEY] : null;
 {
-  const w = document.getElementById('who'), bar = w.parentNode, on = bar.querySelector('[aria-current]'); if (on) bar.scrollLeft = on.offsetLeft - 60; if (me) { const b = el('button', '로그아웃'); b.onclick = () => { localStorage.removeItem(KEY); location.reload(); }; w.append(el('span', me), b); } else { const a = el('a', '로그인'); a.href = w.dataset.login; w.append(a); }
+  const w = document.getElementById('who'), bar = w.parentNode, on = bar.querySelector('[aria-current]'); if (on) bar.scrollLeft = on.offsetLeft - 60; if (me) { const b = el('button', '로그아웃'); b.onclick = () => { localStorage.removeItem(KEY); location.reload(); }; w.append(el('span', me, 'me'), b); } else { const a = el('a', '로그인'); a.href = w.dataset.login; w.append(a); }
 }
 function login(app) {
   const f = el('form', '', 'login card'), id = el('input'), pw = el('input'), msg = el('p'); id.autocomplete = 'username'; id.autocapitalize = 'off'; pw.type = 'password'; pw.autocomplete = 'current-password'; id.required = pw.required = true; msg.setAttribute('role', 'alert');
@@ -86,12 +86,12 @@ const PAGE = {
   },
 };
 function graph(b) {
-  const small = innerWidth < 700, W = small ? 520 : 1200, Ht = small ? 440 : 520, L = 46, R = small ? 92 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
+  const small = innerWidth < 700, W = Math.max(290, Math.min(1230, innerWidth - 66)), Ht = small ? 360 : 520, L = small ? 26 : 46, R = small ? 74 : 120, top = 24, bot = 44, H = b.history, ids = b.teams.map(t => t.team).sort((x, y) => x === 'easy' ? 1 : y === 'easy' ? -1 : x.localeCompare(y)), n = ids.length, t0 = +new Date(H[0].at), t1 = Math.max(+new Date(b.updated), t0 + 6e4);
   const X = t => L + 14 + (t - t0) / (t1 - t0) * (W - L - R - 28), Y = r => top + 14 + (r - 1) / Math.max(1, n - 1) * (Ht - top - bot - 28), S = (t, a, x = '') => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); e.textContent = x; return e; };
   const svg = S('svg', { viewBox: `0 0 ${W} ${Ht}`, role: 'img', 'aria-label': '팀별 순위의 변화. 같은 내용이 표에 있다.' }), box = el('div', '', 'card'), plot = el('div', '', 'plot', svg), tip = el('div', '', 'tip'); tip.hidden = true;
   for (let r = 1; r <= n; r++) svg.append(S('line', { x1: L, x2: W - R, y1: Y(r), y2: Y(r), stroke: '#475878' }), S('text', { x: L - 14, y: Y(r) + 5, 'text-anchor': 'end' }, r));
   const pts = [...H.map(h => ({ t: +new Date(h.at), rank: h.rank })), { t: t1, rank: H.at(-1).rank }], same = (q, id) => { const g = ids.filter(i => q.rank[i] === q.rank[id]); return g.indexOf(id) - (g.length - 1) / 2; };
-  const marks = pts.length > 3 ? [pts[0], pts[pts.length >> 1], pts.at(-1)] : [pts[0], pts.at(-1)]; marks.forEach((q, i) => svg.append(S('text', { x: X(q.t), y: Ht - 10, 'text-anchor': i ? i === marks.length - 1 ? 'end' : 'middle' : 'start' }, when(q.t))));
+  const marks = pts.length > 3 ? [pts[0], pts.find(q => Math.abs(X(q.t) - (X(t0) + X(t1)) / 2) < W / 2 - L - R - 130), pts.at(-1)].filter(Boolean) : [pts[0], pts.at(-1)]; marks.forEach((q, i) => svg.append(S('text', { x: X(q.t), y: Ht - 10, 'text-anchor': i ? i === marks.length - 1 ? 'end' : 'middle' : 'start' }, when(q.t))));
   const cross = S('line', { y1: top, y2: Ht - bot, stroke: '#c9d6e8', visibility: 'hidden' }); svg.append(cross);
   for (const id of ids) {      // 순위가 같은 팀의 선은 조금씩 벌려 그린다
     const Q = pts.filter(q => q.rank[id]), y = q => Y(q.rank[id]) + same(q, id) * 7, c = COLOR[id] || '#c9d6e8', z = Q.at(-1);
