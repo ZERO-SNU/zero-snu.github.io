@@ -45,7 +45,7 @@ class TA(Node):
 
     def show(self):
         out = Path(); out.header.frame_id = 'map'
-        for x, y in np.vstack([self.P.line, self.P.line[:1]]):
+        for x, y in np.vstack([self.P.line, self.P.line[:1]])[::2]:
             p = PoseStamped(); p.pose.position.x, p.pose.position.y = float(x), float(y); out.poses.append(p)
         self.pub_path.publish(out)
 
@@ -105,8 +105,9 @@ class TA(Node):
         if self.pose is None: return
         self.match(scan)
         x, y, yaw, vx, vy, r = self.pose; self.count += 1; P = self.P
-        P.i, P.v0 = self.i, vx; P.off = float((np.array([x, y])-P.line[self.i])@P.N[self.i])
-        if self.count % 12 == 0: P.rethink(); self.show()
+        P.i, P.v0 = self.i, vx
+        if self.count % 12 == 0: P.rethink()
+        elif self.count % 40 == 1: self.show()
         elif self.boxes: P.improve(self.tries)
         self.look(scan, x, y, yaw)
         # 명령이 늦게 들으므로 그때의 위치를 미리 계산한다

@@ -12,21 +12,26 @@ def solid(c, th, q, grow):
     return np.hypot(np.maximum(X, 0), np.maximum(Y, 0)) < grow
 
 
+def squeeze(lo, hi, e):
+    """길이 비스듬하면 차의 모서리가 튀어나온다. 그만큼 양쪽 한계를 좁힌다"""
+    d = np.zeros(len(e)); d[1:-1] = np.abs(e[2:]-e[:-2])*(.27/2/STEP); w = np.minimum(d, np.maximum(hi-lo, 0)/2); return lo+w, hi-w
+
+
 class Planner:
     def __init__(self, table, use_mu=.86, gap=.11, seed=0):
         self.ref, self.lo0, self.hi0 = table[:, :2], table[:, 2], table[:, 3]; n = self.n = len(table)
         self.use_mu, self.gap, self.rnd = use_mu, gap, np.random.default_rng(seed)
         t = np.roll(self.ref, -1, 0)-np.roll(self.ref, 1, 0); t /= np.hypot(*t.T)[:, None]; self.T, self.N = t, np.column_stack((-t[:, 1], t[:, 0]))
-        I = np.eye(n); D2 = np.roll(I, 1, 1)-2*I+np.roll(I, -1, 1); self.rho = .02
-        inv = lambda H: np.linalg.inv(H+self.rho*I)*self.rho
-        A = np.vstack([D2*self.N[:, 0], D2*self.N[:, 1]]); f = A.T@np.r_[D2@self.ref[:, 0], D2@self.ref[:, 1]]
-        # 두 가지로 푼다: 기준 길에서 덜 벗어나기, 길 자체를 덜 꺾기
-        self.ways = [(inv(D2.T@D2+3e-5*I), np.zeros(n)), (inv(A.T@A+1e-5*I), f/self.rho)]
+        # 점마다의 곡률을 e 로 적으면 C@e+c0 이다. 곡률과 그 변화를 줄이면서 e 와 곡률의 한계를 지키게 푸는 행렬을 미리 만든다
+        I = np.eye(n); D = np.roll(I, 1, 1)-I; D2 = np.roll(I, 1, 1)-2*I+np.roll(I, -1, 1); g = 200*.15**2
+        C = (self.N[:, :1]*D2*self.N[:, 0]+self.N[:, 1:]*D2*self.N[:, 1])/STEP**2; self.c0 = (self.N*(D2@self.ref)).sum(1)/STEP**2
+        W = C.T+3*C.T@D.T@D; inv = np.linalg.inv(W@C+(200+1e-3)*I+g*C.T@C); self.M = np.hstack([inv*200, inv@C.T*g]); self.g = inv@(W@self.c0)
+        self.C = np.array([C.diagonal(), np.roll(C, -1, 1).diagonal(), np.roll(C, 1, 1).diagonal()])
         # 처음 지나는 곳에서는 벽에 가려진 상자가 나와도 피할 수 있는 속도로 간다
         # 칸: x, y, 오른쪽 한계, 왼쪽 한계, 첫 바퀴에 보이는 거리, 첫 바퀴에 코너 안쪽을 비울 폭(왼쪽이 +), 첫 바퀴의 길
         see, keep, e1 = table[:, 4:7].T if table.shape[1] > 6 else (np.full(n, 99.), np.zeros(n), np.zeros(n))
         self.top = np.minimum(np.sqrt(1.7**2+4*np.maximum(0, see-.7)), 6.); self.lo1, self.hi1 = self.lo0-np.minimum(keep, 0), self.hi0-np.maximum(keep, 0); self.new = np.ones(n, bool)
-        self.i, self.v0, self.turn, self.off = None, 0., 0, 0.                 # 차가 있는 점, 차의 속도, 다시 볼 상자 차례
+        self.i, self.v0, self.turn = None, 0., 0                 # 차가 있는 점, 차의 속도, 다시 볼 상자 차례
         self.boxes = []; self.lo, self.hi, self.tight = self.limits()
         self.use(e1); self.now = self.cost(self.e)
 
@@ -37,11 +42,14 @@ class Planner:
     def shape(self, p):
         ds, k = geometry(p); return ds, (np.roll(k, 1)+2*k+np.roll(k, -1))/4
 
-    def solve(self, lo, hi, way, e=None):
-        """가장 덜 꺾이면서 lo <= e <= hi (ADMM)"""
-        z, u, (inv, f) = np.clip(self.e if e is None else np.zeros(self.n), lo, hi), np.zeros(self.n), way
-        for _ in range(70):
-            x = inv@(z-u-f); z = np.clip(x+u, lo, hi); u += x-z
+    def solve(self, lo, hi, e):
+        """e 에서 시작해, lo <= e <= hi 와 곡률 .78 을 지키면서 가장 덜 꺾이는 길을 찾는다(ADMM)"""
+        lo0, hi0, c0, (C, F, B), m = lo, hi, self.c0, self.C, 200; z, u, w, lim = np.clip(e, lo, hi), np.zeros(self.n), np.zeros(self.n), .78; y = np.clip(C*z+F*np.roll(z, -1)+B*np.roll(z, 1)+c0, -lim, lim)
+        for t in range(60):
+            if t and t % 15 == 0:                                  # 차 모서리만큼 좁히고, 코너 안팎에 따라 점 간격이 달라지는 것을 넣는다
+                lo, hi = squeeze(lo0, hi0, z); p = self.ref+x[:, None]*self.N; d = (np.roll(p, -1, 0)-np.roll(p, 1, 0))/2/STEP; lim = .78*(d*d).sum(1)
+            x = self.M@np.concatenate((z-u, y-w-c0))-self.g; c = C*x+F*np.roll(x, -1)+B*np.roll(x, 1)+c0
+            q = 1.6*x-.6*z+u; z = np.clip(q, lo, hi); u = q-z; q = 1.6*c-.6*y+w; y = np.clip(q, -lim, lim); w = q-y
         return x
 
     def block(self, b):
@@ -62,28 +70,38 @@ class Planner:
         return lo, hi, tight.max()
 
     def pin(self, lo, hi):
-        """곧 지나갈 곳은 지금 길 그대로 둔다. 빠를수록 길게. 차가 길에서 벗어나 있으면 길을 차 쪽으로 옮긴다"""
-        if self.i is not None: j = (self.i+np.arange(-2, 4+int(self.v0*1.2))) % self.n; lo[j] = hi[j] = self.e[j]+(self.off if abs(self.off) > .04 else 0.)
+        """곧 지나갈 곳은 지금 길 그대로 둔다. 빠를수록 길게"""
+        if self.i is not None: j = (self.i+np.arange(-2, 4+int(self.v0*1.2))) % self.n; lo[j] = hi[j] = self.e[j]
 
     def trial(self):
         lo, hi, tight = self.limits(); best = (1e9,)
         self.pin(lo, hi)
-        for e in (self.solve(lo, hi, self.ways[0]), self.solve(lo, hi, self.ways[1]), self.e+self.solve(lo-self.e, hi-self.e, self.ways[0], 0.)):
-            c = self.cost(e, lo, hi)+60*tight
+        for e in (self.solve(lo, hi, self.e), self.solve(lo, hi, np.zeros(self.n))):
+            c = self.cost(e, lo, hi, tight)
             if c < best[0]: best = (c, e, lo, hi, tight)
         return best
 
-    def cost(self, e, lo=None, hi=None):
-        lo, hi = self.lo if lo is None else lo, self.hi if hi is None else hi; over = np.maximum(np.maximum(lo-e, e-hi), 0)
-        ds, raw = geometry(self.ref+e[:, None]*self.N); f, b = np.roll(raw, -1), np.roll(raw, 1); k = (b+2*raw+f)/4; v = profile(ds, k, use=self.use_mu, top=self.top)
-        turn = np.abs(np.roll(k, -1)-k)/ds*v                     # 곡률이 1초에 바뀌는 양: 핸들이 따라갈 수 있어야 한다
-        fast = 0. if self.i is None else 8*max(0., self.v0-v[(self.i+1) % self.n]-.1)           # 지금 속도로는 지킬 수 없는 길
-        return fast+(2*ds/(v+np.roll(v, -1))).sum()+(3*np.clip(np.abs(k)-.8, 0, None)+25*np.clip(np.abs(k)-.87, 0, None)).sum()+.15*((f-2*raw+b)**2).sum()+1500*(over*over).sum()+.02*(np.clip(turn-1.6, 0, None)**2).sum()+.0003*(np.clip(turn*v*v-14, 0, None)**2).sum()
+    def cost(self, e, lo=None, hi=None, tight=None):
+        """한 바퀴 시간(초)에 벌점을 더한 값"""
+        lo, hi = self.lo if lo is None else lo, self.hi if hi is None else hi; ds, raw = geometry(self.ref+e[:, None]*self.N); v, c = self.score(ds, raw, np.roll(raw, -1), np.roll(raw, 1), e, lo, hi, self.top)
+        return c+2000*(self.tight if tight is None else tight)+(0. if self.i is None else 8*max(0., self.v0-v[(self.i+1) % self.n]-.1))           # 지금 속도로는 지킬 수 없는 길
+
+    def score(self, ds, raw, f, b, e, lo, hi, top, ends=None):
+        over = e-np.clip(e, *squeeze(lo, hi, e)); k = (b+2*raw+f)/4; v = profile(ds, k, use=self.use_mu, top=top, ends=ends); ak = np.abs(k); w, kn = np.roll(v, -1), np.roll(k, -1)
+        if ends: w[-1], kn[-1] = v[-1], k[-1]
+        turn = np.abs(kn-k)/ds*v                                 # 곡률이 1초에 바뀌는 양: 핸들과 차가 따라갈 수 있어야 한다
+        return v, float((2*ds/(v+w)+3*np.maximum(ak-.8, 0)+25*np.maximum(ak-.87, 0)+.15*(f-2*raw+b)**2+1500*over*over+.02*np.maximum(turn-1.6, 0)**2+.0003*np.maximum(turn*v*v-14, 0)**2).sum())
+
+    def part(self, e, j):
+        """점 j 들의 구간만 본 비용. 구간의 첫 속도를 지킬 수 없으면 아주 큰 값"""
+        J = np.r_[j[0]-2, j[0]-1, j, j[-1]+1, j[-1]+2] % self.n; p = self.ref[J]+e[J, None]*self.N[J]; f, b = p[2:], p[:-2]; d1, d2 = (f-b)/2, f-2*p[1:-1]+b
+        raw = (d1[:, 0]*d2[:, 1]-d1[:, 1]*d2[:, 0])/np.hypot(*d1.T)**3; j = j % self.n; v, c = self.score(np.hypot(*(p[3:-1]-p[2:-2]).T), raw[1:-1], raw[2:], raw[:-2], e[j], self.lo[j], self.hi[j], self.top[j], (self.v[j[0]], self.v[j[-1]]))
+        return c if v[0] > self.v[j[0]]-.02 and v[-1] > self.v[j[-1]]-.02 else 1e9
 
     def start(self, p):
         """길이 지금 차 자리 p 에서 부드럽게 시작하게 한다"""
-        i = int(np.argmin(((self.line-p)**2).sum(1))); j = (i+np.arange(-3, 4)) % self.n; lo, hi = self.lo-self.e, self.hi-self.e
-        lo[j] = hi[j] = (p-self.line[i])@self.N[i]; self.use(self.e+self.solve(lo, hi, self.ways[0], 0.)); self.now = self.cost(self.e)
+        i = int(np.argmin(((self.line-p)**2).sum(1))); j = (i+np.arange(-3, 4)) % self.n; lo, hi = self.lo.copy(), self.hi.copy()
+        lo[j] = hi[j] = self.e[j]+(p-self.line[i])@self.N[i]; self.use(self.solve(lo, hi, self.e)); self.now = self.cost(self.e)
 
     def far(self, b):
         """차에서 상자까지 길을 따라 남은 거리(m)"""
@@ -92,11 +110,11 @@ class Planner:
     def rethink(self):
         """가끔 한계를 새로 잡고, 상자 하나를 차례로 반대쪽으로 지나 본다"""
         j = (self.i+np.arange(-15, 1)) % self.n; self.top[j] = 6.; self.new[j] = False
-        lo, hi, _ = self.limits(); self.pin(lo, hi); self.lo, self.hi = lo, hi; self.now = self.cost(self.e); self.turn += 1
+        lo, hi, self.tight = self.limits(); self.pin(lo, hi); self.lo, self.hi = lo, hi; self.now = self.cost(self.e); self.turn += 1
         L = [None]+[b for b in self.boxes if self.far(b) > 2.5+.5*self.v0]; b = L[self.turn % len(L)]
         if b: b['side'] *= -1
         t = self.trial()
-        if t[0] < self.now-.03+20*max(0., abs(self.off)-.04): _, e, self.lo, self.hi, _ = t; self.use(e); self.now = self.cost(e)
+        if t[0] < self.now-.03: _, e, self.lo, self.hi, self.tight = t; self.use(e); self.now = self.cost(e)
         elif b: b['side'] *= -1
 
     def replan(self, new):
@@ -115,12 +133,10 @@ class Planner:
         self.now, e, self.lo, self.hi, self.tight = best; self.use(e); self.now = self.cost(e)
 
     def improve(self, tries):
-        """길의 한 곳을 부드럽게 조금 밀어 보고, 한 바퀴가 짧아지면 받아들인다"""
-        won, i = 0, self.i; self.now = self.cost(self.e)
+        """길의 한 곳을 부드럽게 조금 밀어 보고, 그 둘레를 더 빨리 지나면 받아들인다"""
         for _ in range(tries):
             c, w, a = self.rnd.integers(self.n), self.rnd.integers(5, 30), self.rnd.normal()*self.rnd.choice((.01, .04, .1))
             j = (c+np.arange(-w, w+1)) % self.n
-            if i is not None and ((j-i+3) % self.n < 8+int(self.v0*1.2)).any(): continue
-            e = self.e.copy(); e[j] += a*(1-(np.arange(-w, w+1)/(w+1.))**2)**4; c = self.cost(e)
-            if c < self.now-1e-4: self.now = c; self.use(e); won += 1
-        return won
+            if self.i is not None and ((j-self.i+3) % self.n < 8+int(self.v0*1.2)).any(): continue
+            e = self.e.copy(); e[j] += a*(1-(np.arange(-w, w+1)/(w+1.))**2)**4; near = np.arange(c-w-22, c+w+23)
+            if self.part(e, near) < self.part(self.e, near)-1e-4: self.use(e)
