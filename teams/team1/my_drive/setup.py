@@ -13,6 +13,7 @@ setup(
     ],
     install_requires=['setuptools'],
     entry_points={'console_scripts': [
+        # name = package.file:function. Add a line here if you write a second node.
         'drive_node = my_drive.drive_node:main',
     ]},
 )

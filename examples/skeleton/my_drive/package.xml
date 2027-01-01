@@ -2,7 +2,7 @@
 <package format="3">
   <name>my_drive</name>
   <version>0.1.0</version>
-  <description>우리 팀의 주행 코드</description>
+  <description>Driving code of our team</description>
   <maintainer email="zero@example.com">ZERO</maintainer>
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>
