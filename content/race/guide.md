@@ -69,7 +69,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
  최고 속도 같은 숫자는 `config/race.yaml`에 있다.
 
-막히면 예제를 참고한다. `example_map`은 [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}})로 길을 따라간다.
+막히면 예제를 참고한다. `example_map`은 Pure Pursuit로 길을 따라간다.
 
 ## 4. 올리기
 
@@ -97,7 +97,7 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 ## 5. 달리기
 
-{{< fig src="/assets/img/posts/race/screen.webp" alt="Drive 화면. 지도 위에서 차가 달리고 아래에 로그가 나온다" width="1000" >}}[Drive]({{< relref "/race/drive" >}})에 로그인하고 **주행 시작**을 누르면 방금 올린 코드가 달린다.{{< /fig >}}
+{{< fig src="/assets/img/posts/race/screen.webp" alt="Drive 화면. 지도 위에서 차가 달리고 아래에 로그가 나온다" width="1000" >}}Drive에 로그인하고 **주행 시작**을 누르면 방금 올린 코드가 달린다.{{< /fig >}}
 
 노드가 갈 길을 `nav_msgs/Path`나 `f110_msgs/WpntArray`로 보내면 **계획한 길**과 **실제로 달린 길**이 지도에 겹쳐 보이고, 차가 몇 cm 벗어났는지도 나온다. 계획한 길이 벽에 닿으면 계획을, 차가 길을 벗어나면 제어를 고친다. 다 달린 뒤 맵 이름을 누르면 다시 볼 수 있다.
 
@@ -161,7 +161,7 @@ git이 처음이면 팀 폴더 화면에서 **Add file → Upload files**를 누
 
 **언제 보이나**
 
-Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 [Garage]({{< relref "/race/garage" >}})와 [Ranking]({{< relref "/race/ranking" >}})에 보인다. 마감은 **2027년 1월 10일**이다.
+Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 Garage와 Ranking에 보인다. 마감은 **2027년 1월 10일**이다.
 
 ## 7. 추가 Tip
 
