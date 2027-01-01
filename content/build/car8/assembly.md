@@ -27,7 +27,7 @@ weight: 1
 | 모터 | Velineon 3500 | Hobbywing Xerun 4268SD G3 2800kV |
 | 배터리 | 3S LiPo 1개 | 4S LiPo 2개, 병렬 |
 | 컴퓨터 | Jetson Orin NX | ASUS NUC 14 Pro Slim |
-| 조향 서보 전원 | VESC | 레귤레이터 8.4 V |
+| 조향 서보 전원 | VESC. B251로 바꾸면 UBEC 8.4 V | 레귤레이터 8.4 V |
 
 LiDAR와 VESC는 같은 계열이라 [LiDAR 연결]({{< relref "/build/car10/lidar" >}})과 [VESC와 서보 설정]({{< relref "/build/car10/vesc" >}})을 함께 본다. 모터와 서보가 달라서 설정값은 새로 잰다.
 
@@ -64,7 +64,7 @@ LiDAR와 VESC는 같은 계열이라 [LiDAR 연결]({{< relref "/build/car10/lid
 
 - 모터: 상자 안에 센서 케이블이 있는지, VESC의 센서 단자에 맞는지 본다.
 - 총알 커넥터: 모터 단자에 끼워 굵기가 맞는지 본다.
-- 3핀 케이블: VESC의 서보 단자에 꽂히는지, 핀 순서가 맞는지 본다. 한쪽이 맨 전선이라 서보 쪽은 직접 잇는다.
+- 3핀 케이블: VESC의 서보 단자에 꽂히는지, 핀 순서가 맞는지 본다. 한쪽이 맨 전선이라 서보 쪽은 직접 잇는다. B251의 핀 순서는 [1/10 차 조립]({{< relref "/build/car10/assembly" >}}) 글의 6번에 있다.
 - 퓨즈 홀더: 10A를 쓸 홀더의 전선이 16AWG 굵기인지 본다.
 - 폼 양면테이프: 두께를 잰다.
 - VESC: 정격 전류, 하드웨어 버전, USB 단자 모양을 본다.
