@@ -95,9 +95,9 @@ export function* race(m, teams, { cond = 0, noise = .01, laps = RULE.laps } = {}
     for (const [j, c] of cars.entries()) {
       const [x, y, , V, a, r, b] = c.X, v = V * cos(b), scan = c.scan = lidar(m, x + LIDAR * cos(a), y + LIDAR * sin(a), a, [...boxes, ...cars.filter(o => o !== c).map(o => [...body(o), RULE.halfL, RULE.halfW])]);
       if (noise) { for (let i = 0; i < scan.length; i++) if (scan[i] < RULE.far) scan[i] = min(RULE.far, max(.02, scan[i] + gauss() * noise)); c.off = c.off.map((q, i) => q * .95 + gauss() * .312 * (i < 2 ? .025 : .0105)); }
-      const o = c.drive({ k: j, t, scan, pose: body(c).map((q, i) => q + c.off[i]), twist: [v, V * sin(b), r], wheel: c.wheel });
+      let o = c.drive({ k: j, t, scan, pose: body(c).map((q, i) => q + c.off[i]), twist: [v, V * sin(b), r], wheel: c.wheel }); if (o?.next) o = yield* o;      // 코드가 다른 프로그램에서 돌면 답을 기다린다(tools/grade.mjs)
       if (!o) c.state = '코드 오류'; else if (o.every(isFinite)) c.order = [min(RULE.maxSpeed, max(0, o[0])), min(RULE.maxSteer, max(-RULE.maxSteer, o[1]))]; else c.order = [0, c.order[1]];
-      if (o) [c.now = 0, c.ms = 0, c.lag = 0] = o.slice(2);      // 계산 시간: 최근 1초와 전체 평균(ms), 명령이 밀린 시간(초). ros.py 가 잰다
+      if (o) [c.now = 0, c.ms = 0, c.lag = 0] = o.slice(2);      // 계산 시간: 최근 1초와 전체 평균(ms), 명령이 밀린 시간(초). sim.js 의 pace 가 센다
       const w = c.wheel; c.wheel = [w[0] + v * cos(w[2]) * RULE.tick, w[1] + v * sin(w[2]) * RULE.tick, w[2] + r * RULE.tick];
     }
     yield { t, cars: cars.map(c => ({ team: c.team, pose: body(c), v: c.X[3], order: c.order, scan: c.scan, laps: c.laps, wp: c.wp, dist: c.dist, state: c.state, now: c.now })) };
