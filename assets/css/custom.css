@@ -111,7 +111,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .ab *{min-width:0}.ab-cell{padding:1.25rem}
 .ab h2{font-size:1.5rem;font-weight:700;line-height:1.3}
 .ab span,.ab small,.ab li,.ab dt,.ab figcaption{color:var(--sub)}.ab span{display:block;font-size:.9375rem;line-height:1.55}
-.ab a:not(.ab-btn){color:var(--b);font-weight:600;display:inline-flex;align-items:center;min-height:44px}.ab a:hover{text-decoration:underline}
+.ab a{color:var(--b);font-weight:600;display:inline-flex;align-items:center;min-height:44px}.ab a:hover{text-decoration:underline}
 .ab a:focus-visible{outline:3px solid #f26a1b;outline-offset:2px}
 .ab-top{display:grid;grid-template-columns:minmax(0,1fr) 17rem minmax(0,24rem);grid-template-rows:1fr auto;min-height:calc(100svh - 64px);max-height:56rem;border-bottom:2px solid var(--ink)}
 .ab-head{padding:clamp(1.5rem,4vh,3rem) 1.5rem 1.5rem 0;display:flex;flex-direction:column}
@@ -144,9 +144,9 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .ab-end{display:grid;grid-template-columns:1fr 1.25fr 1.6fr}.ab-end .ab-cell{display:flex;flex-direction:column;gap:.5rem;padding-block:1.5rem}.ab-end .ab-cell:first-child{padding-left:0}.ab-end .ab-cell:nth-child(2){border-left:1px solid var(--ln)}
 .ab-end p{display:flex;flex-wrap:wrap;gap:0 1.25rem;align-items:center;margin-top:auto}
 .ab-end ol{counter-reset:s}.ab-end li{counter-increment:s;padding:.45rem 0;color:var(--ink);font-weight:600;font-size:1rem}.ab-end li::before{content:counter(s);display:inline-block;width:1.75rem;color:var(--b);font-weight:800}.ab-end li+li{border-top:1px solid var(--ln)}
-.ab .ab-join{background:#255690;color:#fff;padding:1.5rem}.ab .ab-join b{font-size:1.5rem;line-height:1.45;font-weight:700}.ab .ab-join a:not(.ab-btn){color:#fff}
-@media(max-width:1000px){.ab-top{grid-template-columns:minmax(0,1fr) 15rem;grid-template-rows:auto;max-height:none;min-height:0}.ab-video{grid-row:1/3}.ab-facts{grid-column:1;padding:0}.ab-facts div{padding-left:0;padding-right:1rem}.ab-results .ab-cell:nth-child(n){grid-row:3;min-height:0;border-top:1px solid var(--ln)}.ab-results .ab-cell:last-child{grid-column:2}.ab-work,.ab-year{grid-template-columns:minmax(0,1fr)}.ab-group+.ab-group{border-left:0;border-top:1px solid var(--ln)}.ab-group h2,.ab-group h2+.ab-cell{padding-left:0}.ab-track{border-right:0;border-bottom:1px solid var(--ln);padding-right:0}.ab-plan>div,.ab-plan small{padding-left:0}.ab-end{grid-template-columns:1fr 1.4fr}.ab-join{grid-column:1/-1}}
-@media(max-width:640px){.ab{padding-inline:1rem}.ab-top{display:block}.ab-head{padding-right:0}.ab-video{height:68vw}.ab-results{display:grid;grid-template-columns:1.3fr 1fr}.ab-results .ab-cell:nth-child(n){grid-row:auto;grid-column:auto;padding:1rem 0}.ab-results .ab-cell:last-child{border-left:1px solid var(--ln);padding-left:1rem}.ab-group{display:block}.ab-group .ab-cell{padding:.9rem 0;display:grid;grid-template-columns:8.5rem 1fr}.ab-group .ab-cell+.ab-cell{border-left:0;border-top:1px solid var(--ln)}.ab-group ul{margin:0}.ab-group h2{padding-inline:0}.ab-map{padding:.25rem 0}.ab-end{display:block}.ab-end .ab-cell{padding-inline:0}.ab-end .ab-cell:nth-child(2){border-left:0;border-top:1px solid var(--ln)}.ab .ab-join{margin:0 -1rem;padding-inline:1rem}}
+
+@media(max-width:1000px){.ab-top{grid-template-columns:minmax(0,1fr) 15rem;grid-template-rows:auto;max-height:none;min-height:0}.ab-video{grid-row:1/3}.ab-facts{grid-column:1;padding:0}.ab-facts div{padding-left:0;padding-right:1rem}.ab-results .ab-cell:nth-child(n){grid-row:3;min-height:0;border-top:1px solid var(--ln)}.ab-results .ab-cell:last-child{grid-column:2}.ab-work,.ab-year{grid-template-columns:minmax(0,1fr)}.ab-group+.ab-group{border-left:0;border-top:1px solid var(--ln)}.ab-group h2,.ab-group h2+.ab-cell{padding-left:0}.ab-track{border-right:0;border-bottom:1px solid var(--ln);padding-right:0}.ab-plan>div,.ab-plan small{padding-left:0}.ab-end{grid-template-columns:1fr 1.4fr}}
+@media(max-width:640px){.ab{padding-inline:1rem}.ab-top{display:block}.ab-head{padding-right:0}.ab-video{height:68vw}.ab-results{display:grid;grid-template-columns:1.3fr 1fr}.ab-results .ab-cell:nth-child(n){grid-row:auto;grid-column:auto;padding:1rem 0}.ab-results .ab-cell:last-child{border-left:1px solid var(--ln);padding-left:1rem}.ab-group{display:block}.ab-group .ab-cell{padding:.9rem 0;display:grid;grid-template-columns:8.5rem 1fr}.ab-group .ab-cell+.ab-cell{border-left:0;border-top:1px solid var(--ln)}.ab-group ul{margin:0}.ab-group h2{padding-inline:0}.ab-map{padding:.25rem 0}.ab-end{display:block}.ab-end .ab-cell{padding-inline:0}.ab-end .ab-cell:nth-child(2){border-left:0;border-top:1px solid var(--ln)}}
 /* 글: 구분선과 칸 */
 .zp{--ln:#c5ced9;--ink:#14181f;--sub:#4d5663;--b:#255690;--fl:#eef0f2;width:100%;max-width:84rem;margin:0 auto;padding:0 1.5rem 3rem;color:var(--ink)}
 .dark .zp{--ln:#38424f;--ink:#f2f4f7;--sub:#aab3bf;--b:#6fa8e6;--fl:#1a2028}
@@ -181,7 +181,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zn-zero{height:21px;width:auto}.zn-snu{height:30px;width:auto;margin-right:.7rem;padding-right:.7rem;border-right:1px solid #c5ced8;box-sizing:content-box}
 .dark .hm-title .hm-snu,.dark .zn-snu{filter:brightness(0) invert(1)}
 /* 남색 종이 질감: 파란 배경은 모두 이것을 쓴다 */
-.zn-quote,.hm-layers button[aria-pressed=true],.hm-car,.dark .hm-car,.ab .ab-join,.zp-up span a[aria-current]{background:#141d34 url(/images/navy-night.webp)}
+.zn-quote,.hm-layers button[aria-pressed=true],.hm-car,.dark .hm-car,.zp-up span a[aria-current]{background:#141d34 url(/images/navy-night.webp)}
 .hm-car .hm-info{min-height:8.6em;margin-bottom:.75rem}.hm-info a{display:block;width:fit-content;margin-top:.5rem;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:.25em}
 /* 글 속 3D 차: 정지 그림이 먼저 보이고, 준비되면 3D 로 바뀐다 */
 .zp-car{--o:#f26a1b;grid-template-columns:minmax(15rem,21rem) minmax(0,1fr);gap:1rem;padding:0 0 0 1.5rem;border-radius:8px;overflow:hidden;margin:1.5rem 0}.zp-car .hm-cartext{padding:1.5rem 0}
@@ -195,27 +195,27 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark :is(.hm,.ab,.zp){--ln:#475878;--ink:#fff;--sub:#c9d6e8;--b:#8ab8f0;--fl:#1d2945}.dark .hm{--g:#1d2945}.dark .hm-hero,.dark .hm-layers{background:none}
 .dark :is(.zh-eyebrow,.zh-post small,.zt-row b,.zn-card small){color:#8ab8f0}
 .dark .hm-layers button{background:#1d2945}.dark .hm-layers button[aria-pressed=true]{background:#fff;color:#1b2b4d}.dark .hm-layers button[aria-pressed=true] :is(b,span){color:#1b2b4d}
-.dark .hm-car,.dark .ab .ab-join,.dark .zn-quote{background:#1d2945}.dark .zp-up span a[aria-current]{background:#fff;color:#1b2b4d!important}
+.dark .hm-car,.dark .zn-quote{background:#1d2945}.dark .zp-up span a[aria-current]{background:#fff;color:#1b2b4d!important}
 .dark .zp-body section>h2{background:#141d34 url(/images/navy-night.webp)}.dark .zp-map circle{fill:#1d2945}.dark .zp-map circle.on{fill:#f26a1b;stroke:#f26a1b}
 .dark .hextra-footer,.dark .hextra-nav-container-blur{background:#0d1426!important}
 @media(max-width:767px){.dark .hextra-sidebar-container,.dark .hextra-sidebar-container *{background-color:transparent}.dark .hextra-sidebar-container{background:#141d34 url(/images/navy-night.webp)!important}}
 /* 코드 상자는 터미널처럼 검은 배경 */
 .dark .hextra-code-block pre{background:#0c0f14!important}.dark .hextra-code-block .filename,.dark .hextra-code-block>.hextra-code-filename{background:#1b2029!important;color:#fff}.dark .hextra-code-block :is(.c,.c1,.cm,.cs,.cp){color:#a3adbb!important}.dark .hextra-code-block :is(.nb,.k,.kn){color:#8cc4ff!important}
 /* 버튼은 모두 이 모양: 흰 판이 먼저 누를 것, 테두리만 있는 것이 그다음. Race 의 .btn 과 같은 값 */
-:is(.hm-links,.hm-tools,.hm-parts) :is(a,button),.ab .ab-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 1.6rem;border:1px solid #6b7c99;border-radius:6px;background:none;color:#1b2b4d;font-size:1rem;font-weight:700;text-decoration:none}
+:is(.hm-links,.hm-tools,.hm-parts) :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 1.6rem;border:1px solid #6b7c99;border-radius:6px;background:none;color:#1b2b4d;font-size:1rem;font-weight:700;text-decoration:none}
 :is(.hm-tools,.hm-parts) button{min-height:44px;padding:0 1rem}.hm-tools button{min-height:34px;padding:0 .8rem;font-size:.875rem;background:#fff}
 :is(.hm-links,.hm-tools) :is(a,button):hover{background:#dbe8f8;color:#1b2b4d}
 :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#1b2b4d;color:#fff}
 .hm-parts button,.dark :is(.hm-links a,.hm-tools button){border-color:#a5b6d2;color:#fff}.dark .hm-tools button{background:#141d34}
 .hm-parts button:hover,.dark :is(.hm-links a,.hm-tools button):hover{background:#2f4270;color:#fff}
-.ab .ab-btn,.hm-parts button[aria-pressed=true],.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#fff;border-color:#fff;color:#1b2b4d}
-.ab .ab-btn:hover,.hm-parts button[aria-pressed=true]:hover,.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]):hover{background:#dbe8f8;color:#1b2b4d;text-decoration:none}
+.hm-parts button[aria-pressed=true],.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]){background:#fff;border-color:#fff;color:#1b2b4d}
+.hm-parts button[aria-pressed=true]:hover,.dark :is(.hm-links .hm-main,.hm-tools button[aria-pressed=true]):hover{background:#dbe8f8;color:#1b2b4d;text-decoration:none}
 @media(max-width:700px){.hm-tools button{padding:0 .6rem;min-height:40px;font-size:.8125rem;white-space:nowrap}}
 /* 글자 크기: 대표 제목 / 페이지 제목 36 / 구역 24 / 항목 18 / 본문 16 / 작은 글 15. 굵기: 800 / 700 / 600 / 400. 색: 흰색, 설명 #c9d6e8, 링크 #8ab8f0 */
 #content>h1,#content h1.hx\:mb-0,.zp .zp-title h1,.hm-car .hm-cartext h2{font-size:clamp(1.75rem,3.6vw,2.25rem)!important;font-weight:800;line-height:1.2;letter-spacing:-.02em}#content>h1,#content h1.hx\:mb-0{margin:0}.zh>.zh-lead{margin:.5rem 0 1.5rem;font-size:1rem;color:var(--zm)}
 .zh .zn-year h2{font-size:1.5rem;font-weight:700}.ab-facts dd{font-size:1rem;font-weight:600}
 .content table,.zp table{font-size:.9375rem}.content code:not(pre code){font-size:.9375em}
-.dark :is(#content>h1,.content h1,.content h2,.content h3){color:#fff}.dark .content :is(p,td,li,figcaption)>a:not(.ab-btn),.dark .content p strong a{color:#8ab8f0}
+.dark :is(#content>h1,.content h1,.content h2,.content h3){color:#fff}.dark .content :is(p,td,li,figcaption)>a,.dark .content p strong a{color:#8ab8f0}
 .dark :is(.hm-car .hm-info,.hm-stage>p){color:#c9d6e8}
 #content>.hx\:text-sm:has(>:only-child):not(:has(a)){visibility:hidden}
 .zn-card small,.zp-up span a,.zp-by,.hextra-code-filename{font-size:.9375rem!important}.dark #content h1{color:#fff!important}
@@ -228,8 +228,8 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark{--zs:#ffffff0a}.dark .hm{--g:#141d34}
 .dark :is(.hextra-nav-container-blur,.hextra-footer){background:#141d34 url(/images/navy-night.webp)!important}
 .dark .hextra-nav-container-blur{border-bottom:1px solid #475878;box-shadow:none!important}.dark .hextra-footer{border-top:1px solid #475878}
-.dark :is(.hm-car,.ab .ab-join,.zn-quote){background:none}
-.dark .hm .hm-car{border-block:1px solid #475878}.dark .zp-car{border:1px solid #475878}.dark :is(.ab .ab-join,.zn-quote){border:1px solid #475878;border-radius:8px}
+.dark :is(.hm-car,.zn-quote){background:none}
+.dark .hm .hm-car{border-block:1px solid #475878}.dark .zp-car{border:1px solid #475878}.dark :is(.zn-quote){border:1px solid #475878;border-radius:8px}
 .hm-msg{background:none;padding:0;margin-left:0}
 .dark .hm-layers button,.dark .hm-layers button:nth-child(n){background:none;border:0;border-block:1px solid #475878;border-radius:0;color:#fff}
 .dark .hm-layers button+button:nth-child(n){border-left:1px solid #475878}
@@ -257,7 +257,7 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .dark :is(.hm-tools,.hm-parts) button:hover,.dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{color:#8ab8f0}
 .dark :is(.hm-tools,.hm-parts) button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:.4em}
 .dark :is(.hm-tools,.hm-parts) button:focus-visible{outline-offset:-4px}
-.dark .ab .ab-btn,.dark .ab .ab-btn:hover{min-height:44px;padding:0;border:0;background:none;color:#fff;font-weight:600}.dark .ab .ab-btn:hover{color:#8ab8f0}
+
 .dark .zp-up span a,.dark .zp-up span a[aria-current]{border:0;background:none}.dark .zp-up span a[aria-current]{color:#8ab8f0!important;font-weight:800;text-decoration:underline 2px;text-underline-offset:.4em}
 @media(max-width:700px){.dark .hm .hm-tools{margin-right:0}.dark .hm-tools button,.dark .hm-tools button:hover{padding:0 .7rem;font-size:.875rem}}
 .dark .hm-tools button:first-child::before{content:none}
@@ -293,6 +293,13 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 @font-face{font-family:"NanumSquare Neo";src:url(/fonts/nanum-square-neo-eb.woff2) format("woff2");font-weight:800;font-display:swap}
 .zero-fig .flow{display:block;width:100%;max-width:60rem;height:auto;margin:0 auto;padding:1rem 1.25rem;background:#fff;border-radius:8px;font-family:"NanumSquare Neo","Malgun Gothic",sans-serif}
 @media(max-width:700px){.zero-fig .flow{padding:.6rem}}
-/* 소개 페이지의 연락처 */
-.ab .ab-join b{font-size:1.125rem}.ab-join p{margin-top:0}.ab-join dl{margin:0}.ab-join dl div{display:flex;align-items:center;gap:1rem;border-top:1px solid #475878}.ab-join dt{width:6rem;font-weight:600;color:#c9d6e8}.ab-join dd{margin:0}
-.ab .ab-join a:not(.ab-btn){color:#8ab8f0}
+/* 소개 페이지 마지막 줄: 세 칸을 같은 모양으로, 누르는 줄은 모두 같은 효과로 */
+.ab-end .ab-cell:last-child{border-left:1px solid #475878;padding-right:0}
+.ab-links{display:grid;margin-top:.5rem}
+.ab .ab-links a{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid #475878;color:#c9d6e8;font-weight:500}
+.ab .ab-links a span{display:flex;gap:1rem}.ab .ab-links b{color:#fff;font-size:1rem;font-weight:600}
+.ab .ab-links a::after{content:"→";color:#8ab8f0;transition:transform .2s}
+.ab .ab-links a:hover{text-decoration:none}.ab .ab-links a:hover b{color:#8ab8f0}.ab .ab-links a:hover::after{transform:translateX(4px)}
+@media(min-width:1001px){.ab-end{grid-template-columns:1fr 1.3fr 40%}}
+@media(max-width:1000px){.ab-end .ab-cell:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #475878;padding-inline:0}}
+.ab .ab-links i{font-style:normal;width:5.5rem}

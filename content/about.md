@@ -35,5 +35,6 @@ goals: [실차급 자율주행 대회 도전, 딥러닝과 강화학습으로 �
 contact:   # [이름, 보일 글자, 주소]. 메일은 [이메일, 주소, "mailto:주소"]
   - [카카오톡, 오픈채팅, "https://open.kakao.com/o/sDTfmKXi"]
   - [Instagram, "@snu.zero", "https://www.instagram.com/snu.zero/"]
+  - [YouTube, ‘자율이’ 주행 영상, "https://youtu.be/EEYO5-M3jzM"]
 steps: [ROS 기초, 시뮬레이터, 핵심 알고리즘]
 ---
