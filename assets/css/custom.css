@@ -283,3 +283,6 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-body section+section{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--ln)!important}
 /* 선 색은 어디서나 하나(#475878): 글 아래 이전/다음, 소개, Race 첫 화면 */
 .zp-foot>div{border-color:#475878!important}.dark :is(.ab-top,.ab-work,.ab-year){border-color:#475878}
+/* 한 칸에 여러 방법을 적는 표: 방법은 점으로 나열하고, 단계마다 가로선으로 나눈다 */
+.zp-body td ul{margin:0;padding-left:1.1rem;list-style:disc}.zp-body td li{margin:.15rem 0}.zp-body td li::marker{color:#8ab8f0}
+.zp-body table:has(td ul) tbody td{border-top:1px solid var(--ln)!important;padding-block:.8rem!important}

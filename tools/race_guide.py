@@ -1,7 +1,8 @@
 """자세한 Guide PDF 를 만든다: python tools/race_guide.py  ->  static/race/zero_race_guide.pdf
 글은 이 파일의 BODY 에 있다. 나눔스퀘어 네오와 Edge(또는 EDGE 환경 변수의 크롬)가 필요하다."""
 import json, math, os, pathlib, re, subprocess, tempfile
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+from figs import DEFS, FIG
+ROOT = pathlib.Path(__file__).resolve().parent.parent; WAY = FIG['race/waypoints'][1]
 V = json.loads((ROOT / 'static/race/maps/venue.json').read_text())
 UNTIL = re.search(r'until: "(.*?)"', (ROOT / 'content/race/_index.md').read_text(encoding='utf8'))[1]
 SITE = 'https://zero-snu.github.io/race/'
@@ -36,7 +37,7 @@ BODY = f'''
 <p>ZERO Race는 부원끼리 겨루는 시뮬레이터 대회다. 팀마다 차를 모는 코드를 하나 만들고, 그 코드가 대회장 맵 세 개를 <b>벽과 상자에 닿지 않고 세 바퀴씩</b> 돌면 된다. 필요한 것은 브라우저와 GitHub 계정, 운영진이 알려 주는 팀 이름과 비밀번호뿐이다. ROS 2를 설치하지 않아도 된다.</p>
 <p>여기서 쓰는 코드는 실제 차에서 쓰는 ROS 2 Python 노드와 같은 모양이다. 시뮬레이터의 차도 실제 1/10 차(car1)를 달리게 하고 잰 값으로 움직인다. 그래서 바퀴가 미끄러지고, 핸들과 속도가 명령보다 조금 늦게 따라온다.</p>
 <p><b>대회가 끝나면 같은 코드를 실차에 올린다.</b> 이번 대회에서는 1번까지 하면 된다. 실차에서 새로 만날 문제는 10장에 있다.</p>
-<ol><li><b>시뮬레이터(이번 대회)</b>: 세 맵을 모두 완주하는 코드를 만든다.</li>
+<ol><li><b>시뮬레이터(이번 대회)</b>: 세 맵의 웨이포인트를 모두 통과하는 코드를 만든다.</li>
 <li><b>설치</b>: 노트북에 Ubuntu와 ROS 2를 설치한다. 버전은 운영진이 알려 준다.</li>
 <li><b>코드 넣기</b>: 만든 <code>my_drive</code> 폴더를 ROS 2 작업 폴더의 <code>src</code> 안에 넣고 <code>colcon build</code>로 빌드한다.</li>
 <li><b>실차 주행</b>: 차의 센서, 위치 추정, 모터 노드를 켠 다음 <code>ros2 launch my_drive race.launch.py</code>로 우리 팀 노드를 켠다. 낮은 속도부터 달린다.</li></ol>
@@ -68,6 +69,7 @@ BODY = f'''
 <h2>4. 코드 채우기 (TODO)</h2>
 <p><code>drive_node.py</code>의 <code>on_scan</code>이 거리를 받을 때마다 아래 함수를 차례로 부른다. <code>look</code>은 완성되어 있고 나머지 넷을 채운다.</p>
 {PIPE}
+<p>자리마다 영어 주석으로 이유, 받는 값과 돌려주는 값, 순서, 숫자 예가 적혀 있다. 처음이라면 <b>TODO 3 → 2 → 1 → 4</b> 순서가 쉽다. 하나 채울 때마다 올려서 달려 보면 어디서 틀렸는지 바로 안다. 힌트대로 네 곳을 채우면 세 맵의 웨이포인트를 모두 통과하고, 한 바퀴에 약 39초가 걸린다.</p>
 <h3>4.1 avoid: 장애물을 차 폭만큼 넓게 보기</h3>
 <div class="two"><div><p>LiDAR가 잰 거리에는 차의 폭이 들어 있지 않다. 그대로 쓰면 모서리를 스칠 때 옆구리가 닿는다. 그래서 물체마다 <code>margin</code>만큼 넓게 가려 둔다. 거리가 <code>dist[i]</code>인 물체가 가리는 각도는 다음과 같다.</p><p class="eq">w = arcsin( margin / dist[i] )</p><p>i번째에서 양옆으로 w도 안에 있는 칸은 <code>dist[i]</code>보다 멀 수 없다. 한 칸이 1도다.</p></div>{AVOID}</div>
 <ul><li><code>margin</code>은 차의 절반 폭 0.155 m보다 커야 한다. 0.3 정도에서 시작한다.</li><li><code>margin</code>이 <code>dist[i]</code>보다 크면 arcsin을 계산할 수 없다. 나눈 값이 1을 넘지 않게 한다.</li><li><code>np.minimum</code>을 쓰면 한 구간을 한 번에 줄일 수 있다.</li></ul>
@@ -115,19 +117,39 @@ for x, y in points:
 self.path_pub.publish(path)</pre>
 
 <h2>6. 채점</h2>
-<p>Drive에서 달리면 결과가 내 화면의 Ranking과 Garage에 바로 나온다. 다른 팀에게는 자동 채점이 끝난 뒤(코드를 올리고 1~2분) 보인다. 두 곳은 같은 시뮬레이터를 쓴다. 순위는 다음 순서로 정한다.</p>
-<ol><li><b>완주한 맵의 수</b>가 많은 팀이 위다.</li><li>같으면 <b>완주한 맵의 평균 기록</b>이 빠른 팀이 위다.</li><li>완주한 맵이 없으면 멀리 간 팀이 위다.</li></ol>
-<p>예를 들어 세 맵을 모두 60초에 돈 팀은 두 맵을 40초에 돈 팀보다 위다. 벽이나 상자에 닿거나, 한 맵에서 3분이 지나거나, 코드가 멈추면 그 맵은 실패다. Garage의 바퀴별 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다.</p>
-<p>순위는 마지막에 올린 코드로 정한다. 더 느려졌다면 전의 코드를 다시 올린다.</p>
+<h3>6.1 웨이포인트</h3>
+<p>트랙 가운데를 따라 10 cm마다 웨이포인트가 있다. 한 바퀴에 <b>583개</b>이고, 맵마다 세 바퀴를 도니 <b>1,749개</b>, 맵 세 개를 더하면 <b>5,247개</b>다. 파란 점이 웨이포인트, 주황 선이 출발선이다.</p>
+<svg viewBox="0 0 1000 392" class="wide" style="width:86%;margin-inline:auto">{DEFS}{WAY}</svg>
+<h3>6.2 순위를 정하는 순서</h3>
+<ol><li>세 맵에서 <b>통과한 웨이포인트를 모두 더한 수</b>가 많은 팀이 위다.</li><li>같으면 <b>시간 합</b>이 짧은 팀이 위다. 맵마다 마지막 웨이포인트를 지난 때까지의 시간을 더한다.</li><li>둘 다 같으면 같은 순위다.</li></ol>
+<table><tr><th>예</th><th>맵 1</th><th>맵 2</th><th>맵 3</th><th>웨이포인트 합</th><th>시간 합</th><th>순위</th></tr><tr><td>가</td><td>1,749</td><td>1,749</td><td>1,749</td><td>5,247</td><td>210초</td><td><b>1위</b></td></tr><tr><td>나</td><td>1,749</td><td>1,749</td><td>1,749</td><td>5,247</td><td>236초</td><td><b>2위</b></td></tr><tr><td>다</td><td>1,749</td><td>1,749</td><td>900</td><td>4,398</td><td>150초</td><td><b>3위</b></td></tr></table>
+<p>“다”는 시간이 가장 짧지만 맵 3에서 부딪혀 웨이포인트가 적다. 그래서 먼저 끝까지 가고, 그다음에 빨라져야 한다.</p>
+<h3>6.3 자세한 기준</h3>
+<table class="long"><tr><th>무엇</th><th>기준</th></tr>
+<tr><td><b>통과</b></td><td>차의 가운데에서 가장 가까운 웨이포인트까지 통과한 것으로 센다. 점을 밟지 않아도 되고, 상자를 피해 옆으로 지나가도 된다</td></tr>
+<tr><td><b>건너뛰기</b></td><td>순서대로만 센다. 한 번에 2.4 m보다 앞에 있는 점은 세지 않는다</td></tr>
+<tr><td><b>뒤로 가기</b></td><td>늘지 않는다. 전에 갔던 곳을 다시 넘어야 늘어난다</td></tr>
+<tr><td><b>갈림길</b></td><td>왼쪽 위에서 어느 길로 가도 개수는 같다</td></tr>
+<tr><td><b>시간</b></td><td>시작하자마자 0초부터 잰다. 늦게 출발하면 그만큼 더해진다. 단위는 0.025초다</td></tr>
+<tr><td><b>벽 충돌</b></td><td>차(58 x 31 cm)의 네 모서리나 각 변의 가운데가 벽에 1.25 cm보다 가까워지면 그 맵은 끝난다</td></tr>
+<tr><td><b>상자 충돌</b></td><td>차가 상자(30 x 30 cm)에 조금이라도 겹치면 그 맵은 끝난다</td></tr>
+<tr><td><b>시간 초과</b></td><td>한 맵에서 180초가 지나면 끝난다</td></tr>
+<tr><td><b>코드 오류</b></td><td>코드가 멈추면 그 맵은 끝난다</td></tr>
+<tr><td><b>도중에 끝난 맵</b></td><td>그때까지 통과한 웨이포인트는 그대로 센다. 다음 맵은 출발선에서 새로 시작한다</td></tr>
+<tr><td><b>명령의 한계</b></td><td>속도는 0~6 m/s, 핸들은 ±0.33 rad으로 잘린다. 후진은 없다</td></tr>
+<tr><td><b>여러 번 올리면</b></td><td>마지막에 올린 코드로 정한다. 느려졌다면 전의 코드를 다시 올린다</td></tr>
+<tr><td><b>운</b></td><td>없다. 센서의 작은 오차도 매번 똑같아서 같은 코드는 늘 같은 결과가 나온다</td></tr>
+</table>
+<p>바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다. Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 보인다.</p>
 
 <h2>7. 추가 Tip</h2>
 <p>스켈레톤은 간단한 예제다. 함수와 노드의 구조까지 자유롭게 바꿔도 된다. 받는 토픽과 <code>/drive</code>만 지키면 된다. 아래에서 하나씩 골라 더해 본다.</p>
 <table><tr><th>단계</th><th>스켈레톤</th><th>더 해 볼 방법</th></tr>
-<tr><td><b>장애물 보기</b></td><td>가까운 물체를 넓게 본다</td><td><b>클러스터링</b>: 이웃한 점을 묶어 물체 하나로 본다<br><b>지도와 비교</b>: <code>/map</code>의 벽을 빼고 남은 점만 장애물로 본다</td></tr>
-<tr><td><b>레이스라인</b></td><td>없다</td><td><b>최소 곡률</b>: 코너를 가장 완만하게 도는 길<br><b>최소 시간</b>: 가장 빨리 도는 길<br>노트북에서 미리 만들어 파일로 넣는다</td></tr>
-<tr><td><b>속도 프로파일</b></td><td>코너와 직선, 두 속도</td><td>길의 점마다 미끄러지지 않는 속도를 구하고, 뒤에서부터 제동 거리만큼 줄인다</td></tr>
-<tr><td><b>회피 경로</b></td><td>가장 넓게 열린 쪽</td><td><b>Frenet</b>: 레이스라인 옆으로 후보 길을 여러 개 그려 고른다<br><b>Lattice</b>: 점을 이어 가장 좋은 길을 찾는다<br><b>SQP</b>: 벽과 상자 조건을 지키는 길을 계산으로 찾는다</td></tr>
-<tr><td><b>조향</b></td><td>목표 방향만큼 꺾는다</td><td><b>Pure Pursuit</b>: 앞의 한 점을 향한다<br><b>Stanley</b>: 길에서 벗어난 거리도 본다<br><b>MAP</b>: 타이어가 미끄러지는 만큼 더 꺾는다<br><b>MPC</b>: 조금 앞까지 미리 굴려 보고 핸들과 속도를 함께 정한다</td></tr>
+<tr><td><b>장애물 보기</b></td><td>가까운 물체를 넓게 본다</td><td><ul><li><b>클러스터링</b>: 이웃한 점을 묶어 물체 하나로 본다</li><li><b>지도와 비교</b>: <code>/map</code>의 벽을 빼고 남은 점만 장애물로 본다</li></ul></td></tr>
+<tr><td><b>레이스라인</b></td><td>없다</td><td><ul><li><b>최소 곡률</b>: 코너를 가장 완만하게 도는 길</li><li><b>최소 시간</b>: 가장 빨리 도는 길</li></ul></td></tr>
+<tr><td><b>속도 프로파일</b></td><td>코너와 직선, 두 속도</td><td><ul><li><b>코너 속도</b>: 길의 점마다 미끄러지지 않는 가장 빠른 속도를 구한다</li><li><b>미리 줄이기</b>: 뒤에서부터 거슬러 오며 제동 거리만큼 줄인다</li></ul></td></tr>
+<tr><td><b>회피 경로</b></td><td>가장 넓게 열린 쪽</td><td><ul><li><b>Frenet</b>: 레이스라인 옆으로 후보 길을 여러 개 그려 고른다</li><li><b>Lattice</b>: 점을 이어 가장 좋은 길을 찾는다</li><li><b>SQP</b>: 벽과 상자 조건을 지키는 길을 계산으로 찾는다</li></ul></td></tr>
+<tr><td><b>조향</b></td><td>목표 방향만큼 꺾는다</td><td><ul><li><b>Pure Pursuit</b>: 앞의 한 점을 향한다</li><li><b>Stanley</b>: 길에서 벗어난 거리도 본다</li><li><b>MAP</b>: 타이어가 미끄러지는 만큼 더 꺾는다</li><li><b>MPC</b>: 조금 앞까지 미리 굴려 보고 핸들과 속도를 함께 정한다</li></ul></td></tr>
 </table>
 <p>미리 만든 레이스라인은 <code>my_drive/config/raceline.csv</code>로 넣고 노드에서 읽는다.</p>
 <pre>from ament_index_python.packages import get_package_share_directory
@@ -136,7 +158,7 @@ folder = get_package_share_directory('my_drive')
 line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속도</pre>
 <p>SQP와 MPC는 <code>scipy.optimize</code>로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 <code>numpy</code>, <code>scipy</code>, <code>cv2</code>만 쓸 수 있다. 계산이 무거우면 실차에서는 늦을 수 있다.</p>
 <p>참고: <a href="https://github.com/TUMFTM/global_racetrajectory_optimization">레이스라인 만들기 (TUM)</a>, <a href="https://github.com/ForzaETH/race_stack">레이스 코드 전체 (ForzaETH)</a>, <a href="https://arxiv.org/abs/2209.04346">MAP 조향 논문</a>, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize</a></p>
-<p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵을 완주한다.</p>
+<p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵의 웨이포인트를 모두 통과한다.</p>
 <table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 4.2의 점수와 4.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 차에서 시작해 부드럽게 비켜 가는 길을 만든다(Frenet). Drive에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>
 <p>노드를 둘로 나누려면 <code>setup.py</code>의 <code>console_scripts</code>와 <code>launch/race.launch.py</code>에 새 노드를 더한다.</p>
 
@@ -154,14 +176,14 @@ line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속�
 <p><b class="red">{UNTIL}</b>까지 팀 폴더에 올린 코드로 정한다.</p>
 
 <h2>10. 대회 다음, 실차까지</h2>
-<p>시뮬레이터에서 완주했다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.</p>
+<p>시뮬레이터에서 세 맵을 모두 돌았다면 다음은 실차다. 만든 노드는 실차에서도 같은 자리에 들어가고, 앞으로는 이런 문제를 해결하게 된다.</p>
 {REAL}
 <ul><li><b>위치 추정</b>: 시뮬레이터는 내 위치를 알려 주지만, 실차는 LiDAR와 지도로 직접 찾아야 하고 가끔 놓친다.</li><li><b>계산 시간</b>: 시뮬레이터는 코드를 기다려 주지만, 실차는 계산하는 동안에도 나아간다.</li><li><b>센서와 바닥</b>: LiDAR 값이 비거나 튀고, 바닥과 배터리에 따라 차가 다르게 움직인다.</li><li><b>안전</b>: 벽을 몇 cm로 스치는 코드는 실차에서 부딪히기 쉽다. 여유를 두고 낮은 속도부터 달린다.</li></ul>
 '''
 CSS = '''@page{size:A4;margin:20mm 19mm 18mm;@bottom-center{content:counter(page) " / " counter(pages);font:400 9pt "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#444}}*{box-sizing:border-box}body{margin:0;padding:0 .5mm;font:400 10.6pt/1.75 "NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic";color:#111;word-break:keep-all;overflow-wrap:break-word}
 h1{font-size:23pt;text-align:center;margin:4mm 0 0;font-weight:900}.sub{text-align:center;margin:1mm 0 8mm;color:#444}h2{font-size:15pt;font-weight:900;margin:8mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1b2b4d}h3{font-size:12pt;font-weight:800;margin:5mm 0 1mm}h2,h3{break-after:avoid}.warn,.red{color:#c22}
 p{margin:0 0 2.4mm}ul,ol{margin:0 0 3mm;padding-left:6mm}b{font-weight:800}a{color:#1d5fc4}code{font:9.6pt Consolas,"Malgun Gothic",monospace;background:#eef2f8;padding:0 .3em;border-radius:3px}
-pre{font:9.6pt/1.6 Consolas,"Malgun Gothic",monospace;background:#e8eff8;border:1px solid #1b2b4d;padding:3mm 4mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:10pt;line-height:1.55;break-inside:avoid}th,td{border:1px solid #9aa9c2;padding:1.4mm 2.4mm;text-align:left;vertical-align:top}th{background:#e6edf7;font-weight:800}td code{background:none;padding:0}
+pre{font:9.6pt/1.6 Consolas,"Malgun Gothic",monospace;background:#e8eff8;border:1px solid #1b2b4d;padding:3mm 4mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:10pt;line-height:1.55;break-inside:avoid}th,td{border:1px solid #9aa9c2;padding:1.4mm 2.4mm;text-align:left;vertical-align:top}th{background:#e6edf7;font-weight:800}td code{background:none;padding:0}td ul{margin:0;padding-left:4mm}.long{break-inside:auto}tr{break-inside:avoid}
 td:first-child{white-space:nowrap}svg{display:block}.wide{width:100%;margin:2mm 0 4mm;break-inside:avoid}.eq{font-weight:700;text-align:center;font-size:11.5pt}td.eq{text-align:left;font-size:10pt;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 66mm;gap:6mm;align-items:center;break-inside:avoid}.two svg{width:100%}.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:2mm 0 4mm;break-inside:avoid}figure{margin:0;text-align:center;font-size:9.5pt}figure svg{width:100%}figcaption b{display:block}'''
 if __name__ == '__main__':

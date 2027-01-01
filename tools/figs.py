@@ -1,5 +1,5 @@
 """순서도 그림을 한 틀로 그린다: py tools/figs.py [이름 일부]. 연한 상자 = 부품, 파란 상자 = 그 그림의 핵심, 주황 선 = 전기, 점선 = 필요할 때만."""
-import os, pathlib, re, subprocess, sys, tempfile
+import json, math, os, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,6 +23,14 @@ def text(x, y, t, c='#111', a='middle', w=700, s=16): return f'<text x="{x}" y="
 def row(*t, y=8, x=4, x1=996, gap=52, key=-1, h=78):   # 상자를 한 줄로 놓고 화살표로 잇는다
     w = (x1 - x - gap * (len(t) - 1)) / len(t); at = [x + i * (w + gap) for i in range(len(t))]
     return ''.join(line((a - gap + 3, y + h / 2), (a - 3, y + h / 2)) for a in at[1:]) + ''.join(box(a, y, w, *b, h=h, c=BLUE if i == key else PALE) for i, (a, b) in enumerate(zip(at, t)))
+
+
+def waypoints():   # 대회장 지도 위에 웨이포인트를 그린다
+    V = json.loads((ROOT / 'static/race/maps/venue.json').read_text()); k, ox, oy = 42, 478, 196; at = lambda p: (round(ox + k * p[0], 1), round(oy - k * p[1], 1)); L = V['line']; n = len(L)
+    dot = lambda P, r, c: ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>' for x, y in map(at, P)); d = ' '.join('M' + 'L'.join('%s %s' % at(p) for p in w) + 'Z' for w in V['walls']); x, y = at(L[0]); s = ''
+    for i in range(100, n, 100):
+        (a, b), (c, e) = at(L[i - 3]), at(L[i + 3]); X, Y = at(L[i]); q = math.hypot(c - a, e - b) * (-1 if i in (300, 500) else 1); s += text(X - (e - b) / q * (56 if i > 300 else 46), Y + (c - a) / q * (56 if i > 300 else 46) + 6, i, w=800)
+    return f'<path d="{d}" fill="{PALE}" fill-rule="evenodd" stroke="{NAVY}" stroke-width="2.5"/>' + dot(V['short']['line'], 1.6, '#9aa9c2') + dot(L, 1.6, BLUE) + dot([L[i] for i in range(100, n, 100)], 5, BLUE) + f'<path d="M{x - 24} {y}H{x + 24}" stroke="{ORANGE}" stroke-width="5"/>' + line((x + 12, y - 6), (x + 12, y - 44), c=ORANGE) + s + text(x + 36, y + 6, '출발선', a='start', w=800)
 
 
 C5 = [4 + i * 207 for i in range(5)]   # 다섯 칸짜리 그림의 칸 시작점. 칸 너비 164, 사이 43
@@ -63,6 +71,7 @@ FIG = {
     'rr29-overview/ov-stack': (222, text(4, 53, '달리기 전', a='start', w=800, s=19) + text(4, 181, '달리는 동안', a='start', w=800, s=19) + row(('SLAM', 'Map 만들기'), ('Raceline', '빠른 길 계산'), x=300, x1=632, gap=36) + row(('LiDAR', '바퀴 회전'), ('Particle Filter', '내 위치'), ('Local Planner', '장애물 회피'), ('Pure Pursuit', 'Steering, 속도'), ('모터', 'Servo'), y=136, x=116, x1=996, gap=36, key=2) + line((374, 89), (374, 133)) + line((556, 89), (556, 133))),
     'rr29-particle-filter/loop': (146, row(('Prediction', 'Odometry로 이동'), ('Update', 'LiDAR로 채점'), ('위치 계산', '점수로 평균'), ('Resampling', '좋은 후보 복제'), key=1) + line((891, 89), (891, 116), (109, 116), (109, 90)) + text(500, 140, 'Scan이 들어올 때마다 반복')),
     'rr29-pure-pursuit/latency': (190, row(('받은 위치', '조금 전 위치'), ('Latency', '만큼 앞으로 이동'), ('Goal Point', '선택'), y=56, x=4, x1=490, gap=36, key=1) + line((493, 82), (523, 52)) + line((493, 108), (523, 138)) + line((664, 47), (694, 47)) + line((835, 52), (865, 82)) + line((835, 138), (865, 108)) + box(526, 8, 138, 'Steering', '핸들 각도 계산') + box(697, 8, 138, 'Understeer', 'Compensation') + box(526, 103, 309, '속도 결정', '앞쪽 Curvature로') + box(868, 56, 128, '명령', '핸들, 속도')),
+    'race/waypoints': (392, waypoints()),
 }
 CSS = 'body{margin:0;background:#fff;font-family:"NanumSquare Neo","NanumSquareNeo","나눔스퀘어 네오","Malgun Gothic"}svg{display:block;width:1000px;margin:20px}'
 DEFS = '<defs>' + ''.join(f'<marker id="{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="{c}"/></marker>' for i, c in (('n', NAVY), ('o', ORANGE))) + '</defs>'
