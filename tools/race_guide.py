@@ -30,8 +30,6 @@ REAL = '''<svg viewBox="0 0 720 236" class="wide"><defs><marker id="b" viewBox="
 <g font-size="15" font-weight="800"><text x="1" y="68">홈페이지</text><text x="1" y="188">실차</text></g><text x="460" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="#1d5fc4">같은 코드</text>
 <g stroke="#1b2b4d" stroke-width="2" marker-end="url(#b)"><path d="M352 63H391"/><path d="M526 63H563"/><path d="M203 183H226"/><path d="M352 183H391"/><path d="M526 183H563"/></g>''' + _box(80, 30, 270, '시뮬레이터', '거리와 내 위치를 알려 준다') + _box(394, 30, 132, '우리 팀 노드', '판단하고 명령한다', '#1d5fc4', '#fff') + _box(566, 30, 153, '시뮬레이터', '차가 움직인다') + _box(80, 150, 121, 'LiDAR', '거리를 잰다') + _box(229, 150, 121, '위치 추정', '내 위치를 찾는다') + _box(394, 150, 132, '우리 팀 노드', '판단하고 명령한다', '#1d5fc4', '#fff') + _box(566, 150, 153, '모터와 핸들', '차가 움직인다') + '</svg>'
 
-# 파일이 내 컴퓨터에서 GitHub 까지 가는 길
-GIT = '<svg viewBox="0 0 720 176" class="wide"><defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1b2b4d"/></marker></defs><rect x="1" y="2" width="528" height="130" rx="8" fill="#f3f6fb" stroke="#9aa9c2"/><text x="14" y="24" font-size="13" font-weight="800">내 컴퓨터</text><g stroke="#1b2b4d" stroke-width="2" fill="none" marker-end="url(#g)"><path d="M147 75H200"/><path d="M333 75H386"/><path d="M519 75H572"/><path d="M646 110V160H80V112"/></g><g font-size="12" font-weight="800" text-anchor="middle" fill="#1d5fc4"><text x="173" y="66">add</text><text x="359" y="66">commit</text><text x="551" y="66">push</text></g><text x="363" y="153" font-size="13" font-weight="800" text-anchor="middle" fill="#1d5fc4">pull</text>' + _box(14, 42, 132, '폴더의 파일', '고치는 곳') + _box(202, 42, 130, '올릴 목록', '골라 담은 것') + _box(388, 42, 130, '내 기록', '설명을 붙여 저장') + _box(574, 42, 145, 'GitHub', '모두가 보는 곳', '#1d5fc4', '#fff') + '</svg>'
 
 BODY = f'''
 <h1>2027 ZERO RACE</h1><p class="sub">장애물을 피해 세 바퀴를 도는 자율주행 코드</p>
@@ -44,7 +42,7 @@ BODY = f'''
 <li><b>설치</b>: 노트북에 Ubuntu와 ROS 2를 설치한다. 버전은 운영진이 알려 준다.</li>
 <li><b>코드 넣기</b>: 만든 <code>my_drive</code> 폴더를 ROS 2 작업 폴더의 <code>src</code> 안에 넣고 <code>colcon build</code>로 빌드한다.</li>
 <li><b>실차 주행</b>: 차의 센서, 위치 추정, 모터 노드를 켠 다음 <code>ros2 launch my_drive race.launch.py</code>로 우리 팀 노드를 켠다. 낮은 속도부터 달린다.</li></ol>
-<table><tr><th>지금 하려는 일</th><th>볼 곳</th></tr><tr><td>처음이라 무엇부터 할지 모르겠다</td><td>2장을 그대로 따라 한다</td></tr><tr><td>코드를 채운다</td><td>4장에서 구조를 보고 5장의 순서대로 채운다</td></tr><tr><td>git으로 올린다</td><td>6장. 오류가 나오면 6.5, 예전 코드로 돌아가려면 6.7</td></tr><tr><td>차가 부딪히거나 로그에 오류가 나온다</td><td>5.5와 10장</td></tr><tr><td>순위를 정하는 방법이 궁금하다</td><td>8장</td></tr></table>
+<table><tr><th>지금 하려는 일</th><th>볼 곳</th></tr><tr><td>처음이라 무엇부터 할지 모르겠다</td><td>2장을 그대로 따라 한다</td></tr><tr><td>코드를 채운다</td><td>4장에서 구조를 보고 5장의 순서대로 채운다</td></tr><tr><td>코드를 올린다</td><td>6장</td></tr><tr><td>차가 부딪히거나 로그에 오류가 나온다</td><td>5.5와 10장</td></tr><tr><td>순위를 정하는 방법이 궁금하다</td><td>8장</td></tr></table>
 
 <h2>2. 처음 한 번 따라 하기</h2>
 <p>코드를 고치기 전에 <b>받은 그대로 한 번 올려서</b> 달려 본다. 올리는 길을 먼저 익혀 두면, 나중에 문제가 생겼을 때 코드 탓인지 올리기 탓인지 바로 안다. 10분이면 된다.</p>
@@ -125,86 +123,22 @@ free[50:61] = np.minimum(free[50:61], 2.0)</pre>
 <p>네 곳을 채웠으면 <code>config/race.yaml</code>의 숫자를 바꾼다. <b>한 번에 하나만, 조금씩</b> 바꿔야 무엇 때문에 좋아졌는지 안다.</p>
 <table><tr><th>보이는 모습</th><th>바꿀 숫자</th></tr><tr><td>잘 돌지만 느리다</td><td><code>max_speed</code>를 0.5씩 올린다</td></tr><tr><td>코너에서 벽에 닿는다</td><td><code>min_speed</code>를 낮추거나 <code>steer_gain</code>을 높인다</td></tr><tr><td>좌우로 흔들린다</td><td><code>steer_gain</code>을 낮춘다</td></tr><tr><td>상자 모서리에 닿는다</td><td><code>margin</code>을 0.05씩 늘린다</td></tr><tr><td>지나갈 수 있는 틈을 피한다</td><td><code>margin</code>을 줄인다</td></tr></table>
 
-<h2>6. Git으로 코드 올리기</h2>
-<p>Git은 파일이 바뀐 기록을 남기는 프로그램이고, GitHub은 그 기록을 인터넷에 올려 여럿이 함께 쓰는 곳이다. 기록이 남아 있어서 <b>코드를 망쳐도 예전으로 돌아갈 수 있다.</b></p>
-<table><tr><th>방법</th><th>이럴 때</th></tr><tr><td><b>A. 브라우저로 끌어다 놓기</b></td><td>처음일 때, 급할 때. 설치할 것이 없다</td></tr><tr><td><b>B. git 명령</b></td><td>자주 올릴 때, 팀원과 나눠 만들 때. 실차 코드를 만질 때도 이 방법을 쓴다</td></tr></table>
-<h3>6.1 방법 A. 브라우저로 올리기</h3>
-<ol><li>GitHub에 로그인하고 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams">teams 폴더</a>에서 우리 팀을 누른다.</li><li>오른쪽 위의 <b>Add file → Upload files</b>를 누른다.</li><li><code>setup.py</code>가 바로 들어 있는 <code>my_drive</code> 폴더를 통째로 끌어다 놓는다.</li><li>파일 이름이 <code>my_drive/setup.py</code>, <code>my_drive/my_drive/drive_node.py</code>처럼 보이는지 확인한다.</li><li>아래 칸에 무엇을 바꿨는지 한 줄 적고 <b>Commit changes</b>를 누른다.</li></ol>
-<p>이름이 같은 파일은 새것으로 바뀐다. 내 컴퓨터에서 지운 파일은 GitHub에 그대로 남으므로, GitHub에서 그 파일을 열고 <b>… → Delete file</b>로 지운다. 숫자 하나만 바꿀 때는 GitHub에서 파일을 열고 연필 모양을 눌러 바로 고쳐도 된다.</p>
-<h3>6.2 방법 B. 먼저 알아 둘 것</h3>
-<p>git은 파일을 한 번에 보내지 않고 <b>세 단계</b>로 보낸다. 고른다(add), 기록한다(commit), 보낸다(push).</p>
-{GIT}
-<table><tr><th>말</th><th>하는 일</th><th>비유하면</th></tr>
-<tr><td><b>저장소</b> (repository)</td><td>파일과 그동안의 기록이 모두 들어 있는 폴더</td><td>사진첩</td></tr>
-<tr><td><b>clone</b></td><td>GitHub의 저장소를 내 컴퓨터로 처음 한 번 복사한다</td><td>사진첩을 복사해 온다</td></tr>
-<tr><td><b>add</b></td><td>바뀐 파일 가운데 이번에 올릴 것을 고른다</td><td>상자에 담는다</td></tr>
-<tr><td><b>commit</b></td><td>고른 것을 설명과 함께 기록한다. <b>아직 내 컴퓨터에만 있다</b></td><td>상자를 닫고 이름표를 붙인다</td></tr>
-<tr><td><b>push</b></td><td>내 컴퓨터의 commit을 GitHub으로 보낸다. <b>이때 비로소 채점이 시작된다</b></td><td>택배를 보낸다</td></tr>
-<tr><td><b>pull</b></td><td>그사이 GitHub에 새로 올라온 것을 내 컴퓨터로 가져온다</td><td>택배를 받는다</td></tr>
-<tr><td><b>main</b></td><td>모두가 함께 쓰는 기본 줄기(브랜치)의 이름. 대회는 이 줄기의 코드로 채점한다</td><td>함께 쓰는 원본 사진첩</td></tr></table>
-<h3>6.3 처음 한 번만 하는 준비</h3>
-<p><b>1단계. 설치한다.</b> Windows는 <a href="https://git-scm.com/downloads">git-scm.com</a>에서 받아 설치하고 시작 메뉴에서 <b>Git Bash</b>를 연다. 물어보는 것은 모두 기본값으로 두면 된다. Ubuntu는 터미널에 아래를 친다.</p>
-<pre>sudo apt install git gh
-gh auth login        # GitHub.com → HTTPS → Login with a web browser 순서로 고른다</pre>
-<p><b>2단계. 이름을 알려 준다.</b> commit마다 누가 했는지 남는다. 이 저장소는 공개라서 <b>이름과 메일도 누구나 볼 수 있다.</b> GitHub의 <b>Settings → Emails</b>에서 <b>Keep my email addresses private</b>를 켜고, 거기에 나오는 <code>noreply</code> 주소를 쓴다.</p>
-<pre>git --version                                     # 숫자가 나오면 설치가 된 것이다
-git config --global user.name "GitHub아이디"
-git config --global user.email "숫자+아이디@users.noreply.github.com"</pre>
-<p><b>3단계. 저장소를 복사해 온다.</b> 내 컴퓨터에 <code>zero-snu.github.io</code> 폴더가 생긴다.</p>
-<pre>cd ~/Desktop                                      # 바탕 화면으로 간다. 다른 곳이어도 된다
+<h2>6. 코드 올리기</h2>
+<p>두 방법 가운데 편한 것을 쓴다. 결과는 같다.</p>
+<h3>6.1 브라우저로 올리기</h3>
+<ol><li>GitHub의 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams">teams 폴더</a>에서 우리 팀을 누른다.</li><li><b>Add file → Upload files</b>를 누르고 <code>my_drive</code> 폴더를 끌어다 놓는다.</li><li><b>Commit changes</b>를 누른다.</li></ol>
+<h3>6.2 git으로 올리기</h3>
+<p><a href="https://git-scm.com/downloads">git</a>을 설치하고 처음 한 번만 이름을 적고 저장소를 복사한다.</p>
+<pre>git config --global user.name "GitHub아이디"
+git config --global user.email "메일주소"      # 공개된다. GitHub의 noreply 주소를 쓴다
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
-cd zero-snu.github.io                             # 복사한 폴더 안으로 들어간다</pre>
-<p>이제부터는 이 안의 <code>teams/우리 팀/my_drive</code>를 VS Code로 열어 <b>바로 고친다.</b> 따로 받은 폴더에서 고쳤다면 이 폴더에 덮어쓴다.</p>
-<h3>6.4 올릴 때마다 하는 일</h3>
-<p>아래는 team1의 예다. <code>team1</code> 자리에 우리 팀 이름을 쓴다. 명령은 모두 <code>zero-snu.github.io</code> 폴더 안에서 친다.</p>
-<pre>git status                                # 1. 무엇이 바뀌었는지 본다
-git add teams/team1                       # 2. 우리 팀 폴더만 고른다
-git commit -m "team1: 코너 속도를 낮춤"    # 3. 설명을 붙여 기록한다
-git pull --rebase                         # 4. 그사이 올라온 것을 먼저 가져온다
-git push                                  # 5. GitHub으로 보낸다</pre>
-<table><tr><th>명령</th><th>왜 하는가</th><th>잘되면 나오는 말</th></tr>
-<tr><td><code>git status</code></td><td>고친 파일이 맞는지 확인한다. 빨간 글씨는 아직 안 고른 것, 초록 글씨는 고른 것이다</td><td><code>modified: teams/team1/...</code></td></tr>
-<tr><td><code>git add</code></td><td>다른 팀의 파일이 섞이지 않게 우리 폴더만 고른다</td><td>아무 말도 없다</td></tr>
-<tr><td><code>git commit</code></td><td>나중에 찾기 쉽게 <b>무엇을 왜 바꿨는지</b> 적는다. “수정”보다 “margin 0.3 → 0.35”가 좋다</td><td><code>1 file changed</code></td></tr>
-<tr><td><code>git pull --rebase</code></td><td>다른 팀의 코드와 자동 채점 결과가 수시로 올라온다. 먼저 가져오고 내 기록을 그 위에 얹는다</td><td><code>Successfully rebased</code> 또는 <code>up to date</code></td></tr>
-<tr><td><code>git push</code></td><td>여기까지 해야 GitHub에 올라간다</td><td><code>main -&gt; main</code></td></tr></table>
-<p>Windows에서 처음 push하면 로그인 창이 뜬다. <b>Sign in with your browser</b>를 누르고 GitHub에 로그인하면 다음부터는 묻지 않는다. <code>LF will be replaced by CRLF</code>라는 경고는 줄바꿈 표시가 달라서 나오는 것이라 그냥 두면 된다.</p>
-<p><b>잘 올라갔는지 보는 곳</b></p>
-<ul><li>GitHub의 우리 팀 폴더에 방금 적은 설명과 시각이 보인다.</li><li>Drive에서 <b>주행 시작</b>을 누르면 새 코드로 달린다.</li><li>1~2분 뒤 Ranking과 Garage에 채점 결과가 나온다. <a href="https://github.com/ZERO-SNU/zero-snu.github.io/actions">Actions</a>의 <b>Race 채점</b>이 노란색이면 도는 중, 초록색이면 끝난 것이다.</li></ul>
-<h3>6.5 오류가 나올 때</h3>
-<table><tr><th>화면에 나온 말</th><th>까닭</th><th>할 일</th></tr>
-<tr><td><code>not a git repository</code></td><td>저장소 폴더 밖에서 쳤다</td><td><code>cd</code>로 <code>zero-snu.github.io</code> 안으로 들어간다</td></tr>
-<tr><td><code>Author identity unknown</code></td><td>이름과 메일을 안 알려 줬다</td><td>6.3의 2단계를 한 뒤 commit부터 다시 한다</td></tr>
-<tr><td><code>nothing to commit</code></td><td>바뀐 것이 없다</td><td>파일을 저장했는지, 저장소 안의 파일을 고쳤는지 본다</td></tr>
-<tr><td><code>no changes added to commit</code></td><td>add를 빠뜨렸다</td><td><code>git add teams/team1</code>부터 다시 한다</td></tr>
-<tr><td><code>rejected ... fetch first</code></td><td>그사이 다른 것이 올라왔다</td><td><code>git pull --rebase</code> 뒤에 <code>git push</code></td></tr>
-<tr><td><code>You have unstaged changes</code></td><td>기록하지 않은 수정이 남아 있다</td><td>add와 commit을 먼저 하고 pull 한다</td></tr>
-<tr><td><code>Permission denied</code>, <code>403</code></td><td>올릴 권한이 없다</td><td>저장소 초대를 수락했는지, 내 계정으로 로그인했는지 본다</td></tr>
-<tr><td><code>CONFLICT</code></td><td>팀원과 같은 줄을 고쳤다</td><td>6.6을 본다</td></tr></table>
-<p>강제로 밀어 넣는 <code>git push --force</code>는 <b>쓰지 않는다.</b> 다른 팀의 코드와 기록이 사라질 수 있다.</p>
-<h3>6.6 팀원과 같은 줄을 고쳤을 때 (충돌)</h3>
-<p>git은 어느 쪽이 맞는지 모르므로 둘 다 보여 주고 멈춘다. 놀라지 않아도 된다. 파일을 열면 이렇게 되어 있다.</p>
-<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
-    max_speed: 3.0      먼저 올라간 팀원의 코드
-=======
-    max_speed: 4.0      내 코드
-&gt;&gt;&gt;&gt;&gt;&gt;&gt; 내 commit</pre>
-<ol><li>남길 줄만 두고 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 줄까지 지운 뒤 저장한다.</li><li>아래를 차례로 친다. 글을 고치는 화면이 뜨면 <code>:wq</code>를 치고 Enter를 누른다.</li></ol>
-<pre>git add teams/team1
-git rebase --continue
-git push</pre>
-<p>헷갈리면 <code>git rebase --abort</code>를 친다. pull 하기 전으로 돌아간다. 충돌을 줄이려면 고치기 전에 <code>git pull --rebase</code>를 먼저 하고, 팀원과 맡을 파일이나 함수를 나눈다.</p>
-<h3>6.7 예전 코드로 돌아가기</h3>
-<p>새 코드가 더 느리면 잘 달리던 때로 돌아간다. <code>git log</code>에 나온 기록 가운데 돌아갈 것의 앞 글자를 쓴다.</p>
-<pre>git log --oneline -- teams/team1          # 우리 팀의 기록을 본다
-# a6cbc6b team1: margin 0.3 → 0.35
-# 2db2993 team1: 코너 속도를 낮춤            ← 여기로 돌아가고 싶다
-
-git restore --source=2db2993 --staged --worktree teams/team1
-git commit -m "team1: 코너 속도를 낮춘 코드로 되돌림"
-git pull --rebase
-git push</pre>
-<p>아직 commit 하지 않은 수정만 버리려면 <code>git restore teams/team1</code>을 친다. 버린 수정은 되찾을 수 없으니 먼저 <code>git status</code>로 확인한다.</p>
+cd zero-snu.github.io</pre>
+<p>그 안의 <code>teams/team1/my_drive</code>를 고치고, 올릴 때마다 아래 네 줄을 친다. <code>team1</code> 자리에 우리 팀 이름을 쓴다.</p>
+<pre>git add teams/team1                       # 올릴 파일을 고른다
+git commit -m "team1: 코너 속도를 낮춤"    # 설명을 붙여 기록한다
+git pull --rebase                         # 그사이 올라온 것을 가져온다
+git push                                  # GitHub으로 보낸다</pre>
+<p><b>push까지 해야 올라간다.</b> 처음에는 로그인 창이 뜬다. <code>rejected</code>가 나오면 <code>git pull --rebase</code>와 <code>git push</code>를 다시 치고, <code>403</code>이 나오면 저장소 초대를 수락했는지 본다.</p>
 
 <h2>7. Drive에서 달리기</h2>
 <h3>7.1 달리고 로그 보기</h3>

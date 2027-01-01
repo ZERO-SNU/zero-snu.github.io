@@ -55,28 +55,20 @@ LiDAR가 거리를 잴 때마다(1초에 40번) 함수 다섯 개가 차례로 �
 `team1` 자리에 우리 팀 이름을 쓴다. git은 파일을 **고르고(add), 기록하고(commit), 보낸다(push).** push까지 해야 GitHub에 올라가고 채점이 시작된다.
 
 ```bash
-# 처음 한 번: 저장소를 내 컴퓨터로 복사한다
+# 처음 한 번: 이름을 적고 저장소를 내 컴퓨터로 복사한다
+git config --global user.name "GitHub아이디"
+git config --global user.email "메일주소"      # 공개된다. GitHub의 noreply 주소를 쓴다
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io
 
 # 올릴 때마다: teams/team1/my_drive를 고친 다음
-git status                              # 무엇이 바뀌었는지 본다
 git add teams/team1                     # 우리 팀 폴더만 고른다
 git commit -m "team1: 코너 속도 수정"   # 설명을 붙여 기록한다
 git pull --rebase                       # 그사이 올라온 것을 먼저 가져온다
 git push                                # GitHub으로 보낸다
 ```
 
-| 화면에 나온 말 | 할 일 |
-|---|---|
-| `Author identity unknown` | `git config --global user.name`과 `user.email`로 이름과 메일을 알려 준다. 공개 저장소이므로 메일은 GitHub의 `noreply` 주소를 쓴다 |
-| `no changes added to commit` | `git add teams/team1`부터 다시 한다 |
-| `rejected ... fetch first` | `git pull --rebase` 뒤에 `git push` |
-| `You have unstaged changes` | add와 commit을 먼저 하고 pull 한다 |
-| `Permission denied`, `403` | 저장소 초대를 수락했는지, 내 계정으로 로그인했는지 본다 |
-| `CONFLICT` | 팀원과 같은 줄을 고쳤다. 남길 줄만 두고 저장한 뒤 `git add teams/team1`, `git rebase --continue`, `git push` |
-
-설치와 로그인, 되돌리기는 [Guide PDF](https://zero-snu.github.io/race/zero_race_guide.pdf)의 6장에 있다.
+`rejected`가 나오면 `git pull --rebase`와 `git push`를 다시 친다. `403`이 나오면 저장소 초대를 수락했는지 본다.
 
 </details>
 
