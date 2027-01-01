@@ -288,3 +288,8 @@ div.zt a.zt-row{border-top:0;padding-left:1.25rem}
 .zp-body table:has(td ul) tbody td{border-top:1px solid var(--ln)!important;padding-block:.8rem!important}
 /* 사진과 화면 캡처에는 흰 테두리를 두지 않는다. 흰 바탕은 그림에만 쓴다 */
 .zp-body .zero-fig img:is([src$=".jpg"],[src*="/screen."]){width:auto;max-width:100%!important;padding:0;background:none}
+/* 글 안에서 바로 그리는 순서도(flow). 글꼴은 이 그림이 있는 쪽에서만 내려받는다 */
+@font-face{font-family:"NanumSquare Neo";src:url(/fonts/nanum-square-neo-rg.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NanumSquare Neo";src:url(/fonts/nanum-square-neo-eb.woff2) format("woff2");font-weight:800;font-display:swap}
+.zero-fig .flow{display:block;width:100%;max-width:60rem;height:auto;margin:0 auto;padding:1rem 1.25rem;background:#fff;border-radius:8px;font-family:"NanumSquare Neo","Malgun Gothic",sans-serif}
+@media(max-width:700px){.zero-fig .flow{padding:.6rem}}

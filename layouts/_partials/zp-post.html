@@ -9,7 +9,7 @@
       <p class="zp-up"><a href="{{ $up.RelPermalink }}">{{ $up.Title }}</a>{{ if gt (len $series) 1 }}<span>{{ range $i, $p := $series }}<a href="{{ .RelPermalink }}" title="{{ .LinkTitle }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ add $i 1 }}</a>{{ end }}</span>{{ end }}</p>
       <h1>{{ replaceRE `^\[[^\]]+\]\s*` "" .Title }}</h1>
       {{ with .Description }}<p class="zp-lead">{{ . }}</p>{{ end }}
-      <p class="zp-by">{{ .Date.Format "2006.01.02" }}{{ range .Params.authors }} · <a href="{{ .link }}">{{ .name }}</a>{{ end }}</p>
+      <p class="zp-by">{{ .Date.Format "2006.01.02" }}{{ range .Params.authors }} · {{ if .link }}<a href="{{ .link }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}{{ end }}</p>
     </div>
     <nav class="zp-toc" aria-label="이 글의 순서">{{ partial "zp-track.svg" . }}<ol>{{ range $heads }}<li><a href="#{{ .ID }}">{{ .Title | safeHTML }}</a></li>{{ end }}</ol></nav>
   </header>

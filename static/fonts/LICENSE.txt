@@ -1,0 +1,4 @@
+NanumSquare Neo
+Copyright (c) 2022 NAVER Corp. Font designed by Sandoll Inc.
+Licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+Subset (Korean 2,350 syllables and ASCII) for the web.

@@ -24,33 +24,10 @@
 
 ## 글 올리는 법
 
-1. `archetypes/`에서 메뉴와 같은 이름의 파일을 복사해 해당 폴더에 `영문-제목.md`로 넣는다.
-2. 그림을 `static/assets/img/posts/<글-이름>/`에 넣는다.
-3. 브랜치에서 작업한 뒤 Pull Request를 보낸다. 합치면 1~2분 뒤 홈페이지에 나온다.
-
-| 넣을 것 | 쓰는 법 |
-|---|---|
-| 그림 | `{{< fig src="/assets/img/posts/<글-이름>/파일.png" alt="그림 설명" width="620" >}}캡션{{< /fig >}}` |
-| 수식 | 문장 안은 `\( ... \)`, 한 줄은 `$$ ... $$` |
-| 코드 파일 이름 | ` ```python {filename="파일.py"} ` |
-| 다른 글 링크 | `[글자]({{< relref "/projects/rr29/raceline" >}})` |
-
-**글의 모양을 맞추는 규칙**
-
-- 문장은 `~이다`, `~한다`로 끝낸다.
-- 큰 제목은 `## 1. 제목`, 작은 제목은 `**제목**`만 있는 줄로 쓴다. 목차와 구분선은 자동으로 생긴다.
-- 글은 옆으로 나누지 않고 위에서 아래로 쓴다.
-- 순서도는 `tools/figs.py`에 더해서 그린다. 색과 글씨가 저절로 맞는다.
-
-## 공개 전에 꼭 확인할 것
+**[글 올리는 법](CONTRIBUTING.md)에 순서와 규칙이 있다.** 글 틀을 복사해 내용만 채우면 목차, 구분선, 글씨체, 색은 자동으로 맞춰진다. Pull Request를 보내면 규칙에 맞는지 자동으로 검사한다.
 
 > [!IMPORTANT]
-> 이 저장소와 홈페이지는 누구나 볼 수 있다.
-
-- 실차 IP, 계정, 비밀번호, 공유기 정보를 쓰지 않는다.
-- 다른 사람의 실명이나 얼굴이 나온 사진은 본인이 동의했을 때만 올린다.
-- 사진은 위치 정보(EXIF)를 지우고 올린다.
-- 대회 측이 준 데이터와 영상은 다시 올려도 되는지 확인한다.
+> 이 저장소와 홈페이지는 누구나 볼 수 있다. 실차 IP, 계정, 비밀번호, 동의하지 않은 사람의 실명과 얼굴은 올리지 않는다.
 
 <details>
 <summary><b>내 컴퓨터에서 미리 보기</b></summary>
@@ -72,8 +49,9 @@
 |---|---|---|
 | 홈의 주행 | `static/home/sim.js`, 화면은 `home.js`, 차는 `car.js` | `node tools/test_sim.mjs` |
 | 홈의 트랙 | `tools/make_track.py` | `node tools/test_sim.mjs` |
+| 글의 규칙 검사 | `tools/check_posts.py` | `python3 tools/test_posts.py` |
 | 글의 틀 | `layouts/_partials/zp-post.html` | `hugo server` |
-| 순서도 | `tools/figs.py` | 그림 확인 |
+| 순서도 | 글 안의 `flow`는 `layouts/_shortcodes/flow.html`, 그림 파일은 `tools/figs.py` | 그림 확인 |
 | 1년 일정 그림 | `tools/make_year.py` | 그림 확인 |
 | Race 규칙과 물리 | `static/race/engine.js` | `node tools/test_race.mjs` |
 | Race Guide PDF | `tools/race_guide.py` | PDF 확인 |

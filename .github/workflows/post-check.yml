@@ -1,0 +1,26 @@
+name: "글 규칙 검사"
+on:
+  pull_request:
+    paths: ['content/**', 'static/**', 'data/**', 'layouts/**', 'tools/check_posts.py']
+  push:
+    branches: [main]
+    paths: ['content/**', 'tools/check_posts.py']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.173.2
+    steps:
+      - uses: actions/checkout@v7
+      - name: 글 규칙
+        run: python3 tools/test_posts.py && python3 tools/check_posts.py
+      - name: 홈페이지가 만들어지는지
+        if: ${{ !cancelled() }}
+        run: |
+          curl -fsSL -o /tmp/hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i /tmp/hugo.deb > /dev/null
+          python3 tools/pack_race.py
+          hugo --minify --panicOnWarning
+          python3 tools/check_links.py public

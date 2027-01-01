@@ -1,0 +1,10 @@
+{{- /* 순서도. 상자마다 "이름 | 설명", 핵심 상자는 이름 앞에 *. 본문은 그림 아래 설명. 모양은 tools/figs.py 의 row() 와 같다. */ -}}
+{{- $n := len .Params }}{{ if or (lt $n 2) (gt $n 6) }}{{ errorf "순서도의 상자는 2~6개로 한다: %s" .Position }}{{ end -}}
+{{- $gap := cond (gt $n 5) 36.0 (cond (gt $n 4) 43.0 52.0) }}{{ $w := div (sub 992.0 (mul $gap (sub $n 1))) $n }}{{ $names := slice -}}
+{{- range .Params }}{{ $names = $names | append (trim (index (split . "|") 0) " *") }}{{ end -}}
+<figure class="zero-fig"><svg class="flow" viewBox="0 0 1000 94" role="img" aria-label="{{ delimit $names ", " }} 순서">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1b2b4d"/></marker></defs>
+{{- range $i, $p := .Params }}{{ $q := split $p "|" }}{{ $x := add 4 (mul $i (add $w $gap)) }}{{ $c := add $x (div $w 2) }}{{ $key := hasPrefix $p "*" }}{{ $b := trim (index $q 1 | default "") " " -}}
+{{ if $i }}<path d="M{{ sub $x $gap -3 }} 47L{{ sub $x 3 }} 47" stroke="#1b2b4d" stroke-width="2.2" marker-end="url(#fa)"/>{{ end -}}
+<rect x="{{ $x }}" y="8" width="{{ $w }}" height="78" rx="6" fill="{{ cond $key "#1d5fc4" "#e6edf7" }}" stroke="#1b2b4d" stroke-width="1.5"/><g text-anchor="middle" fill="{{ cond $key "#fff" "#111" }}"><text x="{{ $c }}" y="{{ cond (eq $b "") 54 43 }}" font-size="19" font-weight="800">{{ index $names $i }}</text>{{ with $b }}<text x="{{ $c }}" y="66" font-size="16">{{ . }}</text>{{ end }}</g>
+{{- end }}</svg>{{ with trim .Inner "\n " }}<figcaption>{{ $.Page.RenderString . }}</figcaption>{{ end }}</figure>
