@@ -5,6 +5,8 @@ on:
     - cron: '20 15 10 1 *'
     - cron: '20 17 10 1 *'
   workflow_dispatch:
+    inputs:
+      rehearsal: {description: '리허설. 마감으로 칠 지난 시각(예: 2027-01-01T06:00:00Z). 적으면 채점만 하고 올리지 않는다', required: false, default: ''}
 concurrency: {group: race-final}
 permissions: {contents: read}
 jobs:
@@ -19,7 +21,7 @@ jobs:
         with: {node-version: 22}
       - run: npm i --silent --no-save --prefix tools pyodide@0.29.5
       - id: run
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: "${{ github.token }}", DEADLINE: "${{ inputs.rehearsal }}"}
         run: |
           [ -f teams/final.json ] && exit 0
           node tools/final.mjs
@@ -29,7 +31,7 @@ jobs:
         with: {name: final, path: teams/final.json}
   publish:
     needs: grade
-    if: needs.grade.outputs.done
+    if: needs.grade.outputs.done && !inputs.rehearsal
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:

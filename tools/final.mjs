@@ -2,7 +2,7 @@
 //   node tools/final.mjs            마감 뒤 teams/final.json 을 만든다(.github/workflows/race-final.yml 이 부른다). gh 가 필요하다
 //   node tools/final.mjs --try 글자 [팀 폴더] [결과 파일]   그 글자로 배치를 뽑아 미리 달려 본다
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { createHash } from 'crypto'; import { execFileSync as sh } from 'child_process'; import { fileURLToPath } from 'url'; import { makeMap } from '../static/race/engine.js';
-export const DEADLINE = '2027-01-10T15:00:00Z', COUNTS = [0, 3, 3, 3, 7, 7, 7];   // 한국 시각 1월 10일 24시. 맵마다의 상자 수
+export const DEADLINE = process.env.DEADLINE || '2027-01-10T15:00:00Z', COUNTS = [0, 3, 3, 3, 7, 7, 7];   // 한국 시각 1월 10일 24시(리허설은 환경 변수로 바꾼다). 맵마다의 상자 수
 const GAP = 1, BOX = .15, APART = 45, START = 30, HALF = .4;   // 한쪽에 남길 틈 m, 상자 반폭 m, 상자끼리와 출발선 앞에 비울 웨이포인트(10 cm), 지나갈 길의 반폭 m
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), sha = s => createHash('sha256').update(s).digest();
 export const venue = () => makeMap(JSON.parse(fs.readFileSync(path.join(ROOT, 'static/race/maps/venue.json'))));
