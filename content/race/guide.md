@@ -67,7 +67,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 하나 채울 때마다 올려서 달려 보면 어디서 틀렸는지 바로 안다. 힌트대로 네 곳을 채우면 세 맵의 웨이포인트를 모두 통과한다. 한 바퀴에 약 39초다. 그다음은 얼마나 빨리 도는지의 싸움이다. 예제 `example_fast`는 한 바퀴에 약 21초다.
 
- 최고 속도 같은 숫자는 `config/race.yaml`에 있다.
+최고 속도 같은 숫자는 `config/race.yaml`에 있다.
 
 막히면 예제를 참고한다. `example_map`은 Pure Pursuit로 길을 따라간다.
 
@@ -115,6 +115,8 @@ git push                                # GitHub으로 보낸다
 |---|---|
 | `must be of type 'float'` | 보내는 값을 `float(...)`로 감싼다 |
 | `No executable ... found` | 새로 만든 노드를 `setup.py`에 적는다 |
+| `race.launch.py 가 여러 개다` | 팀 폴더에 코드가 두 벌 있다. 예제를 올릴 때도 하나만 남긴다 |
+| `cannot convert float NaN to integer` | 계산할 수 없는 값이 나왔다. 나누기와 `arcsin`에 들어가는 값을 본다 |
 | 코드가 답하지 않는다 | 끝나지 않는 반복문을 찾는다 |
 | `invalid value encountered in arcsin` | `margin / dist[i]`가 1을 넘지 않게 `min(1.0, ...)`로 감싼다 |
 | `벽 충돌`이 코너에서 난다 | `min_speed`를 낮추거나 `steer_gain`을 높인다 |
@@ -187,6 +189,8 @@ git push                                # GitHub으로 보낸다
 **언제 보이나**
 
 Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 Garage와 Ranking에 보인다. 여기까지는 연습 순위다.
+
+순위표의 **기본 코드**는 비교용이다. 이 코드를 넘는 것을 첫 목표로 삼는다.
 
 마감은 **2027년 1월 10일 24시**다.
 

@@ -21,3 +21,4 @@
 /* 메뉴 줄은 스크롤해도 사이트 메뉴 아래에 붙어 있다 */
 .rn-wrap,.zr>.rn{position:sticky;top:3.5rem;z-index:10;width:100%}.rn-wrap~.zp{--hextra-navbar-height:calc(3.5rem + 49px)}@media(min-width:1001px){.rn-wrap~.zp .zp-toc{top:calc(3.5rem + 49px);height:calc(100svh - 3.5rem - 49px)}}
 .finals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1.5rem;margin:1.5rem 0 3rem}.finals canvas{display:block;width:100%;aspect-ratio:2.6}.finals figcaption{margin-top:.5rem;color:#c9d6e8;text-align:center}
+.hud{gap:1rem}.hud b{flex:none;white-space:nowrap}

@@ -188,7 +188,7 @@ self.path_pub.publish(path)</pre>
 <tr><td><b>여러 번 올리면</b></td><td>마지막에 올린 코드로 정한다. 느려졌다면 전의 코드를 다시 올린다</td></tr>
 <tr><td><b>운</b></td><td>같은 맵에서 같은 코드는 늘 같은 결과가 나온다. 센서의 작은 오차도 매번 똑같다</td></tr>
 </table>
-<p>바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다. Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 보인다.</p>
+<p>바퀴마다의 기록, 벽까지 가장 가까웠던 거리, 최고 속도는 참고용이고 순위에 들어가지 않는다. Drive에서 달리면 내 화면에는 순위가 바로 나온다. 다른 팀에게는 코드를 올리고 1~2분 뒤 자동 채점이 끝나면 보인다. 순위표의 <b>기본 코드</b>는 비교용이다. 이 코드를 넘는 것을 첫 목표로 삼는다.</p>
 
 <h2>9. 추가 Tip</h2>
 <p>스켈레톤은 간단한 예제다. 함수와 노드의 구조까지 자유롭게 바꿔도 된다. 받는 토픽과 <code>/drive</code>만 지키면 된다. 아래에서 하나씩 골라 더해 본다.</p>
@@ -216,6 +216,7 @@ line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속�
 <table><tr><th>로그에 나온 말</th><th>고치는 법</th></tr>
 <tr><td><code>must be of type 'float'</code></td><td>보내는 값을 <code>float(...)</code>로 감싼다</td></tr>
 <tr><td><code>invalid value encountered in arcsin</code></td><td><code>margin / dist[i]</code>를 <code>min(1.0, ...)</code>으로 감싼다</td></tr>
+<tr><td><code>cannot convert float NaN to integer</code></td><td>계산할 수 없는 값이 나왔다. 나누기와 <code>arcsin</code>에 들어가는 값을 본다</td></tr>
 <tr><td><code>IndentationError</code></td><td>줄 앞의 빈칸을 스페이스 4칸씩 맞춘다</td></tr>
 <tr><td><code>race.launch.py 가 여러 개다</code></td><td>폴더를 잘못 올려 두 벌이 생겼다. 팀 폴더에 <code>my_drive</code> 하나만 남긴다</td></tr>
 <tr><td><code>No executable ... found</code></td><td>새로 만든 노드를 <code>setup.py</code>에 적는다</td></tr>
