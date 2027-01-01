@@ -22,6 +22,7 @@ markup:
           inline: [['\(', '\)']]
 menu:
   main:
+    - {name: Home, url: /, weight: -1}
     - {name: Projects, pageRef: /projects, weight: 1}
     - {name: Build, pageRef: /build, weight: 2}
     - {name: Lab, pageRef: /lab, weight: 3}
