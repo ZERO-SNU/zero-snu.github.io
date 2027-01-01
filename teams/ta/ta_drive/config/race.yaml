@@ -1,0 +1,4 @@
+# ta_node.py 의 기본값을 쓴다
+ta_node:
+  ros__parameters:
+    tries: 2

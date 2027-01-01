@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>my_drive</name>
+  <name>ta_drive</name>
   <version>0.1.0</version>
   <description>Driving code of our team</description>
   <maintainer email="zero@example.com">ZERO</maintainer>
