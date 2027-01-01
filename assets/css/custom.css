@@ -306,3 +306,7 @@ a,button,summary{transition:color .15s,border-color .15s}
 .hextra-footer .hx\:text-xs{font-size:.875rem}.hextra-footer a{min-height:32px;display:inline-flex;align-items:center}.hextra-footer .hx\:items-center:has(>.hx\:text-xs){align-items:flex-start}
 .hextra-search-trigger-kbd,.hextra-search-trigger kbd{font-size:.75rem;color:#c9d6e8!important}
 .dark main a[href*="/tags/"] span{color:#c9d6e8;opacity:1}
+/* 검색 창도 홈페이지와 같은 색으로 */
+.dark .hextra-search-dialog{background:#141d34!important;border-color:#475878!important}
+.dark .hextra-search-dialog :is(.hextra-search-input-wrapper,.hextra-search-input,.hextra-search,.hextra-search-results-viewport){background-color:transparent!important;border-color:#475878!important}
+.dark .hextra-search-dialog :is(a.hextra-search-active,a:hover,[aria-selected=true]){background-color:#253456!important}
