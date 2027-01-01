@@ -209,7 +209,7 @@ self.path_pub.publish(path)</pre>
 
 folder = get_package_share_directory('my_drive')
 line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속도</pre>
-<p>SQP와 MPC는 <code>scipy.optimize</code>로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 <code>numpy</code>, <code>scipy</code>, <code>cv2</code>만 쓸 수 있다. 계산이 15 ms를 넘으면 명령이 밀린다.</p>
+<p>SQP와 MPC는 <code>scipy.optimize</code>로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 <code>numpy</code>, <code>scipy</code>, <code>cv2</code>만 쓸 수 있다. 재 보니 <code>minimize</code>로 푸는 MPC는 앞 5칸에 약 10 ms, 앞 10칸에 약 28 ms가 걸렸다. 15 ms를 넘으면 명령이 밀리므로 칸을 줄이거나, 스캔 두세 번에 한 번만 푼다.</p>
 <p>참고: <a href="https://github.com/TUMFTM/global_racetrajectory_optimization">레이스라인 만들기 (TUM)</a>, <a href="https://github.com/ForzaETH/race_stack">레이스 코드 전체 (ForzaETH)</a>, <a href="https://arxiv.org/abs/2209.04346">MAP 조향 논문</a>, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize</a></p>
 <p>완성된 <a href="https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/examples">예제 코드</a>가 두 개 있다. 둘 다 세 맵의 웨이포인트를 모두 통과한다.</p>
 <table><tr><th>예제</th><th>방법</th></tr><tr><td><code>fast</code></td><td>노드 하나. 스켈레톤과 같은 방법에 5.2의 점수와 5.4의 속도 한계를 더했다</td></tr><tr><td><code>map</code></td><td>노드 두 개. <code>path_planner</code>가 지도에서 길과 속도를 만들고 <code>path_tracker</code>가 따라간다. 상자가 길을 막으면 차에서 시작해 부드럽게 비켜 가는 길을 만든다(Frenet). Drive에서 계획한 길이 보인다. 실제 차의 코드도 이렇게 계획과 제어를 나눈다</td></tr></table>

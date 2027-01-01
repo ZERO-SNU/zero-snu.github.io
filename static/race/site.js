@@ -12,8 +12,7 @@ const UNTIL = +new Date('2027-01-10T15:00:00Z'), final = async () => LOCAL || Da
 // Drive 를 마치면 채점을 기다리지 않고 내 화면의 순위에 먼저 넣는다. 같은 시뮬레이터라 결과가 같다. 채점이 끝나면 그 결과를 쓴다.
 const WAIT = 'zero-race-wait', RUNS = 'zero-race-runs-', past = () => { try { return JSON.parse(localStorage[RUNS + me]); } catch { return []; } };
 export async function board() {
-  const b = await official(); rank(b.teams); for (const h of b.history) { delete h.rank.easy; const v = Object.values(h.rank); for (const k in h.rank) h.rank[k] = 1 + v.filter(q => q < h.rank[k]).length; }      // 예전 기록에는 기본 코드도 순위에 있었다
-  let w; try { w = JSON.parse(localStorage[WAIT]); } catch { return b; }
+  const b = await official(); let w; try { w = JSON.parse(localStorage[WAIT]); } catch { return b; }
   const r = b.teams.find(q => q.team === w.team); if (w.team !== me || r && (r.at > w.at || r.runs.every((q, i) => q.state === w.runs[i].state && Math.abs((q.time || 0) - (w.runs[i].time || 0)) < .1))) return b;
   const s = score(w.runs); b.teams = rank([...b.teams.filter(q => q !== r), { ...r, ...s, runs: w.runs, team: me, at: w.at, wait: true }]); b.updated = new Date().toISOString(); b.wait = true;
   b.history.push({ at: w.at, rank: Object.fromEntries(b.teams.filter(q => q.rank).map(q => [q.team, q.rank])), new: [{ team: me, ...s, runs: w.runs }], wait: true }); return b;
