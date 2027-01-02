@@ -73,9 +73,14 @@ class DriveNode(Node):
         Example: margin 0.3 m, object at 1.0 m -> w = 17 degrees -> 17 beams on each side.
         """
         free = dist.copy()
-        # ---- your code here ----
-
-        # ------------------------
+        for i, d in enumerate(dist):
+            # The ratio is capped at 1 (object closer than margin -> blocks 90 degrees).
+            # max(d, 1e-3) avoids a division by zero.
+            w = np.arcsin(min(1.0, self.margin / max(d, 1e-3)))
+            n = int(np.degrees(w))
+            lo, hi = max(0, i - n), i + n + 1
+            # Always compare with the original dist, never with free, or the blocking would spread.
+            free[lo:hi] = np.minimum(free[lo:hi], d)
         return free
 
     # ------------------------------------------------------------------ TODO 2
@@ -93,11 +98,23 @@ class DriveNode(Node):
 
         Example: beams 60 to 100 are open -> middle index 80 -> angle[80] = -10 degrees (right).
         """
-        target = 0.0
-        # ---- your code here ----
+        near = np.minimum(free, 3.0)
+        is_open = near > 0.9 * near.max()
 
-        # ------------------------
-        return target
+        best_start, best_len = 0, 0
+        start = None                       # first index of the run we are in, None if not in a run
+        for i, o in enumerate(is_open):
+            if not o:
+                start = None
+                continue
+            if start is None:
+                start = i
+            if i - start + 1 > best_len:
+                best_start, best_len = start, i - start + 1
+
+        if best_len == 0:                  # nothing is open: keep going straight
+            return 0.0
+        return angle[best_start + (best_len - 1) // 2]
 
     # ------------------------------------------------------------------ TODO 3
     def steer(self, target):
@@ -110,7 +127,7 @@ class DriveNode(Node):
         If the car swings left and right, lower steer_gain. If it turns too late, raise it.
         Next step:   Pure Pursuit (see the Guide).
         """
-        return 0.0
+        return self.steer_gain * target
 
     # ------------------------------------------------------------------ TODO 4
     def speed(self, target, free):
@@ -123,7 +140,14 @@ class DriveNode(Node):
         Next step:   slow down early when the road ahead is short. The car brakes at about 2 m/s^2,
                      so it can stop within d meters only if speed < sqrt(2 * 2 * d).
         """
-        return self.min_speed
+        v = self.min_speed if abs(target) > np.radians(10) else self.max_speed
+
+        # Never faster than what we can still brake from within the free distance straight ahead.
+        front = free[len(free) // 2]
+        v = min(v, np.sqrt(2 * 2.0 * front))
+
+        # Do not go below min_speed: there is no reverse, so a stopped car would stay stuck.
+        return max(v, self.min_speed)
 
     # ------------------------------------------------------------------ main loop (done)
     def on_scan(self, scan):
