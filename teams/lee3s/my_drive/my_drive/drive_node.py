@@ -1,36 +1,39 @@
-"""깃
-"""
+"""ZERO Race driver adapted from the organizer's MIT-licensed fast example.
 
-"""Baseline LiDAR gap follower for ZERO Race.
-
-The /scan callback publishes an Ackermann command to /drive.
-Distances are in meters, speeds in m/s, and angles in radians.
-Positive angles point left.
+Uses LiDAR to choose an open direction and odometry speed to set the
+Pure Pursuit lookahead. The race launch file supplies config/race.yaml.
 """
 import numpy as np
 import rclpy
 from ackermann_msgs.msg import AckermannDriveStamped
+from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from sensor_msgs.msg import LaserScan
+
+
+WHEELBASE = 0.324
+STEERING_LIMIT = 0.33
 
 
 class DriveNode(Node):
 
     def __init__(self):
         super().__init__('drive_node')
+        self.max_speed = self.declare_parameter('max_speed', 3.0).value
+        self.margin = self.declare_parameter('margin', 0.24).value
+        self.brake = self.declare_parameter('brake', 1.8).value
+        self.grip = self.declare_parameter('grip', 4.2).value
 
-        # Parameters. The values come from config/race.yaml, so you can tune the car
-        # without touching this file. The second argument is used only if the yaml has no value.
-        # To add your own: add one line here and one line in race.yaml.
-        self.max_speed = self.declare_parameter('max_speed', 1.5).value    # m/s, on straights
-        self.min_speed = self.declare_parameter('min_speed', 1.0).value    # m/s, in corners
-        self.margin = self.declare_parameter('margin', 0.3).value          # m, extra width around obstacles
-        self.steer_gain = self.declare_parameter('steer_gain', 0.7).value  # how hard to turn toward the target
-
-        # Output: we publish speed and steering angle to /drive.
+        self.last_target = 0.0
+        self.current_speed = 0.0
         self.pub = self.create_publisher(AckermannDriveStamped, '/drive', 1)
-        # Input: every time a new LiDAR scan arrives, ROS 2 calls self.on_scan(scan).
+        self.create_subscription(Odometry, '/car_state/odom', self.on_odom, 1)
         self.create_subscription(LaserScan, '/scan', self.on_scan, 1)
+
+    def on_odom(self, odom):
+        speed = odom.twist.twist.linear.x
+        if np.isfinite(speed):
+            self.current_speed = max(0.0, speed)
 
     def look(self, scan):
         """Return the front ±90 degrees, sampled at about one degree."""
@@ -47,7 +50,7 @@ class DriveNode(Node):
     def avoid(self, angle, dist):
         """Reduce adjacent beams to account for the car's width."""
         free = dist.copy()
-        if dist.size < 2.0:
+        if dist.size < 2:
             return free
 
         step = abs(angle[1] - angle[0])
@@ -62,54 +65,62 @@ class DriveNode(Node):
         return free
 
     def choose(self, angle, free):
-        """Aim at the middle of the longest run of open beams."""
-        capped = np.minimum(free, 3.0)
-        if capped.size == 0 or capped.max() <= 0.0:
-            return 0.0
+        """Average the near-best beams in the gap containing the best beam."""
+        scores = (
+            np.minimum(free, 5.0)
+            - 0.5 * np.abs(angle)
+            - 0.4 * np.abs(angle - self.last_target)
+        )
+        scores[free <= 0.0] = -np.inf
+        best = int(np.argmax(scores))
+        near_best = scores > scores[best] - 0.25
 
-        open_beams = capped > 0.9 * capped.max()
-        boundaries = np.flatnonzero(np.diff(np.r_[False, open_beams, False]))
-        starts, stops = boundaries[::2], boundaries[1::2]
-        lengths = stops - starts
-        centers = (starts + stops - 1) // 2
-        widest = centers[lengths == lengths.max()]
-        # For equal-width gaps, prefer the one closest to straight ahead.
-        return float(angle[widest[np.argmin(np.abs(angle[widest]))]])
+        start = stop = best
+        while start > 0 and near_best[start - 1]:
+            start -= 1
+        while stop + 1 < angle.size and near_best[stop + 1]:
+            stop += 1
+
+        self.last_target = float(angle[start:stop + 1].mean())
+        return self.last_target, best
 
     def steer(self, target):
-        """Apply the baseline proportional steering law and actuator limit."""
-        return float(np.clip(self.steer_gain * target, -0.33, 0.33))
+        """Return the requested Pure Pursuit angle before actuator clipping."""
+        lookahead = np.clip(0.5 + 0.35 * self.current_speed, 0.9, 2.2)
+        return float(np.arctan(2.0 * WHEELBASE * np.sin(target) / lookahead))
 
-    def speed(self, target, front_clearance):
-        """Limit the requested speed by the room available to brake."""
-        cruise = self.min_speed if abs(target) > np.radians(10.0) else self.max_speed
+    def speed(self, angle, free, target, best, steering):
+        """Apply the fast example's clearance and lateral acceleration limits."""
+        if abs(target) < 0.3:
+            center = int(np.argmin(np.abs(angle)))
+            clearance = free[max(0, center - 10):center + 11].min()
+        else:
+            clearance = free[best]
 
-        brake_decel = 1.8     # m/s², conservative estimate for the simulator
-        response_time = 0.15  # s, assumed reaction time before braking
-        front_reserve = 0.35  # m, keep this much of the LiDAR range in reserve
-        braking_distance = max(0.0, front_clearance - front_reserve)
-
-        # Solve v * response_time + v² / (2 * brake_decel) <= braking_distance.
-        delay_term = brake_decel * response_time
-        brake_limit = np.sqrt(delay_term**2 + 2.0 * brake_decel * braking_distance) - delay_term
-        return float(np.clip(min(cruise, brake_limit), 0.0, 6.0))
+        room = max(0.0, float(clearance) - 0.35)
+        curvature = abs(np.tan(steering)) / WHEELBASE
+        # The example keeps a 0.8 m/s offset in its clearance-based speed bound.
+        clearance_limit = 0.8 + np.sqrt(2.0 * self.brake * room)
+        corner_limit = np.sqrt(self.grip / max(curvature, 0.05))
+        return float(np.clip(min(self.max_speed, clearance_limit, corner_limit), 0.0, 6.0))
 
     def on_scan(self, scan):
-        """Runs once per LiDAR scan (every 0.025 s)."""
         angle, dist = self.look(scan)
         free = self.avoid(angle, dist)
-        target = self.choose(angle, free)
-        front = float(free[np.argmin(np.abs(angle))]) if free.size else 0.0
+        target, steering, speed = 0.0, 0.0, 0.0
+        if (free > 0.0).any():
+            target, best = self.choose(angle, free)
+            steering = self.steer(target)
+            speed = self.speed(angle, free, target, best, steering)
 
         msg = AckermannDriveStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
-        msg.drive.steering_angle = float(self.steer(target))   # must be a Python float, not a numpy one
-        msg.drive.speed = self.speed(target, front)
+        msg.drive.steering_angle = float(np.clip(steering, -STEERING_LIMIT, STEERING_LIMIT))
+        msg.drive.speed = speed
         self.pub.publish(msg)
-
         self.get_logger().debug(
-            f'target {np.degrees(target):+.0f} deg, front {front:.1f} m, '
-            f'speed {msg.drive.speed:.1f} m/s'
+            f'target {np.degrees(target):+.1f} deg, measured {self.current_speed:.2f} m/s, '
+            f'command {speed:.2f} m/s'
         )
 
 
