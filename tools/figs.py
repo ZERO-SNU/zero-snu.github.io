@@ -62,6 +62,20 @@ def size_top():   # 위에서 본 치수. 차의 가운데 줄은 y = 290
     return s
 
 
+def deck():   # 상판 구멍 지도. 1 mm 를 2.7 로 그리고 뒷바퀴 축을 x = 60 에 둔다. 외곽과 구멍은 F1TENTH Platform Deck V3 도면 값이다
+    k, c = 2.7, 232; X = lambda m: round(60 + k * m, 1); Y = lambda m: round(c - k * m, 1); GRAY = '#7d8eab'
+    h = [(-155, 14.7), (-153.3, 19.7), (-134, 43.9), (-130.8, 53.2), (-130.8, 64.5), (-128.5, 70.2), (-122.8, 72.5), (53.2, 72.5), (65.1, 68.6), (100.4, 42.7), (110.5, 36.6), (121.4, 32), (149.5, 22.8), (153.5, 20), (155, 15.2)]
+    s = f'<path d="M{" L".join(f"{X(x + 160.5)} {Y(y)}" for x, y in h + [(x, -y) for x, y in h[::-1]])}Z" fill="{PALE}" stroke="{NAVY}" stroke-width="2"/>'
+    s += ''.join(f'<rect x="{X(a)}" y="{Y(t)}" width="{k * (b - a):.1f}" height="{k * (t - u):.1f}" rx="6" fill="#fff" stroke="{GRAY}" stroke-width="1.2"/>' for a, b, t, u in ((37.7, 220.4, 61.5, 48.5), (37.7, 220.4, -48.5, -61.5), (136, 206, 32.5, -32.5)))
+    s += thin((X(0), Y(0), X(328), Y(0)), (X(0), 20, X(0), 480)) + text(X(0) + 8, 476, '뒷바퀴 축 (0)', a='start') + text(X(328) + 6, Y(0) + 6, '앞', a='start', w=800)
+    dot = lambda P, r, f: ''.join(f'<circle cx="{X(x)}" cy="{Y(y)}" r="{r}" fill="{f}" stroke="{NAVY}" stroke-width="1.5"/>' for x, y in P)
+    s += f'<rect x="{X(130)}" y="{Y(17)}" width="{k * 86:.1f}" height="{k * 58:.1f}" fill="none" stroke="{NAVY}" stroke-dasharray="6 5" stroke-width="1.5"/>'
+    s += dot([(x, y) for x in (75, 104.6, 169.3, 198.9) for y in (66.5, -66.5)], 6, ORANGE) + dot([(x, y) for x in (231, 284) for y in (26.5, -26.5)], 6, BLUE) + dot([(x, y) for x in (237.5, 277.5) for y in (20, -20)], 6, '#fff') + dot([(x, y) for x in (42.5, 82.5) for y in (27.5, -39.5)], 8, GRAY) + dot([(x, y) for x in (130, 216) for y in (17, -41)], 6, NAVY)
+    s += ''.join(text(X(x), Y(66.5) - 24, v, w=800) for x, v in ((75, 75), (104.6, 105), (169.3, 169), (198.9, 199))) + ''.join(text(X(x), Y(-26.5) + 26 + d, v, w=800) for x, v, d in ((231, 231, 0), (284, 284, 20))) + text(X(62.5), Y(0) - 10, 'VESC', w=800, s=18) + text(X(173), Y(0) - 10, '컴퓨터', w=800, s=18) + text(X(257.5), Y(0) - 10, 'LiDAR', w=800, s=18)
+    for i, (f, t) in enumerate(((ORANGE, '상판 고정'), (GRAY, 'VESC'), (NAVY, '컴퓨터'), (BLUE, 'LiDAR 53 간격'), ('#fff', 'LiDAR 40 간격'))): x = 70 + i * 180; s += f'<circle cx="{x}" cy="510" r="7" fill="{f}" stroke="{NAVY}" stroke-width="1.5"/>' + text(x + 15, 516, t, a='start')
+    return s
+
+
 OLD = '#9aa9c2'
 
 
@@ -90,6 +104,7 @@ C5 = [4 + i * 207 for i in range(5)]   # 다섯 칸짜리 그림의 칸 시작�
 FIG = {
     'build/size': (440, size()),
     'build/size-top': (560, size_top()),
+    'build/deck': (530, deck()),
     'build/servo-spec': (196, servo_spec()),
     'build/servo-gap': (326, servo_gap()),
     'build/wiring': (440, line((94, 178), (94, 79), (237, 79), c=ORANGE) + line((94, 260), (94, 322), (497, 322), c=ORANGE) + line((330, 38), (330, 14), (906, 14), (906, 37), c=ORANGE) + line((422, 79), (497, 79), c=ORANGE)
