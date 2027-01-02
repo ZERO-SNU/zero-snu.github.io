@@ -79,29 +79,25 @@ class DriveNode(Node):
         return free
 
     # ------------------------------------------------------------------ TODO 2
-    def choose(self, angle, free):
+   def choose(self, angle, free):
         """TODO 2. Choose the direction to drive in.
 
         Input:   angle, free from avoid()
         Return:  target direction (rad). 0 is straight, + is left.
 
         Steps:
-            1. Treat everything farther than 3 m as 3 m (np.minimum). This keeps the target steady.
-            2. A beam is "open" if it is longer than 90 % of the longest beam.
-            3. Find the longest run of open beams next to each other.
-            4. Return the angle in the middle of that run.
+1. Treat everything farther than 3 m as 3 m (np.minimum). This keeps the target steady.
+2. A beam is "open" if it is longer than 90 % of the longest beam.
+3. Find the longest run of open beams next to each other.
+4. Return the angle in the middle of that run.
 
         Example: beams 60 to 100 are open -> middle index 80 -> angle[80] = -10 degrees (right).
         """
         target = 0.0
         # ---- your code here ----
-# ------------------------------------------------------------------ TODO 2
-    def choose(self, angle, free):
-        target = 0.0
-        # ---- your code here ----
-        clipped = np.minimum(free, 3.0)
+        clipped = np.clip(np.nan_to_num(free, nan=0.0, posinf=3.0, neginf=0.0), 0.0, 3.0)
         max_dist = float(np.max(clipped))
-        if max_dist <= 0.0:
+        if max_dist <= 1e-3:
             return 0.0
 
         open_mask = clipped > 0.9 * max_dist
@@ -127,8 +123,6 @@ class DriveNode(Node):
             mid_idx = best_start + best_len // 2
 
         target = float(angle[mid_idx])
-        # ------------------------
-        return target
         # ------------------------
         return target
 
