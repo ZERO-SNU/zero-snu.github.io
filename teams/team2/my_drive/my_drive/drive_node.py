@@ -95,7 +95,40 @@ class DriveNode(Node):
         """
         target = 0.0
         # ---- your code here ----
+# ------------------------------------------------------------------ TODO 2
+    def choose(self, angle, free):
+        target = 0.0
+        # ---- your code here ----
+        clipped = np.minimum(free, 3.0)
+        max_dist = float(np.max(clipped))
+        if max_dist <= 0.0:
+            return 0.0
 
+        open_mask = clipped > 0.9 * max_dist
+
+        best_start = 0
+        best_len = 0
+        cur_start = 0
+        cur_len = 0
+        for i, is_open in enumerate(open_mask):
+            if is_open:
+                if cur_len == 0:
+                    cur_start = i
+                cur_len += 1
+                if cur_len > best_len:
+                    best_len = cur_len
+                    best_start = cur_start
+            else:
+                cur_len = 0
+
+        if best_len == 0:
+            mid_idx = int(np.argmax(clipped))
+        else:
+            mid_idx = best_start + best_len // 2
+
+        target = float(angle[mid_idx])
+        # ------------------------
+        return target
         # ------------------------
         return target
 
