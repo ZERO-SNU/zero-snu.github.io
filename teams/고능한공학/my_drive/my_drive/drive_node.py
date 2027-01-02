@@ -1,4 +1,4 @@
-""""Baseline LiDAR gap follower for ZERO Race.
+"""Baseline LiDAR gap follower for ZERO Race.
 
 The /scan callback publishes an Ackermann command to /drive.
 Distances are in meters, speeds in m/s, and angles in radians.
