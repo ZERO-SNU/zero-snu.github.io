@@ -124,6 +124,7 @@ LiDAR가 잰 앞쪽 거리에서 174 mm를 빼면 범퍼 앞에 실제로 남은
 | 부품 | 모델 | 크기 | 무게 |
 |---|---|---|---|
 | 차 | Traxxas Ford Fiesta ST Rally VXL | 535 × 281 mm | 2.77 kg (컴퓨터와 센서를 얹기 전) |
+| 밑판 (섀시) | Traxxas **7422** (Low CG, 회색) | - | - |
 | 모터 | Velineon 3500 | 지름 36 mm, 길이 56 mm | 262 g |
 | 모터 제어기 | VESC 6 MkVI | 75 × 70 × 18 mm | 232 g (전선 포함) |
 | 컴퓨터 모듈 | Jetson Orin NX | 69.6 × 45 mm | - |
