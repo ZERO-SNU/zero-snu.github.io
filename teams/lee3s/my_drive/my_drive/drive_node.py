@@ -1,16 +1,8 @@
-"""ZERO Race skeleton node.
+"""Baseline LiDAR gap follower for ZERO Race.
 
-What this node does, 40 times per second:
-
-    /scan  --->  look  --->  avoid  --->  choose  --->  steer, speed  --->  /drive
-    (LiDAR)      (done)      (TODO 1)     (TODO 2)      (TODO 3, 4)         (car)
-
-Fill in TODO 1 to TODO 4. Until then the car only drives straight and hits the first wall.
-Suggested order: TODO 3, TODO 2, TODO 1, TODO 4. Upload and watch the car after each one.
-
-Units and signs used everywhere in this file:
-    distance  m       speed  m/s       angle  rad (use np.radians / np.degrees to convert)
-    angle 0 is straight ahead, + is to the left, - is to the right
+The /scan callback publishes an Ackermann command to /drive.
+Distances are in meters, speeds in m/s, and angles in radians.
+Positive angles point left.
 """
 import numpy as np
 import rclpy
@@ -37,95 +29,61 @@ class DriveNode(Node):
         # Input: every time a new LiDAR scan arrives, ROS 2 calls self.on_scan(scan).
         self.create_subscription(LaserScan, '/scan', self.on_scan, 1)
 
-    # ------------------------------------------------------------------ look (done)
     def look(self, scan):
-        """Keep only the front half of the scan, one value per degree. Already complete.
-
-        The raw scan has 1081 distances over 270 degrees. Here we keep -90 to +90 degrees.
-
-        Returns two arrays of the same length (181), ordered from right to left:
-            angle[i]  direction of the i-th beam (rad)
-            dist[i]   distance to the first thing that beam hits (m, at most 10)
-        """
+        """Return the front ±90 degrees, sampled at about one degree."""
         angle = scan.angle_min + scan.angle_increment * np.arange(len(scan.ranges))
-        front = np.abs(angle) <= np.pi / 2
-        return angle[front][::4], np.array(scan.ranges)[front][::4]
+        # LaserScan angles are float32 on the wire. Include both endpoint beams.
+        front = np.abs(angle) <= np.pi / 2 + 1e-6
+        angle = angle[front][::4]
+        dist = np.asarray(scan.ranges, dtype=float)[front][::4]
+        # Positive infinity is a no-return reading. Invalid readings stay blocked.
+        dist = np.nan_to_num(dist, nan=0.0, posinf=scan.range_max, neginf=0.0)
+        dist = np.where(dist >= scan.range_min, np.clip(dist, 0.0, scan.range_max), 0.0)
+        return angle, dist
 
-    # ------------------------------------------------------------------ TODO 1
     def avoid(self, angle, dist):
-        """TODO 1. Make every obstacle look wider, so the sides of the car do not hit it.
-
-        Why: the LiDAR is a single point, but the car is 0.31 m wide. A gap that looks
-             open to the LiDAR can still be too narrow for the car.
-
-        Input:   angle, dist from look()
-        Return:  free, same length as dist. free[i] = how far the car can go in direction i.
-
-        Steps:
-            1. Go through every beam i.
-            2. An object at distance dist[i] blocks w = arcsin(margin / dist[i]) on each side.
-               Keep margin / dist[i] at 1 or below, or arcsin returns nan.
-            3. One index is one degree, so w covers n = int(np.degrees(w)) beams on each side.
-            4. In free[i - n : i + n + 1], no value may be larger than dist[i].
-               np.minimum(a, b) does this for a whole slice at once.
-               The start of a slice must not be negative: use max(0, i - n).
-
-        Example: margin 0.3 m, object at 1.0 m -> w = 17 degrees -> 17 beams on each side.
-        """
+        """Reduce adjacent beams to account for the car's width."""
         free = dist.copy()
-        # ---- your code here ----
+        if dist.size < 2.0:
+            return free
 
-        # ------------------------
+        step = abs(angle[1] - angle[0])
+        valid = dist > 0.0
+        distances = dist[valid]
+        spread = np.arcsin(np.minimum(1.0, self.margin / distances))
+        half_width = (spread / step).astype(int)
+        for i, width, distance in zip(np.flatnonzero(valid), half_width, distances):
+            start = max(0, i - width)
+            stop = min(len(dist), i + width + 1)
+            free[start:stop] = np.minimum(free[start:stop], distance)
         return free
 
-    # ------------------------------------------------------------------ TODO 2
     def choose(self, angle, free):
-        """TODO 2. Choose the direction to drive in.
+        """Aim at the middle of the longest run of open beams."""
+        capped = np.minimum(free, 3.0)
+        if capped.size == 0 or capped.max() <= 0.0:
+            return 0.0
 
-        Input:   angle, free from avoid()
-        Return:  target direction (rad). 0 is straight, + is left.
+        open_beams = capped > 0.9 * capped.max()
+        boundaries = np.flatnonzero(np.diff(np.r_[False, open_beams, False]))
+        starts, stops = boundaries[::2], boundaries[1::2]
+        lengths = stops - starts
+        centers = (starts + stops - 1) // 2
+        widest = centers[lengths == lengths.max()]
+        # For equal-width gaps, prefer the one closest to straight ahead.
+        return float(angle[widest[np.argmin(np.abs(angle[widest]))]])
 
-        Steps:
-            1. Treat everything farther than 3 m as 3 m (np.minimum). This keeps the target steady.
-            2. A beam is "open" if it is longer than 90 % of the longest beam.
-            3. Find the longest run of open beams next to each other.
-            4. Return the angle in the middle of that run.
-
-        Example: beams 60 to 100 are open -> middle index 80 -> angle[80] = -10 degrees (right).
-        """
-        target = 0.0
-        # ---- your code here ----
-
-        # ------------------------
-        return target
-
-    # ------------------------------------------------------------------ TODO 3
     def steer(self, target):
-        """TODO 3. Turn the target direction into a steering angle.
-
-        Input:   target direction (rad) from choose()
-        Return:  steering angle (rad). + is left. The simulator limits it to +-0.33 (19 degrees).
-
-        Start with:  steer_gain * target
-        If the car swings left and right, lower steer_gain. If it turns too late, raise it.
-        Next step:   Pure Pursuit (see the Guide).
-        """
+        """Apply the baseline proportional steering law and actuator limit."""
         return float(np.clip(self.steer_gain * target, -0.33, 0.33))
 
-    # ------------------------------------------------------------------ TODO 4
     def speed(self, target, free):
-        """TODO 4. Choose the speed.
+        """Use the configured corner or straight speed."""
+        if free.size == 0 or free.max() <= 0.0:
+            return 0.0
+        speed = self.min_speed if abs(target) > np.radians(10.0) else self.max_speed
+        return float(np.clip(speed, 0.0, 6.0))
 
-        Input:   target from choose(), free from avoid()
-        Return:  speed (m/s). The simulator limits it to 0 to 6. There is no reverse.
-
-        Start with:  min_speed when |target| is large (for example over 10 degrees), else max_speed.
-        Next step:   slow down early when the road ahead is short. The car brakes at about 2 m/s^2,
-                     so it can stop within d meters only if speed < sqrt(2 * 2 * d).
-        """
-        return self.min_speed
-
-    # ------------------------------------------------------------------ main loop (done)
     def on_scan(self, scan):
         """Runs once per LiDAR scan (every 0.025 s). Already complete."""
         angle, dist = self.look(scan)
@@ -138,8 +96,11 @@ class DriveNode(Node):
         msg.drive.speed = float(self.speed(target, free))
         self.pub.publish(msg)
 
-        # Printed in the black box on the Drive page. Add your own values here to debug.
-        self.get_logger().debug(f'target {np.degrees(target):+.0f} deg, front {free[len(free) // 2]:.1f} m, speed {msg.drive.speed:.1f} m/s')
+        front = free[np.argmin(np.abs(angle))] if free.size else 0.0
+        self.get_logger().debug(
+            f'target {np.degrees(target):+.0f} deg, front {front:.1f} m, '
+            f'speed {msg.drive.speed:.1f} m/s'
+        )
 
 
 def main(args=None):
