@@ -1,6 +1,6 @@
 {
- "commit": "ad91fcef95273af47ca6697046eb003e892e334d",
- "updated": "2027-01-02T16:07:50.844Z",
+ "commit": "077678c05824a06dea313e22df2500a592b24ab5",
+ "updated": "2027-01-02T16:12:27.795Z",
  "teams": [
   {
    "team": "GANGHEE",
@@ -304,54 +304,60 @@
   },
   {
    "team": "lee3s",
-   "wp": 0,
+   "wp": 2921,
    "of": 5247,
-   "time": 0,
-   "best": null,
+   "time": 131.675,
+   "best": 26.2,
    "runs": [
     {
-     "state": "[drive_node-1] ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
-     "laps": 0,
+     "state": "시간 초과",
+     "laps": 1,
      "time": null,
-     "split": [],
-     "gap": 1000000000,
-     "top": 0,
-     "ms": 0,
+     "split": [
+      26.825
+     ],
+     "gap": 0.1587505340576172,
+     "top": 2.9999999929166377,
+     "ms": 0.904579298917793,
      "lag": 0,
-     "wp": 0,
+     "wp": 878,
      "of": 1749,
-     "at": 0
+     "at": 39.475
     },
     {
-     "state": "[drive_node-1] ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 1000000000,
-     "top": 0,
-     "ms": 0,
+     "state": "완주",
+     "laps": 3,
+     "time": 79.17500000000001,
+     "split": [
+      26.7,
+      26.2,
+      26.275000000000013
+     ],
+     "gap": 0.15428058803081512,
+     "top": 2.9999921658343327,
+     "ms": 0.9018535387372597,
      "lag": 0,
-     "wp": 0,
+     "wp": 1749,
      "of": 1749,
-     "at": 0
+     "at": 79.17500000000001
     },
     {
-     "state": "[drive_node-1] ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+     "state": "시간 초과",
      "laps": 0,
      "time": null,
      "split": [],
-     "gap": 1000000000,
-     "top": 0,
-     "ms": 0,
+     "gap": 0.14437848329544067,
+     "top": 2.9999124809508557,
+     "ms": 0.9094115889897914,
      "lag": 0,
-     "wp": 0,
+     "wp": 294,
      "of": 1749,
-     "at": 0
+     "at": 13.025
     }
    ],
-   "at": "2027-01-02T16:07:50.844Z",
-   "key": "91430ca422c352ef",
-   "code": "603cf54784acc143",
+   "at": "2027-01-02T16:12:27.795Z",
+   "key": "4c5d40ea8a1ce796",
+   "code": "ff2ea03af6803572",
    "files": [
     "my_drive/config/race.yaml",
     "my_drive/launch/race.launch.py",
@@ -2575,6 +2581,70 @@
      ]
     }
    ]
+  },
+  {
+   "at": "2027-01-02T16:12:27.795Z",
+   "rank": {
+    "GANGHEE": 1,
+    "고능한공학": 2,
+    "T1": 3,
+    "lee3s": 4
+   },
+   "new": [
+    {
+     "team": "lee3s",
+     "wp": 2921,
+     "of": 5247,
+     "time": 131.675,
+     "runs": [
+      {
+       "state": "시간 초과",
+       "laps": 1,
+       "time": null,
+       "split": [
+        26.825
+       ],
+       "gap": 0.1587505340576172,
+       "top": 2.9999999929166377,
+       "ms": 0.904579298917793,
+       "lag": 0,
+       "wp": 878,
+       "of": 1749,
+       "at": 39.475
+      },
+      {
+       "state": "완주",
+       "laps": 3,
+       "time": 79.17500000000001,
+       "split": [
+        26.7,
+        26.2,
+        26.275000000000013
+       ],
+       "gap": 0.15428058803081512,
+       "top": 2.9999921658343327,
+       "ms": 0.9018535387372597,
+       "lag": 0,
+       "wp": 1749,
+       "of": 1749,
+       "at": 79.17500000000001
+      },
+      {
+       "state": "시간 초과",
+       "laps": 0,
+       "time": null,
+       "split": [],
+       "gap": 0.14437848329544067,
+       "top": 2.9999124809508557,
+       "ms": 0.9094115889897914,
+       "lag": 0,
+       "wp": 294,
+       "of": 1749,
+       "at": 13.025
+      }
+     ]
+    }
+   ]
   }
  ],
  "cache": {
@@ -2758,53 +2828,56 @@
     }
    ]
   },
-  "91430ca422c352ef 0": {
-   "error": "[drive_node-1] ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+  "4c5d40ea8a1ce796 0": {
    "cars": [
     {
-     "state": "코드 오류",
-     "laps": 0,
+     "state": "시간 초과",
+     "laps": 1,
      "time": null,
-     "split": [],
-     "gap": 1000000000,
-     "top": 0,
-     "wp": 0,
-     "at": 0,
-     "ms": 0,
+     "split": [
+      26.825
+     ],
+     "gap": 0.1587505340576172,
+     "top": 2.9999999929166377,
+     "wp": 878,
+     "at": 39.475,
+     "ms": 0.904579298917793,
      "lag": 0
     }
    ]
   },
-  "91430ca422c352ef 1": {
-   "error": "[drive_node-1] ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+  "4c5d40ea8a1ce796 1": {
    "cars": [
     {
-     "state": "코드 오류",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 1000000000,
-     "top": 0,
-     "wp": 0,
-     "at": 0,
-     "ms": 0,
+     "state": "완주",
+     "laps": 3,
+     "time": 79.17500000000001,
+     "split": [
+      26.7,
+      26.2,
+      26.275000000000013
+     ],
+     "gap": 0.15428058803081512,
+     "top": 2.9999921658343327,
+     "wp": 1749,
+     "at": 79.17500000000001,
+     "ms": 0.9018535387372597,
      "lag": 0
     }
    ]
   },
-  "91430ca422c352ef 2": {
-   "error": "[drive_node-1] ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+  "4c5d40ea8a1ce796 2": {
    "cars": [
     {
-     "state": "코드 오류",
+     "state": "시간 초과",
      "laps": 0,
      "time": null,
      "split": [],
-     "gap": 1000000000,
-     "top": 0,
-     "wp": 0,
-     "at": 0,
-     "ms": 0,
+     "gap": 0.14437848329544067,
+     "top": 2.9999124809508557,
+     "wp": 294,
+     "at": 13.025,
+     "ms": 0.9094115889897914,
      "lag": 0
     }
    ]
