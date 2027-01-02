@@ -1,9 +1,4 @@
-"""Fast LiDAR gap follower for ZERO Race.
-
-The /scan callback publishes an Ackermann command to /drive.
-Distances are in meters, speeds in m/s, and angles in radians.
-Positive angles point left.
-"""
+"""Fast LiDAR gap follower node for ZERO Race (fast_drive.fast_node:main)."""
 import numpy as np
 import rclpy
 from ackermann_msgs.msg import AckermannDriveStamped
@@ -11,24 +6,27 @@ from rclpy.node import Node
 from sensor_msgs.msg import LaserScan
 
 
-class DriveNode(Node):
+class FastDriveNode(Node):
 
     def __init__(self):
-        super().__init__('drive_node')
+        super().__init__('fast_node')
 
-        # Parameters. Values from config/race.yaml override these defaults.
+        # Parameters loaded from config/race.yaml (fast_node.ros__parameters).
         self.max_speed = float(self.declare_parameter('max_speed', 4.0).value)
         self.min_speed = float(self.declare_parameter('min_speed', 1.6).value)
         self.margin = float(self.declare_parameter('margin', 0.24).value)
-        self.steer_gain = float(self.declare_parameter('steer_gain', 0.85).value)
         self.brake = float(self.declare_parameter('brake', 1.8).value)
         self.grip = float(self.declare_parameter('grip', 4.2).value)
+        self.steer_gain = float(self.declare_parameter('steer_gain', 0.85).value)
         self.wheelbase = float(self.declare_parameter('wheelbase', 0.324).value)
 
-        # Output: we publish speed and steering angle to /drive.
         self.pub = self.create_publisher(AckermannDriveStamped, '/drive', 1)
-        # Input: every time a new LiDAR scan arrives, ROS 2 calls self.on_scan(scan).
         self.create_subscription(LaserScan, '/scan', self.on_scan, 1)
+
+        self.get_logger().warn(
+            f'fast_node ready: max_speed={self.max_speed}, margin={self.margin}, '
+            f'brake={self.brake}, grip={self.grip}'
+        )
 
     def look(self, scan):
         """Return the front ±90 degrees, sampled at about one degree."""
@@ -41,29 +39,32 @@ class DriveNode(Node):
         return angle, dist
 
     def avoid(self, angle, dist):
-        """Reduce adjacent beams to account for the car's width."""
+        """Reduce adjacent beams to account for the car's width and margin."""
         free = dist.copy()
-        if dist.size < 2:
+        if dist.size < 2 or angle.size < 2:
             return free
 
-        step = abs(angle[1] - angle[0])
+        step = abs(float(angle[1] - angle[0]))
+        if step <= 1e-6:
+            return free
+
         valid = dist > 0.0
         distances = dist[valid]
-        spread = np.arcsin(np.minimum(1.0, self.margin / distances))
+        spread = np.arcsin(np.minimum(1.0, max(0.0, self.margin) / distances))
         half_width = (spread / step).astype(int)
         for i, width, distance in zip(np.flatnonzero(valid), half_width, distances):
-            start = max(0, i - width)
-            stop = min(len(dist), i + width + 1)
+            start = max(0, int(i - width))
+            stop = min(len(dist), int(i + width + 1))
             free[start:stop] = np.minimum(free[start:stop], distance)
         return free
 
     def choose(self, angle, free):
         """Aim at the middle of the longest run of open beams."""
         capped = np.minimum(free, 3.5)
-        if capped.size == 0 or capped.max() <= 0.0:
+        if capped.size == 0 or float(capped.max()) <= 0.0:
             return 0.0
 
-        open_beams = capped > 0.9 * capped.max()
+        open_beams = capped > 0.9 * float(capped.max())
         boundaries = np.flatnonzero(np.diff(np.r_[False, open_beams, False]))
         starts, stops = boundaries[::2], boundaries[1::2]
         lengths = stops - starts
@@ -77,12 +78,11 @@ class DriveNode(Node):
 
     def speed(self, target, free):
         """Compute speed with corner threshold, braking distance, and lateral grip limits."""
-        if free.size == 0 or free.max() <= 0.0:
+        if free.size == 0 or float(free.max()) <= 0.0:
             return 0.0
 
         base = self.min_speed if abs(target) > np.radians(12.0) else self.max_speed
 
-        # Front corridor minimum distance for braking lookahead
         n = free.size
         corridor = free[max(0, n // 2 - 12):min(n, n // 2 + 13)]
         valid_corridor = corridor[corridor > 0.0]
@@ -115,16 +115,10 @@ class DriveNode(Node):
         msg.drive.speed = speed_cmd
         self.pub.publish(msg)
 
-        front = free[np.argmin(np.abs(angle))] if free.size else 0.0
-        self.get_logger().debug(
-            f'target {np.degrees(target):+.0f} deg, front {front:.1f} m, '
-            f'speed {speed_cmd:.1f} m/s'
-        )
-
 
 def main(args=None):
     rclpy.init(args=args)
-    node = DriveNode()
+    node = FastDriveNode()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
