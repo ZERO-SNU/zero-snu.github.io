@@ -43,9 +43,35 @@ def size():   # 차를 옆에서 본 치수. 1 mm 를 1.3 으로 그리고 뒷�
         + dim(X(0), L, 40, '264 mm', ORANGE) + dim(X(0), F, 372, '324 mm') + dim(A, Z, 426, '535 mm') + line((880, top + 2), (880, g - 2), both=True) + text(892, (top + g) / 2 + 6, '약 160 mm', a='start', w=800, s=18))
 
 
+OLD = '#9aa9c2'
+
+
+def bar(x, y, w, t, c, h=34, more=0):   # more: 값이 범위일 때 큰 쪽까지 연하게 잇는다
+    return (f'<rect x="{x}" y="{y}" width="{w + more:.1f}" height="{h}" rx="4" fill="{c}" opacity=".45"/>' if more else '') + f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" rx="4" fill="{c}"/>' + text(x + w + more + 10, y + h / 2 + 7, t, a='start', w=800, s=18)
+
+
+def key(y): return f'<rect x="4" y="{y}" width="18" height="18" rx="3" fill="{OLD}"/><rect x="134" y="{y}" width="18" height="18" rx="3" fill="{BLUE}"/>' + text(30, y + 15, '원래 서보', a='start') + text(160, y + 15, 'B251', a='start')
+
+
+def servo_spec():   # 서보 사양과 반응 시간. 칸마다 자가 다르다
+    s = key(4); W = 185
+    for i, (t, u, a, A, b, B, m) in enumerate((('힘', '길수록 세다', 9 / 57.6, '9 kg·cm', 1, '57.6 kg·cm', 0), ('60° 도는 시간', '짧을수록 빠르다', 1, '0.17초', .08 / .17, '0.08초', 0), ('명령 뒤 차가 돌기까지', '짧을수록 빠르다', 1, '약 130 ms', 60 / 130, '60~90 ms', 30 / 130))):
+        x = 4 + i * 340; s += text(x, 72, t, a='start', w=800, s=20) + text(x, 97, u, a='start', w=400) + bar(x, 114, W * a, A, OLD) + bar(x, 156, W * b, B, BLUE, more=W * m)
+    return s
+
+
+def servo_gap():   # 명령이 듣기 전에 지나가는 거리. 1 cm 를 9 로 그린다
+    s = key(4); k, x = 9, 100
+    for i, (v, a, b, c) in enumerate(((3, 39, 18, 27), (5, 65, 30, 45), (6, 78, 36, 54))):
+        y = 46 + i * 96; s += text(4, y + 42, f'{v} m/s', a='start', w=800, s=20) + bar(x, y, k * a, f'{a} cm', OLD) + bar(x, y + 38, k * b, f'{b}~{c} cm', BLUE, more=k * (c - b))
+    return s + f'<path d="M{x} 36V318" stroke="{NAVY}" stroke-width="2"/>'
+
+
 C5 = [4 + i * 207 for i in range(5)]   # 다섯 칸짜리 그림의 칸 시작점. 칸 너비 164, 사이 43
 FIG = {
     'build/size': (440, size()),
+    'build/servo-spec': (196, servo_spec()),
+    'build/servo-gap': (326, servo_gap()),
     'build/wiring': (440, line((94, 178), (94, 79), (237, 79), c=ORANGE) + line((94, 260), (94, 322), (497, 322), c=ORANGE) + line((330, 38), (330, 14), (906, 14), (906, 37), c=ORANGE) + line((422, 79), (497, 79), c=ORANGE)
         + line((815, 79), (683, 79)) + line((590, 121), (590, 280), both=True) + line((682, 305), (815, 232)) + line((682, 340), (815, 372))
         + box(4, 180, 180, '배터리', '3S LiPo, 11.1 V') + box(240, 40, 180, '전원 보드', '전압을 맞춰 나눈다') + box(500, 40, 180, 'Jetson Orin NX', '모든 계산', c=BLUE) + box(500, 283, 180, 'VESC', '모터 제어기', c=BLUE) + box(818, 40, 178, 'LiDAR', 'UST-10LX') + box(818, 190, 178, '모터', 'Velineon 3500') + box(818, 335, 178, '조향 서보', '앞바퀴를 꺾는다')
