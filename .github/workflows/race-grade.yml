@@ -31,7 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7          # 시작할 때가 아니라 지금의 main. 그 사이 다른 순위표가 저장됐어도 부딪히지 않는다
+        with: {ref: "${{ github.ref_name }}"}
       - uses: actions/download-artifact@v4
         with: {name: board, path: teams}
       - run: |
