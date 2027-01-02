@@ -1,6 +1,6 @@
 {
- "commit": "72950b11501b7ba0f85dc0cb7621713f0be01318",
- "updated": "2027-01-02T06:37:40.089Z",
+ "commit": "29f0b17a4e3766d846a56f8a8877ffe7c6e1d12e",
+ "updated": "2027-01-02T06:39:58.020Z",
  "teams": [
   {
    "team": "ta",
@@ -217,6 +217,68 @@
    "rank": 2
   },
   {
+   "team": "lee3s",
+   "wp": 60,
+   "of": 5247,
+   "time": 6.825,
+   "best": null,
+   "runs": [
+    {
+     "state": "벽 충돌",
+     "laps": 0,
+     "time": null,
+     "split": [],
+     "gap": 0.0016923173097893596,
+     "top": 0.999999999769048,
+     "ms": 0.2729812186507542,
+     "lag": 0,
+     "wp": 20,
+     "of": 1749,
+     "at": 2.275
+    },
+    {
+     "state": "벽 충돌",
+     "laps": 0,
+     "time": null,
+     "split": [],
+     "gap": 0.0016923173097893596,
+     "top": 0.999999999769048,
+     "ms": 0.24279403608175928,
+     "lag": 0,
+     "wp": 20,
+     "of": 1749,
+     "at": 2.275
+    },
+    {
+     "state": "벽 충돌",
+     "laps": 0,
+     "time": null,
+     "split": [],
+     "gap": 0.0016923173097893596,
+     "top": 0.999999999769048,
+     "ms": 0.17312250559013637,
+     "lag": 0,
+     "wp": 20,
+     "of": 1749,
+     "at": 2.275
+    }
+   ],
+   "at": "2027-01-01T03:03:44.742Z",
+   "key": "7607b7ad6864d68e",
+   "code": "f095296f399af09d",
+   "files": [
+    "my_drive/config/race.yaml",
+    "my_drive/launch/race.launch.py",
+    "my_drive/my_drive/__init__.py",
+    "my_drive/my_drive/drive_node.py",
+    "my_drive/package.xml",
+    "my_drive/resource/my_drive",
+    "my_drive/setup.cfg",
+    "my_drive/setup.py"
+   ],
+   "rank": 2
+  },
+  {
    "team": "고능한공학",
    "wp": 60,
    "of": 5247,
@@ -270,68 +332,6 @@
     "my_drive/__init__.py",
     "my_drive/config/race.yaml",
     "my_drive/drive_node.py",
-    "my_drive/launch/race.launch.py",
-    "my_drive/my_drive/__init__.py",
-    "my_drive/my_drive/drive_node.py",
-    "my_drive/package.xml",
-    "my_drive/resource/my_drive",
-    "my_drive/setup.cfg",
-    "my_drive/setup.py"
-   ],
-   "rank": 2
-  },
-  {
-   "team": "lee3s",
-   "wp": 60,
-   "of": 5247,
-   "time": 6.825,
-   "best": null,
-   "runs": [
-    {
-     "state": "벽 충돌",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 0.0016923173097893596,
-     "top": 0.999999999769048,
-     "ms": 0.2729812186507542,
-     "lag": 0,
-     "wp": 20,
-     "of": 1749,
-     "at": 2.275
-    },
-    {
-     "state": "벽 충돌",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 0.0016923173097893596,
-     "top": 0.999999999769048,
-     "ms": 0.24279403608175928,
-     "lag": 0,
-     "wp": 20,
-     "of": 1749,
-     "at": 2.275
-    },
-    {
-     "state": "벽 충돌",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 0.0016923173097893596,
-     "top": 0.999999999769048,
-     "ms": 0.17312250559013637,
-     "lag": 0,
-     "wp": 20,
-     "of": 1749,
-     "at": 2.275
-    }
-   ],
-   "at": "2027-01-01T03:03:44.742Z",
-   "key": "7607b7ad6864d68e",
-   "code": "f095296f399af09d",
-   "files": [
-    "my_drive/config/race.yaml",
     "my_drive/launch/race.launch.py",
     "my_drive/my_drive/__init__.py",
     "my_drive/my_drive/drive_node.py",
@@ -1412,13 +1412,13 @@
    "at": "2027-01-02T06:37:40.089Z",
    "rank": {
     "ta": 1,
-    "team1": 2,
-    "team2": 2,
-    "team3": 2
+    "T1": 2,
+    "고능한공학": 2,
+    "lee3s": 2
    },
    "new": [
     {
-     "team": "team2",
+     "team": "고능한공학",
      "wp": 60,
      "of": 5247,
      "time": 6.825,
@@ -1468,6 +1468,54 @@
   }
  ],
  "cache": {
+  "7607b7ad6864d68e 0": {
+   "cars": [
+    {
+     "state": "벽 충돌",
+     "laps": 0,
+     "time": null,
+     "split": [],
+     "gap": 0.0016923173097893596,
+     "top": 0.999999999769048,
+     "wp": 20,
+     "at": 2.275,
+     "ms": 0.2729812186507542,
+     "lag": 0
+    }
+   ]
+  },
+  "7607b7ad6864d68e 1": {
+   "cars": [
+    {
+     "state": "벽 충돌",
+     "laps": 0,
+     "time": null,
+     "split": [],
+     "gap": 0.0016923173097893596,
+     "top": 0.999999999769048,
+     "wp": 20,
+     "at": 2.275,
+     "ms": 0.24279403608175928,
+     "lag": 0
+    }
+   ]
+  },
+  "7607b7ad6864d68e 2": {
+   "cars": [
+    {
+     "state": "벽 충돌",
+     "laps": 0,
+     "time": null,
+     "split": [],
+     "gap": 0.0016923173097893596,
+     "top": 0.999999999769048,
+     "wp": 20,
+     "at": 2.275,
+     "ms": 0.17312250559013637,
+     "lag": 0
+    }
+   ]
+  },
   "2bbdd821b9f007ae 0": {
    "cars": [
     {
@@ -1584,54 +1632,6 @@
      "wp": 1749,
      "at": 48.95,
      "ms": 5.2456570142212815,
-     "lag": 0
-    }
-   ]
-  },
-  "7607b7ad6864d68e 0": {
-   "cars": [
-    {
-     "state": "벽 충돌",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 0.0016923173097893596,
-     "top": 0.999999999769048,
-     "wp": 20,
-     "at": 2.275,
-     "ms": 0.2729812186507542,
-     "lag": 0
-    }
-   ]
-  },
-  "7607b7ad6864d68e 1": {
-   "cars": [
-    {
-     "state": "벽 충돌",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 0.0016923173097893596,
-     "top": 0.999999999769048,
-     "wp": 20,
-     "at": 2.275,
-     "ms": 0.24279403608175928,
-     "lag": 0
-    }
-   ]
-  },
-  "7607b7ad6864d68e 2": {
-   "cars": [
-    {
-     "state": "벽 충돌",
-     "laps": 0,
-     "time": null,
-     "split": [],
-     "gap": 0.0016923173097893596,
-     "top": 0.999999999769048,
-     "wp": 20,
-     "at": 2.275,
-     "ms": 0.17312250559013637,
      "lag": 0
     }
    ]
