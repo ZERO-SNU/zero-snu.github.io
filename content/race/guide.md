@@ -73,7 +73,7 @@ authors: [{name: GANGHEE, link: "https://github.com/GangHeeJo"}]
 
 ## 4. 올리기
 
-GitHub의 **우리 팀 폴더**([team1](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team1), [team2](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team2), [team3](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/team3))에 `my_drive` 폴더를 올린다.
+GitHub의 **우리 팀 폴더**([T1](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/T1), [고능한공학](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/%EA%B3%A0%EB%8A%A5%ED%95%9C%EA%B3%B5%ED%95%99), [lee3s](https://github.com/ZERO-SNU/zero-snu.github.io/tree/main/teams/lee3s))에 `my_drive` 폴더를 올린다.
 
 **방법 A. 브라우저로 올리기**
 
@@ -90,14 +90,14 @@ git config --global user.email "메일주소"      # 공개된다. GitHub의 nor
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io
 
-# 올릴 때마다: teams/team1/my_drive를 고친 다음
-git add teams/team1                     # 우리 팀 폴더만 고른다
-git commit -m "team1: 코너 속도 수정"   # 설명을 붙여 기록한다
+# 올릴 때마다: teams/T1/my_drive를 고친 다음
+git add teams/T1                        # 우리 팀 폴더만 고른다
+git commit -m "T1: 코너 속도 수정"      # 설명을 붙여 기록한다
 git pull --rebase                       # 그사이 올라온 것을 먼저 가져온다
 git push                                # GitHub으로 보낸다
 ```
 
-`team1` 자리에 우리 팀 이름을 쓴다.
+`T1` 자리에 우리 팀 이름을 쓴다.
 
 `rejected`가 나오면 `git pull --rebase`와 `git push`를 다시 친다. `403`이 나오면 저장소 초대를 수락했는지 본다.
 

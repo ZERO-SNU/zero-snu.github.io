@@ -49,7 +49,7 @@ BODY = f'''
 <ol><li><b>계정 준비</b>: <a href="https://github.com/signup">GitHub</a>에 가입하고 아이디를 운영진에게 알린다. 저장소 초대 메일이 오면 <b>Accept invitation</b>을 누른다. 초대를 받아야 코드를 올릴 수 있다.</li>
 <li><b>파일 받기</b>: <a href="{SITE}my_drive.zip">my_drive.zip</a>을 받아 압축을 푼다.</li>
 <li><b>올릴 폴더 찾기</b>: 안에 <code>setup.py</code>가 바로 보이는 <code>my_drive</code> 폴더가 올릴 폴더다. 압축을 풀면 같은 이름의 폴더가 겹쳐 있으니 꼭 확인한다.</li>
-<li><b>올리기</b>: GitHub의 우리 팀 폴더(<a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/team1">team1</a>, <a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/team2">team2</a>, <a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/team3">team3</a>)를 열고, 3번에서 찾은 폴더를 끌어다 놓는다. 아래의 <b>Commit changes</b>를 누른다.</li>
+<li><b>올리기</b>: GitHub의 우리 팀 폴더(<a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/T1">T1</a>, <a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/%EA%B3%A0%EB%8A%A5%ED%95%9C%EA%B3%B5%ED%95%99">고능한공학</a>, <a href="https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/lee3s">lee3s</a>)를 열고, 3번에서 찾은 폴더를 끌어다 놓는다. 아래의 <b>Commit changes</b>를 누른다.</li>
 <li><b>달리기</b>: <a href="{SITE}drive/">Drive</a>에서 팀 이름과 비밀번호로 로그인하고 <b>주행 시작</b>을 누른다.</li></ol>
 <p>차가 곧게 가다가 벽에 닿고 <b>웨이포인트가 맵마다 20개</b>면 성공이다. 처음 받은 파일은 팀 폴더의 파일과 같아서, GitHub에 새로 바뀐 것이 없어 보여도 괜찮다.</p>
 <table><tr><th>처음 보는 말</th><th>뜻</th></tr>
@@ -133,9 +133,9 @@ free[50:61] = np.minimum(free[50:61], 2.0)</pre>
 git config --global user.email "메일주소"      # 공개된다. GitHub의 noreply 주소를 쓴다
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io</pre>
-<p>그 안의 <code>teams/team1/my_drive</code>를 고치고, 올릴 때마다 아래 네 줄을 친다. <code>team1</code> 자리에 우리 팀 이름을 쓴다.</p>
-<pre>git add teams/team1                       # 올릴 파일을 고른다
-git commit -m "team1: 코너 속도를 낮춤"    # 설명을 붙여 기록한다
+<p>그 안의 <code>teams/T1/my_drive</code>를 고치고, 올릴 때마다 아래 네 줄을 친다. <code>T1</code> 자리에 우리 팀 이름을 쓴다.</p>
+<pre>git add teams/T1                          # 올릴 파일을 고른다
+git commit -m "T1: 코너 속도를 낮춤"       # 설명을 붙여 기록한다
 git pull --rebase                         # 그사이 올라온 것을 가져온다
 git push                                  # GitHub으로 보낸다</pre>
 <p><b>push까지 해야 올라간다.</b> 처음에는 로그인 창이 뜬다. <code>rejected</code>가 나오면 <code>git pull --rebase</code>와 <code>git push</code>를 다시 치고, <code>403</code>이 나오면 저장소 초대를 수락했는지 본다.</p>

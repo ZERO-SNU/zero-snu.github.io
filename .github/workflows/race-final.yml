@@ -31,7 +31,7 @@ jobs:
           node tools/final.mjs
           if [ -n "$(git status --porcelain teams/final.json)" ]; then echo "done=1" >> "$GITHUB_OUTPUT"; fi
           # 누가 어느 폴더를 고쳤는지 적어 둔다. 다른 팀 폴더나 채점 코드를 고친 사람이 있는지 여기서 본다
-          { echo '### 1월 1일부터 teams, 채점 코드를 고친 기록'; echo '```'; git log --since=2027-01-01 --date=format-local:'%m-%d %H:%M' --format='%n%h %ad %an: %s' --name-only -- teams static/race tools .github ':!teams/board.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '### 1월 1일부터 teams, 채점 코드를 고친 기록'; echo '```'; git -c core.quotepath=false log --since=2027-01-01 --date=format-local:'%m-%d %H:%M' --format='%n%h %ad %an: %s' --name-only -- teams static/race tools .github ':!teams/board.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - if: steps.run.outputs.done
         uses: actions/upload-artifact@v4
         with: {name: final, path: teams/final.json}

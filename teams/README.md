@@ -18,7 +18,7 @@
 |:---:|---|---|
 | **1** | 필요한 파일을 한 번에 받아 압축을 푼다 | [2027_ZERO_RACE.zip](https://zero-snu.github.io/race/2027_ZERO_RACE.zip) |
 | **2** | `my_drive/my_drive/drive_node.py`의 `TODO` 네 곳을 채운다 | [채우는 순서](#코드-채우기) |
-| **3** | 우리 팀 폴더에 `my_drive` 폴더를 올린다 | [team1](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/team1) · [team2](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/team2) · [team3](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/team3) |
+| **3** | 우리 팀 폴더에 `my_drive` 폴더를 올린다 | [T1](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/T1) · [고능한공학](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/%EA%B3%A0%EB%8A%A5%ED%95%9C%EA%B3%B5%ED%95%99) · [lee3s](https://github.com/ZERO-SNU/zero-snu.github.io/upload/main/teams/lee3s) |
 | **4** | 로그인하고 **주행 시작**을 누른다 | [Drive](https://zero-snu.github.io/race/drive/) |
 | **5** | 1~2분 뒤 자동 채점된 순위를 본다 | [Ranking](https://zero-snu.github.io/race/ranking/) |
 
@@ -52,7 +52,7 @@ LiDAR가 거리를 잴 때마다(1초에 40번) 함수 다섯 개가 차례로 �
 
 <br>
 
-`team1` 자리에 우리 팀 이름을 쓴다. git은 파일을 **고르고(add), 기록하고(commit), 보낸다(push).** push까지 해야 GitHub에 올라가고 채점이 시작된다.
+`T1` 자리에 우리 팀 이름을 쓴다. git은 파일을 **고르고(add), 기록하고(commit), 보낸다(push).** push까지 해야 GitHub에 올라가고 채점이 시작된다.
 
 ```bash
 # 처음 한 번: 이름을 적고 저장소를 내 컴퓨터로 복사한다
@@ -61,9 +61,9 @@ git config --global user.email "메일주소"      # 공개된다. GitHub의 nor
 git clone https://github.com/ZERO-SNU/zero-snu.github.io
 cd zero-snu.github.io
 
-# 올릴 때마다: teams/team1/my_drive를 고친 다음
-git add teams/team1                     # 우리 팀 폴더만 고른다
-git commit -m "team1: 코너 속도 수정"   # 설명을 붙여 기록한다
+# 올릴 때마다: teams/T1/my_drive를 고친 다음
+git add teams/T1                        # 우리 팀 폴더만 고른다
+git commit -m "T1: 코너 속도 수정"      # 설명을 붙여 기록한다
 git pull --rebase                       # 그사이 올라온 것을 먼저 가져온다
 git push                                # GitHub으로 보낸다
 ```
@@ -141,13 +141,13 @@ git push                                # GitHub으로 보낸다
 
 ```text
 teams
-├── team1
+├── T1
 │   └── my_drive
 │       ├── my_drive/drive_node.py    여기를 고친다
 │       ├── config/race.yaml          최고 속도 같은 숫자
 │       └── launch/race.launch.py     실행할 노드
-├── team2
-├── team3
+├── 고능한공학
+├── lee3s
 ├── easy          비교용 기본 코드
 ├── board.json    자동 채점 결과(연습 순위)
 └── final.json    마감 뒤에 생기는 최종 순위
