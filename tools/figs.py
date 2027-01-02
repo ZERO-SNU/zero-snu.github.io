@@ -76,6 +76,16 @@ def deck():   # 상판 구멍 지도. 1 mm 를 2.7 로 그리고 뒷바퀴 축�
     return s
 
 
+def tub():   # 밑판 나사 지도. 1 mm 를 2.6 으로 그리고 뒷바퀴 축을 x = 90 에 둔다. 나사 자리는 제조사 분해도(등각 투영)에서 계산했고 윤곽은 대략이다
+    k, c = 2.6, 222; X = lambda m: round(90 + k * m, 1); Y = lambda m: round(c - k * m, 1)
+    h = [(-4, 21), (34, 62), (52, 73), (225, 71), (240, 61), (272, 28), (322, 16)]
+    s = f'<path d="M{" L".join(f"{X(x)} {Y(y)}" for x, y in h + [(x, -y) for x, y in h[::-1]])}Z" fill="{PALE}" stroke="{NAVY}" stroke-width="2" stroke-linejoin="round"/><rect x="{X(54)}" y="{Y(57)}" width="{k * 165:.1f}" height="{k * 50:.1f}" rx="6" fill="#fff" stroke="#7d8eab" stroke-width="1.2"/>'
+    s += thin((X(0), Y(0), X(338), Y(0)), (X(0), 16, X(0), 440)) + text(X(0) + 8, 436, '뒷바퀴 축 (0)', a='start') + text(X(338) + 6, Y(0) + 6, '앞', a='start', w=800) + text(X(136), Y(32) + 6, '배터리 칸', w=800, s=18)
+    for n, f, P in ((1, ORANGE, [(x, y) for x in (75, 104.6, 169.3, 198.9) for y in (66.5, -66.5)]), (2, BLUE, [(21, 23.5), (21, -23.5), (37, 43.5), (37, -43.5)]), (3, NAVY, [(15.5, 12.5), (15.5, -12.5)]), (4, '#7d8eab', [(43, 29.5), (43, -29.5)]), (5, NAVY, [(302, 12), (302, -12)]), (6, '#7d8eab', [(220, 53), (220, -53)])):
+        s += ''.join(f'<circle cx="{X(x)}" cy="{Y(y)}" r="11" fill="{f}" stroke="#fff" stroke-width="1.5"/>' + text(X(x), Y(y) + 5, n, c='#fff', w=800, s=14) for x, y in P)
+    return s + ''.join(text(X(x), Y(73) - 8, v, w=800) for x, v in ((75, 75), (104.6, 105), (169.3, 169), (198.9, 199)))
+
+
 OLD = '#9aa9c2'
 
 
@@ -105,6 +115,7 @@ FIG = {
     'build/size': (440, size()),
     'build/size-top': (560, size_top()),
     'build/deck': (530, deck()),
+    'build/tub': (450, tub()),
     'build/servo-spec': (196, servo_spec()),
     'build/servo-gap': (326, servo_gap()),
     'build/wiring': (440, line((94, 178), (94, 79), (237, 79), c=ORANGE) + line((94, 260), (94, 322), (497, 322), c=ORANGE) + line((330, 38), (330, 14), (906, 14), (906, 37), c=ORANGE) + line((422, 79), (497, 79), c=ORANGE)
