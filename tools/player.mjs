@@ -3,7 +3,7 @@
 import fs from 'fs'; import readline from 'readline'; import { pathToFileURL as url } from 'url';
 const [, , dir, lib, fetchOnly] = process.argv, { loadPyodide } = await import(url(lib));
 const sim = await import(url(dir + '/sim.js')), env = await sim.load(loadPyodide, fs.readFileSync(dir + '/ros.py', 'utf8'), { stdout() { }, stderr() { } });
-if (fetchOnly) { await env.py.loadPackage(['scipy', 'opencv-python']); process.exit(0); }      // 인터넷이 없는 곳에서 쓰려고 미리 받아 둔다
+if (fetchOnly) { await env.py.loadPackage(['scipy', 'opencv-python', 'casadi']); process.exit(0); }      // 인터넷이 없는 곳에서 쓰려고 미리 받아 둔다
 let log = [], ready = false; const send = o => { process.stdout.write(JSON.stringify({ ...o, log: log.slice(0, 200) }) + '\n'); log = []; }, say = (k, s, kind) => log.push([s, kind]);
 for await (const line of readline.createInterface({ input: process.stdin })) {
   const q = JSON.parse(line);

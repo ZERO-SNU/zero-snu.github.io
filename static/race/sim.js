@@ -12,7 +12,7 @@ export function grid(m) {
 }
 // 팀 코드를 놓고 노드를 띄운다. 시작하지 못하면 이유를 돌려준다.
 export async function start({ py, ros }, k, { files, cmd }, map, say) {
-  const all = Object.values(files).join('\n'); for (const [re, pkg] of [[/^\s*(from|import) scipy/m, 'scipy'], [/^\s*import cv2/m, 'opencv-python']]) if (re.test(all)) await py.loadPackage(pkg, { messageCallback() { } });
+  const all = Object.values(files).join('\n'); for (const [re, pkg] of [[/^\s*(from|import) scipy/m, 'scipy'], [/^\s*import cv2/m, 'opencv-python'], [/^\s*(from|import) casadi/m, 'casadi']]) if (re.test(all)) await py.loadPackage(pkg, { messageCallback() { } });
   ros.out = say; return ros.open_car(k, JSON.stringify(files), JSON.stringify(cmd || { kind: 'auto' }), map);
 }
 // 센서를 한 번 보내고 [속도, 핸들, 새 명령인가, 계산 시간(초)]을 받는다. 노드가 모두 죽었으면 null

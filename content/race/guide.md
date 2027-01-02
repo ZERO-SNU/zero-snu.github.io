@@ -223,7 +223,9 @@ folder = get_package_share_directory('my_drive')
 line = np.loadtxt(folder + '/config/raceline.csv', delimiter=',')   # x, y, 속도
 ```
 
-SQP와 MPC는 `scipy.optimize`로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 `numpy`, `scipy`, `cv2`만 쓸 수 있다. 재 보니 `minimize`로 푸는 MPC는 앞 5칸에 약 10 ms, 앞 10칸에 약 28 ms가 걸렸다. 15 ms를 넘으면 명령이 밀리므로 칸을 줄이거나, 스캔 두세 번에 한 번만 푼다.
+SQP와 MPC는 `casadi`나 `scipy.optimize`로 만들 수 있다. 레이스라인을 노트북에서 만들 때는 어떤 도구를 써도 되지만, 올린 코드에서는 `numpy`, `scipy`, `cv2`, `casadi`만 쓸 수 있다. 재 보니 `minimize`로 푸는 MPC는 앞 5칸에 약 10 ms, 앞 10칸에 약 28 ms가 걸렸다. 15 ms를 넘으면 명령이 밀리므로 칸을 줄이거나, 스캔 두세 번에 한 번만 푼다.
+
+`casadi`는 풀이기로 `sqpmethod`와 `qrqp`를 쓴다. `ipopt`와 `osqp`는 없다. 앞 12칸 MPC를 한 번 푸는 데 약 1 ms가 걸렸다. 기본 설정은 핸들을 끝까지 꺾는 곳에서 100 ms를 넘기도 했고, 오차 제곱으로 만든 헤시안을 `hess_lag`로 넘기면 그런 곳에서도 약 1 ms였다.
 
 참고: [Pure Pursuit]({{< relref "/projects/rr29/pure-pursuit" >}}), [레이스라인]({{< relref "/projects/rr29/raceline" >}}), [Lattice]({{< relref "/projects/rr29/lattice-planner" >}}), [레이스라인 만들기 (TUM)](https://github.com/TUMFTM/global_racetrajectory_optimization), [레이스 코드 전체 (ForzaETH)](https://github.com/ForzaETH/race_stack), [MAP 조향 논문](https://arxiv.org/abs/2209.04346), [scipy.optimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html)
 
