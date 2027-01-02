@@ -310,3 +310,10 @@ a,button,summary{transition:color .15s,border-color .15s}
 .dark .hextra-search-dialog{background:#141d34!important;border-color:#475878!important}
 .dark .hextra-search-dialog :is(.hextra-search-input-wrapper,.hextra-search-input,.hextra-search,.hextra-search-results-viewport){background-color:transparent!important;border-color:#475878!important}
 .dark .hextra-search-dialog :is(a.hextra-search-active,a:hover,[aria-selected=true]){background-color:#253456!important}
+/* 접는 칸(details): 왼쪽 화살표를 누르면 아래로 펼쳐진다 */
+p+details:not(.zt){margin-top:1rem!important}
+.content details:not(.zt){background:none;border:0;border-top:1px solid rgba(160,185,230,.28);border-radius:0;margin:0;padding:.7rem 0}
+.content details:not(.zt):last-of-type{border-bottom:1px solid rgba(160,185,230,.28)}
+.content details:not(.zt)>summary{list-style:none;cursor:pointer;padding:.15rem 0}
+.content details:not(.zt)>summary::-webkit-details-marker{display:none}
+.content details:not(.zt)>summary::before{content:"";display:inline-block;width:0;height:0;margin-right:.7rem;border:.32rem solid transparent;border-left:.5rem solid #8fb4f5;border-right:0;filter:none}

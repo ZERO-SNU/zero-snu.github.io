@@ -1,5 +1,5 @@
 """순서도 그림을 한 틀로 그린다: py tools/figs.py [이름 일부]. 연한 상자 = 부품, 파란 상자 = 그 그림의 핵심, 주황 선 = 전기, 점선 = 필요할 때만."""
-import json, math, os, pathlib, re, subprocess, sys, tempfile
+import base64, json, math, os, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -33,14 +33,33 @@ def waypoints():   # 대회장 지도 위에 웨이포인트를 그린다
     return f'<path d="{d}" fill="{PALE}" fill-rule="evenodd" stroke="{NAVY}" stroke-width="2.5"/>' + dot(V['short']['line'], 1.6, '#9aa9c2') + dot(L, 1.6, BLUE) + dot([L[i] for i in range(100, n, 100)], 5, BLUE) + f'<path d="M{x - 24} {y}H{x + 24}" stroke="{ORANGE}" stroke-width="5"/>' + line((x + 12, y - 6), (x + 12, y - 44), c=ORANGE) + s + text(x + 36, y + 6, '출발선', a='start', w=800)
 
 
-def size():   # 차를 옆에서 본 치수. 1 mm 를 1.3 으로 그리고 뒷바퀴 축을 x = 270 에 둔다
-    k, g, r = 1.3, 330, 70; X = lambda m: round(270 + k * m, 1); ax, L, F, A, Z = g - r, X(264), X(324), X(-97), X(438); top = g - 160 * k
-    dim = lambda a, b, y, t, c=NAVY: line((a + 2, y), (b - 2, y), c=c, both=True) + text((a + b) / 2, y - 9, t, w=800, s=18)
-    thin = ''.join(f'<path d="M{x} {a}V{b}" stroke="#7d8eab" stroke-width="1.3" stroke-dasharray="4 4"/>' for x, a, b in ((X(0), 30, ax - r), (L, 30, ax - 168), (X(0), g, 382), (F, g, 382), (A, ax, 436), (Z, ax, 436)))
-    wheel = ''.join(f'<circle cx="{x}" cy="{ax}" r="{r}" fill="{NAVY}"/><circle cx="{x}" cy="{ax}" r="30" fill="{PALE}"/>' for x in (X(0), F))
-    return (f'<path d="M60 {g}H940" stroke="{NAVY}" stroke-width="2"/><rect x="{A}" y="{ax - 52}" width="{Z - A}" height="46" rx="8" fill="{PALE}" stroke="{NAVY}" stroke-width="1.5"/><rect x="{L - 32}" y="{ax - 168}" width="64" height="116" rx="6" fill="{BLUE}"/>' + wheel + thin
-        + f'<path d="M{L + 34} {top}H900" stroke="#7d8eab" stroke-width="1.3" stroke-dasharray="4 4"/>' + text(L + 46, top - 12, 'LiDAR', a='start', w=800, s=18) + text(X(0), ax + 6, '뒤', w=800) + text(F, ax + 6, '앞', w=800)
-        + dim(X(0), L, 40, '264 mm', ORANGE) + dim(X(0), F, 372, '324 mm') + dim(A, Z, 426, '535 mm') + line((880, top + 2), (880, g - 2), both=True) + text(892, (top + g) / 2 + 6, '약 160 mm', a='start', w=800, s=18))
+def photo(n, x, y, w, h):   # tools/img 의 차 그림. 3D 모델을 잰 치수에 맞춰 옆과 위에서 찍었고 3픽셀이 1 mm 다
+    return f'<image href="data:image/webp;base64,{base64.b64encode((ROOT / "tools/img" / (n + ".webp")).read_bytes()).decode()}" x="{x}" y="{y}" width="{w}" height="{h}"/>'
+
+
+K, X = 1.5, lambda m: round(157.5 + 1.5 * m, 1)   # 치수 그림은 1 mm 를 1.5 로 그리고 뒷바퀴 축을 x = 157.5 에 둔다
+
+
+def dim(a, b, y, t, c=NAVY, dy=-9): return line((a + 1, y), (b - 1, y), c=c, both=True) + text((a + b) / 2, y + dy, t, w=800, s=18)
+
+
+def thin(*p): return ''.join(f'<path d="M{a} {b}L{c} {d}" stroke="#7d8eab" stroke-width="1.3" stroke-dasharray="4 4"/>' for a, b, c, d in p)
+
+
+def size():   # 옆에서 본 치수. 바닥은 y = 325
+    g = 325; Z = lambda m: g - K * m; s = photo('car-side', 0, g - 255, 840, 260) + f'<path d="M4 {g}H990" stroke="{NAVY}" stroke-width="2"/>'
+    s += thin((X(0), 30, X(0), 212), (X(264), 30, X(264), 88), (X(0), g, X(0), 378), (X(324), g, X(324), 378), (X(-97), 300, X(-97), 436), (X(438), 290, X(438), 436)) + dim(X(0), X(264), 40, '264 mm', ORANGE) + dim(X(0), X(324), 368, '324 mm') + dim(X(-97), X(0), 368, '97') + dim(X(324), X(438), 368, '114') + dim(X(-97), X(438), 426, '535 mm')
+    for m, x, t in ((155, 290, 'LiDAR 맨 위'), (140, 290, 'LiDAR 빛'), (88, 320, '상판 윗면'), (50, 375, '바퀴 축'), (21, 300, '차 바닥')): s += thin((X(x), Z(m), 838, Z(m))) + text(846, Z(m) + 6 + (-5 if m == 155 else 3 if m == 140 else 0), f'{t} {m}', a='start', w=800)
+    for m, x, t in ((138, 170, '컴퓨터 맨 위 138'), (102, 59, 'VESC 윗면 102')): s += text(X(x), Z(m) - 18 - (8 if m == 138 else 0), t, w=800)
+    return s + text(990, 30, '높이는 바닥에서부터, 단위 mm', a='end', w=400)
+
+
+def size_top():   # 위에서 본 치수. 차의 가운데 줄은 y = 290
+    c = 290; Y = lambda m: c - K * m; s = photo('car-top', 0, c - 220, 840, 440)
+    s += thin((X(0), 30, X(0), 78), (X(324), 30, X(324), 78), (X(374), Y(140.5), 900, Y(140.5)), (X(374), Y(-140.5), 900, Y(-140.5)), (X(10), Y(-60), X(10), 556), (X(320), Y(-20), X(320), 556)) + dim(X(0), X(324), 40, '축간 324 mm') + dim(X(10), X(320), 546, '상판 310 mm')
+    s += line((890, Y(140.5) + 1), (890, Y(-140.5) - 1), both=True) + text(900, c + 6, '폭 281 mm', a='start', w=800, s=18)
+    for x, y, t, u in ((59, -2, 'VESC', '75 x 70'), (170, -5, '컴퓨터', '100 x 80'), (264, 0, 'LiDAR', '50 x 50')): s += f'<rect x="{X(x) - 40}" y="{Y(y) - 24}" width="80" height="48" rx="5" fill="#fff" stroke="{NAVY}" stroke-width="1.2"/>' + text(X(x), Y(y) - 4, t, w=800) + text(X(x), Y(y) + 16, u, w=800)
+    return s
 
 
 OLD = '#9aa9c2'
@@ -70,6 +89,7 @@ def servo_gap():   # 명령이 듣기 전에 지나가는 거리. 1 cm 를 9 로
 C5 = [4 + i * 207 for i in range(5)]   # 다섯 칸짜리 그림의 칸 시작점. 칸 너비 164, 사이 43
 FIG = {
     'build/size': (440, size()),
+    'build/size-top': (560, size_top()),
     'build/servo-spec': (196, servo_spec()),
     'build/servo-gap': (326, servo_gap()),
     'build/wiring': (440, line((94, 178), (94, 79), (237, 79), c=ORANGE) + line((94, 260), (94, 322), (497, 322), c=ORANGE) + line((330, 38), (330, 14), (906, 14), (906, 37), c=ORANGE) + line((422, 79), (497, 79), c=ORANGE)

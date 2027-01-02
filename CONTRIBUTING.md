@@ -61,6 +61,7 @@
 | 그림 | `{{< fig src="/assets/img/posts/글-이름/파일.png" alt="그림 설명" width="620" >}}캡션{{< /fig >}}` |
 | 순서도 | `{{< flow "LiDAR \| 거리를 잰다" "*판단 \| 어디로 갈지" "모터 \| 움직인다" >}}캡션{{< /flow >}}` |
 | 영상 | `{{< vid src="/assets/img/posts/글-이름/파일.mp4" alt="영상 설명" width="620" >}}캡션{{< /vid >}}` |
+| 접는 칸 | `{{% details title="제목" closed="true" %}}`로 열고 `{{% /details %}}`로 닫는다. 자세한 표처럼 길어지는 것에 쓴다 |
 | 수식 | 문장 안은 `\( v = s / t \)`, 한 줄은 `$$ v = s / t $$` |
 | 코드 | ` ```python {filename="파일.py"} `로 열고 ` ``` `로 닫는다 |
 | 다른 글 링크 | `[글자]({{< relref "/projects/rr29/raceline" >}})` |
