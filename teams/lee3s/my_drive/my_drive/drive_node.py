@@ -80,12 +80,19 @@ class DriveNode(Node):
         """Apply the baseline proportional steering law and actuator limit."""
         return float(np.clip(self.steer_gain * target, -0.33, 0.33))
 
-    def speed(self, target, free):
-        """Use the configured corner or straight speed."""
-        if free.size == 0 or free.max() <= 0.0:
-            return 0.0
-        speed = self.min_speed if abs(target) > np.radians(10.0) else self.max_speed
-        return float(np.clip(speed, 0.0, 6.0))
+    def speed(self, target, front_clearance):
+        """Limit the requested speed by the room available to brake."""
+        cruise = self.min_speed if abs(target) > np.radians(10.0) else self.max_speed
+
+        brake_decel = 1.8     # m/s², conservative estimate for the simulator
+        response_time = 0.15  # s, assumed reaction time before braking
+        front_reserve = 0.35  # m, keep this much of the LiDAR range in reserve
+        braking_distance = max(0.0, front_clearance - front_reserve)
+
+        # Solve v * response_time + v² / (2 * brake_decel) <= braking_distance.
+        delay_term = brake_decel * response_time
+        brake_limit = np.sqrt(delay_term**2 + 2.0 * brake_decel * braking_distance) - delay_term
+        return float(np.clip(min(cruise, brake_limit), 0.0, 6.0))
 
     def on_scan(self, scan):
         """Runs once per LiDAR scan (every 0.025 s). Already complete."""
