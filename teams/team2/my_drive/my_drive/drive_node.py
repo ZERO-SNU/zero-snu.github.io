@@ -110,7 +110,7 @@ class DriveNode(Node):
         If the car swings left and right, lower steer_gain. If it turns too late, raise it.
         Next step:   Pure Pursuit (see the Guide).
         """
-        return 0.0
+        return float(np.clip(self.steer_gain * target, -0.33, 0.33))
 
     # ------------------------------------------------------------------ TODO 4
     def speed(self, target, free):
