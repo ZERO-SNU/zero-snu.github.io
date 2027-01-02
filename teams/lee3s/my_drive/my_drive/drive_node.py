@@ -19,7 +19,7 @@ STEERING_LIMIT = 0.33
 TURN_SLOWDOWN_START = 0.3  # rad, begin lowering the target speed
 TIGHT_TURN_TARGET = 0.55   # rad, reach the configured tight-turn speed
 PREVIEW_HALF_WIDTH = 0.23  # m, car half-width plus clearance and map error
-TURN_LEAD = 0.60           # m, target the tight-turn speed before the wall corridor ends
+TURN_LEAD = 0.50           # m, target the tight-turn speed before the wall corridor ends
 BRAKE_DELAY = 0.15         # s, assumed response time before deceleration
 PREVIEW_STEP = 0.10       # m, step along the current heading
 
