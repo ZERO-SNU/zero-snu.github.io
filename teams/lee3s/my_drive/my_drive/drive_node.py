@@ -95,18 +95,18 @@ class DriveNode(Node):
         return float(np.clip(min(cruise, brake_limit), 0.0, 6.0))
 
     def on_scan(self, scan):
-        """Runs once per LiDAR scan (every 0.025 s). Already complete."""
+        """Runs once per LiDAR scan (every 0.025 s)."""
         angle, dist = self.look(scan)
         free = self.avoid(angle, dist)
         target = self.choose(angle, free)
+        front = float(free[np.argmin(np.abs(angle))]) if free.size else 0.0
 
         msg = AckermannDriveStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.drive.steering_angle = float(self.steer(target))   # must be a Python float, not a numpy one
-        msg.drive.speed = float(self.speed(target, free))
+        msg.drive.speed = self.speed(target, front)
         self.pub.publish(msg)
 
-        front = free[np.argmin(np.abs(angle))] if free.size else 0.0
         self.get_logger().debug(
             f'target {np.degrees(target):+.0f} deg, front {front:.1f} m, '
             f'speed {msg.drive.speed:.1f} m/s'
